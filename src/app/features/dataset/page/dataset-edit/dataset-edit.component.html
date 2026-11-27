@@ -30,26 +30,12 @@
               class="selection-row form-control"
               role="group"
               aria-labelledby="dataset-group-label">
-              @if (groupNameControl().value()) {
-                <mat-chip>
-                  {{ groupNameControl().value() }}
-                  <button
-                    type="button"
-                    matChipRemove
-                    [attr.aria-label]="
-                      ('g.clear' | translate) + ' ' + groupNameControl().value()
-                    "
-                    (click)="groupNameControl().value.set('')">
-                    <mat-icon>cancel</mat-icon>
-                  </button>
-                </mat-chip>
-              }
-              <button
-                type="button"
-                class="page-button"
-                (click)="selectGroupDataset()">
-                {{ 'dataset.selectGroupDataset' | translate }}
-              </button>
+              <app-chip-select-button
+                [formField]="form.config.groupName"
+                [options]="[]"
+                valueKey="groupName"
+                labelKey="groupName"
+                [selectTable]="selectGroupDataset" />
             </div>
           </div>
           <app-form-invalids [control]="form.config.groupName" />

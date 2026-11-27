@@ -1,4 +1,5 @@
 import { SignalCodeEditorComponent } from '../../../../core/components/signal-code-editor/signal-code-editor.component';
+import { ChipSelectButtonComponent } from '../../../../core/components/chip-select-button/chip-select-button.component';
 import { createDatasetField } from '../../util/dataset-field';
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
@@ -41,6 +42,7 @@ import { GroupDatasetService } from '../../service/group-dataset.service';
     DatasetFieldTableComponent,
     SignalFieldComponent,
     FormInvalidsComponent,
+    ChipSelectButtonComponent,
   ],
   templateUrl: './dataset-edit.component.html',
   styleUrl: './dataset-edit.component.scss',
@@ -249,18 +251,11 @@ export class DatasetEditComponent {
       });
   }
 
-  selectGroupDataset() {
-    this.groupDatasetService
-      .getAllGroupDataset()
-      .pipe(
-        switchMap(res => this.selectTableService.selectSingleGroupDataset(res))
-      )
-      .subscribe(res => {
-        if (res) {
-          this.groupNameControl().value.set(res.groupName);
-        }
-      });
-  }
+  readonly selectGroupDataset = () =>
+    this.groupDatasetService.getAllGroupDataset().pipe(
+      switchMap(res => this.selectTableService.selectSingleGroupDataset(res)),
+      filter(res => !!res)
+    );
 
   importCsvTxt(event: Event) {
     const input = event.target as HTMLInputElement;

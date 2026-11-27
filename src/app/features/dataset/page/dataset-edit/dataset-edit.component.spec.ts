@@ -1,6 +1,7 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   ActivatedRoute,
   convertToParamMap,
@@ -8,7 +9,9 @@ import {
 } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { API_BASE_URL } from '../../../../core/tokens/api-base-url.token';
-import { DatasetConfigType } from '../../model';
+import { DatasetConfigType, GroupDataset } from '../../model';
+import { GroupDatasetService } from '../../service/group-dataset.service';
+import { SelectTableService } from '../../../../core/services/select-table.service';
 import { DatasetFieldTableComponent } from '../../components/dataset-field-table/dataset-field-table.component';
 import { DatasetEditComponent } from './dataset-edit.component';
 import { DatasetService } from '../../service/dataset.service';
@@ -44,9 +47,9 @@ describe('Dataset signal form validation', () => {
     expect(fields.config.filingRegular().invalid()).toBe(true);
     fields.config.type().value.set(DatasetConfigType.all);
     expect(fields.config.filingRegular().valid()).toBe(true);
-    const table = TestBed.createComponent(
-      DatasetFieldTableComponent
-    ).componentInstance;
+    const table = fixture.debugElement.query(
+      By.directive(DatasetFieldTableComponent)
+    ).componentInstance as DatasetFieldTableComponent;
     fields.config.fieldList().value.set([table.createRow()]);
     expect(fields().invalid()).toBe(true);
     fields.config.fieldList[0].key().value.set('key');
@@ -66,6 +69,36 @@ describe('Dataset signal form validation', () => {
         }),
       })
     );
+    const groupService = TestBed.inject(GroupDatasetService);
+    vi.spyOn(groupService, 'getAllGroupDataset').mockReturnValue(of([]));
+    const selection = vi
+      .spyOn(TestBed.inject(SelectTableService), 'selectSingleGroupDataset')
+      .mockReturnValue(of({ groupName: 'selected-group' } as GroupDataset));
+    const groupControl: HTMLElement = fixture.nativeElement.querySelector(
+      '[aria-labelledby="dataset-group-label"]'
+    );
+    expect(groupControl.textContent).toContain('group');
+    groupControl.querySelector<HTMLButtonElement>('.selection-button')!.click();
+    await fixture.whenStable();
+    expect(selection).toHaveBeenCalledWith([]);
+    expect(fields.config.groupName().value()).toBe('selected-group');
+    expect(groupControl.querySelectorAll('mat-chip-row')).toHaveLength(1);
+    component.update(false, 'save');
+    expect(save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        config: expect.objectContaining({ groupName: 'selected-group' }),
+      })
+    );
+    groupControl
+      .querySelector<HTMLButtonElement>('mat-chip-row button')!
+      .click();
+    await fixture.whenStable();
+    expect(fields.config.groupName().value()).toBe('');
+    expect(fields.config.groupName().invalid()).toBe(true);
+    expect(groupControl.querySelector('mat-chip-row')).toBeNull();
+    save.mockClear();
+    component.update(false, 'save');
+    expect(save).not.toHaveBeenCalled();
   });
 });
 
