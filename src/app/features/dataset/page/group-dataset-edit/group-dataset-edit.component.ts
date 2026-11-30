@@ -3,20 +3,41 @@ import {
   createGroupDatasetApi,
   createGroupDatasetSpider,
 } from '../../util/group-dataset-rows';
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { createDatasetField } from '../../util/dataset-field';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { applyEach, disabled, form, required } from '@angular/forms/signals';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, filter, map, switchMap } from 'rxjs';
+import { EMPTY, filter, finalize, map, switchMap } from 'rxjs';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
+import { RESTORE_SCROLL_STATE } from '../../../../core/services/scroll-restoration.service';
 import { EditMode } from '../../../../core/model/global.model';
 import { SignalFieldType } from '../../../../core/model/signal-field.model';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { MessageBoxService } from '../../../../core/services/message-box.service';
+import { DatasetService } from '../../service/dataset.service';
+import { Dataset } from '../../model';
 import { isNotBlank } from '../../../../shared/util/helper';
 import { GroupDatasetApiTableComponent } from '../../components/group-dataset-api-table/group-dataset-api-table.component';
 import { GroupDatasetFieldTableComponent } from '../../components/group-dataset-field-table/group-dataset-field-table.component';
 import { GroupDatasetSpiderTableComponent } from '../../components/group-dataset-spider-table/group-dataset-spider-table.component';
+import { DatasetFieldTableComponent } from '../../components/dataset-field-table/dataset-field-table.component';
+import { CopyDatasetComponent } from '../../components/copy-dataset/copy-dataset.component';
+import {
+  DatasetEditDialogComponent,
+  DatasetEditDialogData,
+  DatasetEditDialogResult,
+} from '../../components/dataset-edit-dialog/dataset-edit-dialog.component';
+import { DatasetListTableComponent } from '../../components/dataset-list-table/dataset-list-table.component';
 import {
   GroupDataset,
   GroupDatasetConfigType,
@@ -33,6 +54,8 @@ import { GroupDatasetService } from '../../service/group-dataset.service';
     GroupDatasetFieldTableComponent,
     GroupDatasetSpiderTableComponent,
     GroupDatasetApiTableComponent,
+    DatasetFieldTableComponent,
+    DatasetListTableComponent,
   ],
   templateUrl: './group-dataset-edit.component.html',
   styleUrl: './group-dataset-edit.component.scss',
@@ -43,6 +66,9 @@ export class GroupDatasetEditComponent {
   readonly route = inject(ActivatedRoute);
   readonly groupDatasetService = inject(GroupDatasetService);
   readonly snackbarService = inject(SnackbarService);
+  readonly datasetService = inject(DatasetService);
+  readonly messageBoxService = inject(MessageBoxService);
+  readonly matDialog = inject(MatDialog);
   // enum
   readonly eGroupDatasetFieldType = GroupDatasetFieldType;
   readonly eGroupDatasetConfigType = GroupDatasetConfigType;
@@ -52,6 +78,7 @@ export class GroupDatasetEditComponent {
     .map(value => ({ value, label: `dataset.${value}` }));
   // signals
   readonly status = signal<EditMode>(EditMode.CREATE);
+  readonly isRefreshing = signal(false);
 
   readonly groupDatasetName = toSignal<string | null>(
     this.route.paramMap.pipe(
@@ -68,6 +95,18 @@ export class GroupDatasetEditComponent {
     },
     defaultValue: undefined,
   });
+  // 群組所屬的 dataset，新增／編輯／刪除皆各自呼叫 dataset API
+  readonly datasetsResource = rxResource({
+    params: () => {
+      const name = this.groupDatasetName();
+      return name && isNotBlank(name) ? name : undefined;
+    },
+    stream: ({ params }) => this.datasetService.getDatasetListByGroup(params),
+    defaultValue: [],
+  });
+  readonly datasets = computed<Dataset[]>(() =>
+    this.datasetsResource.hasValue() ? this.datasetsResource.value() : []
+  );
 
   // form
   readonly formModel = signal({
@@ -81,6 +120,7 @@ export class GroupDatasetEditComponent {
       groupDatasetFieldList: [],
       groupDatasetSpiderList: [],
       groupDatasetApiList: [],
+      commonFieldList: [],
     },
   } as GroupDataset);
   readonly form = form(this.formModel, p => {
@@ -95,6 +135,10 @@ export class GroupDatasetEditComponent {
     });
     applyEach(p.config.groupDatasetApiList, row => {
       required(row.apiId);
+      required(row.label);
+    });
+    applyEach(p.config.commonFieldList, row => {
+      required(row.key);
       required(row.label);
     });
     required(p.groupName, { message: 'msg.required' });
@@ -137,6 +181,10 @@ export class GroupDatasetEditComponent {
     return this.configForm.groupDatasetApiList;
   }
 
+  get commonFieldListControl() {
+    return this.configForm.commonFieldList;
+  }
+
   constructor() {
     effect(() => {
       const name = this.groupDatasetName();
@@ -174,12 +222,89 @@ export class GroupDatasetEditComponent {
         groupDatasetApiList: (config.groupDatasetApiList ?? []).map(
           createGroupDatasetApi
         ),
+        commonFieldList: (config.commonFieldList ?? []).map(createDatasetField),
       },
     });
   }
 
   onBack() {
-    this.router.navigate(['group-dataset-list']);
+    this.router.navigate(['group-dataset-list'], {
+      state: RESTORE_SCROLL_STATE,
+    });
+  }
+
+  onAddDataset() {
+    this.router.navigate(['dataset-edit'], {
+      queryParams: { fromGroup: this.groupNameControl().value() },
+    });
+  }
+
+  /** 以 dialog 編輯；儲存後重新載入清單，選擇完整編輯時導向 dataset 編輯頁 */
+  onEditDataset(dataset: Dataset) {
+    this.matDialog
+      .open<
+        DatasetEditDialogComponent,
+        DatasetEditDialogData,
+        DatasetEditDialogResult
+      >(DatasetEditDialogComponent, {
+        width: '1100px',
+        maxWidth: 'calc(100vw - 32px)',
+        maxHeight: 'calc(100vh - 32px)',
+        autoFocus: false,
+        data: { dataset },
+      })
+      .afterClosed()
+      .subscribe(result => {
+        if (result === 'saved') {
+          this.datasetsResource.reload();
+        } else if (result === 'openFull') {
+          this.openFullDatasetEdit(dataset);
+        }
+      });
+  }
+
+  openFullDatasetEdit(dataset: Dataset) {
+    this.router.navigate(['dataset-edit', dataset.name], {
+      queryParams: { fromGroup: this.groupNameControl().value() },
+    });
+  }
+
+  onCopyDataset(dataset: Dataset) {
+    this.matDialog
+      .open(CopyDatasetComponent, {
+        width: '560px',
+        maxWidth: 'calc(100vw - 32px)',
+        autoFocus: 'input:not([readonly])',
+        data: { source: dataset },
+      })
+      .afterClosed()
+      .pipe(filter(result => isNotBlank(result)))
+      .subscribe(() => {
+        this.snackbarService.openI18N('msg.copySuccess');
+        this.datasetsResource.reload();
+      });
+  }
+
+  onRefreshDataset(dataset: Dataset) {
+    if (this.isRefreshing()) return;
+    this.isRefreshing.set(true);
+    this.datasetService
+      .refreshData(dataset.name)
+      .pipe(finalize(() => this.isRefreshing.set(false)))
+      .subscribe(() => this.snackbarService.openI18N('msg.refreshSuccess'));
+  }
+
+  onDeleteDataset(dataset: Dataset) {
+    this.messageBoxService
+      .openI18N('msg.sureDeleteDataset')
+      .pipe(
+        filter(result => isNotBlank(result)),
+        switchMap(() => this.datasetService.deleteDataset(dataset.name))
+      )
+      .subscribe(() => {
+        this.snackbarService.openI18N('msg.deleteSuccess');
+        this.datasetsResource.reload();
+      });
   }
 
   update(back: boolean, type: 'save' | 'commit') {
@@ -206,7 +331,9 @@ export class GroupDatasetEditComponent {
       )
       .subscribe(() => {
         if (back) {
-          this.router.navigate(['group-dataset-list']);
+          this.router.navigate(['group-dataset-list'], {
+            state: RESTORE_SCROLL_STATE,
+          });
         }
         this.snackbarService.openI18N(
           type === 'commit' ? 'msg.commitSuccess' : 'msg.saveSuccess'

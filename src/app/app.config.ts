@@ -19,6 +19,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatNativeDateModule } from '@angular/material/core';
 import { api } from '../environments/environment';
 import { API_BASE_URL } from './core/tokens/api-base-url.token';
+import { provideScrollRestoration } from './core/services/scroll-restoration.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -31,6 +32,7 @@ export const appConfig: ApplicationConfig = {
       }),
       withComponentInputBinding()
     ),
+    provideScrollRestoration(),
     provideHttpClient(withInterceptors([apiInterceptor, errorInterceptor])),
     provideTranslateService({
       fallbackLang: 'zh-tw',

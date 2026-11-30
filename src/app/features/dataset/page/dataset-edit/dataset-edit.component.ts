@@ -1,15 +1,15 @@
 import { SignalCodeEditorComponent } from '../../../../core/components/signal-code-editor/signal-code-editor.component';
 import { ChipSelectButtonComponent } from '../../../../core/components/chip-select-button/chip-select-button.component';
-import { createDatasetField } from '../../util/dataset-field';
-import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import {
-  applyEach,
-  disabled,
-  form,
-  FormField,
-  required,
-} from '@angular/forms/signals';
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { disabled, form, FormField, required } from '@angular/forms/signals';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,13 +18,21 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, filter, map, switchMap } from 'rxjs';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
 import { FormInvalidsComponent } from '../../../../core/components/form-invalids/form-invalids.component';
+import { RESTORE_SCROLL_STATE } from '../../../../core/services/scroll-restoration.service';
 import { EditMode } from '../../../../core/model/global.model';
 import { SignalFieldType } from '../../../../core/model/signal-field.model';
 import { SelectTableService } from '../../../../core/services/select-table.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { isNotBlank } from '../../../../shared/util/helper';
-import { ScrapyPaginationService } from '../../../spider/services/scrapy-pagination.service';
+import { SpiderPaginationService } from '../../../spider/services/spider-pagination.service';
 import { DatasetFieldTableComponent } from '../../components/dataset-field-table/dataset-field-table.component';
+import { ExtractionConditionTableComponent } from '../../components/extraction-condition-table/extraction-condition-table.component';
+import {
+  applyDatasetConfigSchema,
+  createDatasetFormModel,
+  isFilingSupported,
+  toDatasetFormModel,
+} from '../../util/dataset-form';
 import { Dataset, DatasetConfigType } from '../../model';
 import { DatasetService } from '../../service/dataset.service';
 import { GroupDatasetService } from '../../service/group-dataset.service';
@@ -40,6 +48,7 @@ import { GroupDatasetService } from '../../service/group-dataset.service';
     MatChipsModule,
     SignalCodeEditorComponent,
     DatasetFieldTableComponent,
+    ExtractionConditionTableComponent,
     SignalFieldComponent,
     FormInvalidsComponent,
     ChipSelectButtonComponent,
@@ -55,7 +64,7 @@ export class DatasetEditComponent {
   readonly snackbarService = inject(SnackbarService);
   readonly selectTableService = inject(SelectTableService);
   readonly groupDatasetService = inject(GroupDatasetService);
-  readonly scrapyPaginationService = inject(ScrapyPaginationService);
+  readonly spiderPaginationService = inject(SpiderPaginationService);
   // enum and constant
   readonly eDatasetConfigType = DatasetConfigType;
   readonly fieldType = SignalFieldType;
@@ -64,6 +73,8 @@ export class DatasetEditComponent {
     .map(value => ({ value, label: `dataset.${value}` }));
   // signal
   readonly status = signal<EditMode>(EditMode.CREATE);
+  // 從群組編輯頁進入時的群組名稱：新增時預先帶入，返回與提交後回到該群組頁
+  readonly fromGroup = this.route.snapshot.queryParamMap.get('fromGroup');
   readonly datasetName = toSignal<string | null>(
     this.route.paramMap.pipe(
       map(params => params.get('name')),
@@ -83,52 +94,30 @@ export class DatasetEditComponent {
   });
 
   // form
-  readonly formModel = signal({
-    name: '',
-    config: {
-      type: DatasetConfigType.all,
-      groupName: '',
-      filePath: '',
-      fileExtension: '',
-      folderPath: '',
-      filing: false,
-      filingRegular: '',
-      fieldList: [] as ReturnType<typeof createDatasetField>[],
-      scrapyText: '',
-      scrapyPagination: '',
+  readonly formModel = signal(createDatasetFormModel());
+  // 所屬群組的共用欄位，僅供唯讀顯示；dataset 自身的 fieldList 為額外欄位
+  readonly groupCommonFieldsResource = rxResource({
+    params: () => {
+      const groupName = this.formModel().config.groupName;
+      return isNotBlank(groupName) ? groupName : undefined;
     },
+    stream: ({ params }) =>
+      this.groupDatasetService
+        .getGroupDataset(params)
+        .pipe(map(res => res?.config?.commonFieldList ?? [])),
+    defaultValue: [],
   });
-  private readonly initialFormValue = structuredClone(this.formModel());
+  readonly groupCommonFields = computed(() =>
+    this.groupCommonFieldsResource.hasValue()
+      ? this.groupCommonFieldsResource.value()
+      : []
+  );
   readonly form = form(this.formModel, p => {
     disabled(p.name, { when: () => this.isEditMode });
-    applyEach(p.config.fieldList, row => {
-      required(row.key);
-      required(row.label);
-    });
-    required(p.config.filePath, {
-      message: 'msg.required',
-      when: ({ valueOf }) => valueOf(p.config.type) === DatasetConfigType.file,
-    });
-    required(p.config.folderPath, {
-      message: 'msg.required',
-      when: ({ valueOf }) =>
-        valueOf(p.config.type) === DatasetConfigType.folder,
-    });
-    required(p.config.scrapyPagination, {
-      message: 'msg.required',
-      when: ({ valueOf }) =>
-        valueOf(p.config.type) === DatasetConfigType.pagination,
-    });
-    required(p.config.filingRegular, {
-      message: 'msg.required',
-      when: ({ valueOf }) =>
-        valueOf(p.config.filing) &&
-        [DatasetConfigType.file, DatasetConfigType.folder].includes(
-          valueOf(p.config.type)
-        ),
-    });
+    // 從群組頁進入時，群組固定為來源群組，不允許修改
+    disabled(p.config.groupName, { when: () => isNotBlank(this.fromGroup) });
+    applyDatasetConfigSchema(p.config);
     required(p.name, { message: 'msg.required' });
-    required(p.config.groupName, { message: 'msg.required' });
   });
 
   get isCreateMode() {
@@ -171,8 +160,8 @@ export class DatasetEditComponent {
     return this.configForm.filingRegular;
   }
 
-  get scrapyPaginationControl() {
-    return this.configForm.scrapyPagination;
+  get spiderPaginationControl() {
+    return this.configForm.spiderPaginationId;
   }
 
   get filingControl() {
@@ -180,6 +169,12 @@ export class DatasetEditComponent {
   }
 
   constructor() {
+    if (isNotBlank(this.fromGroup)) {
+      this.formModel.update(model => ({
+        ...model,
+        config: { ...model.config, groupName: this.fromGroup! },
+      }));
+    }
     effect(() => {
       const name = this.datasetName();
       const dataset = this.dataset.value();
@@ -200,23 +195,23 @@ export class DatasetEditComponent {
   }
 
   private patchForm(dataset: Dataset) {
-    const config = structuredClone(dataset.config);
-    Reflect.deleteProperty(config, 'autoImageDownload');
-    Reflect.deleteProperty(config, 'imageByKey');
-    this.form().reset({
-      name: dataset.name,
-      config: {
-        ...structuredClone(this.initialFormValue.config),
-        ...config,
-        fieldList: (dataset.config.fieldList ?? []).map(createDatasetField),
-      },
-    });
+    this.form().reset(toDatasetFormModel(dataset));
   }
 
   onBack() {
+    if (isNotBlank(this.fromGroup)) {
+      this.navigateToGroup();
+      return;
+    }
     this.router.navigate(['dataset-list'], {
       queryParams: this.route.snapshot.queryParams,
+      state: RESTORE_SCROLL_STATE,
     });
+  }
+
+  // 群組頁的 dataset 編輯已改用 dialog，只有「開啟完整編輯」會進入此頁，返回時不需還原捲動位置
+  private navigateToGroup() {
+    this.router.navigate(['group-dataset-edit', this.fromGroup]);
   }
 
   update(back: boolean, type: 'save' | 'commit') {
@@ -243,7 +238,14 @@ export class DatasetEditComponent {
       )
       .subscribe(() => {
         if (back) {
-          this.router.navigate(['dataset-list']);
+          if (isNotBlank(this.fromGroup)) {
+            this.navigateToGroup();
+          } else {
+            this.router.navigate(['dataset-list'], {
+              queryParams: this.route.snapshot.queryParams,
+              state: RESTORE_SCROLL_STATE,
+            });
+          }
         }
         this.snackbarService.openI18N(
           type === 'commit' ? 'msg.commitSuccess' : 'msg.saveSuccess'
@@ -282,26 +284,23 @@ export class DatasetEditComponent {
   }
 
   changeType() {
-    if (
-      this.configType !== DatasetConfigType.file &&
-      this.configType !== DatasetConfigType.folder
-    ) {
+    if (!isFilingSupported(this.configType)) {
       this.filingControl().value.set(false);
       this.configForm.filingRegular().value.set('');
     }
   }
 
-  selectScrapyPagination() {
-    this.scrapyPaginationService
+  selectSpiderPagination() {
+    this.spiderPaginationService
       .getAll()
       .pipe(
         switchMap(res =>
-          this.selectTableService.selectSingleScrapyPagination(res)
+          this.selectTableService.selectSingleSpiderPagination(res)
         )
       )
       .subscribe(res => {
         if (res) {
-          this.scrapyPaginationControl().value.set(res.name);
+          this.spiderPaginationControl().value.set(res.spiderPaginationId);
         }
       });
   }

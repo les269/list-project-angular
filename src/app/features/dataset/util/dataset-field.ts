@@ -9,6 +9,7 @@ export const createDatasetField = (data: Partial<DatasetField> = {}) => {
     fixedString: '',
     replaceRegular: '',
     replaceRegularTo: '',
+    useRegular: false,
     ...data,
   };
 };

@@ -16,6 +16,11 @@ import { ExtractionRuleFormService } from '../../services/extraction-rule-form.s
 import { PipelineListComponent } from '../pipeline-list/pipeline-list.component';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
 import { toSignalFieldOptions } from '../../../../shared/util/signal-field';
+import {
+  conditionNeedsKey,
+  conditionNeedsValue,
+  conditionSupportsIgnoreCase,
+} from '../../util/extraction-condition';
 
 @Component({
   selector: 'app-extraction-rules',
@@ -47,7 +52,6 @@ export class ExtractionRulesComponent {
       ? this.jsonPathDisplayedColumns
       : this.selectorDisplayedColumns
   );
-  readonly extractionStepCondition = ExtractionStepCondition;
   readonly extractionRuleMode = ExtractionRuleMode;
   readonly selectorDisplayedColumns = ['key', 'selector'];
   readonly jsonPathDisplayedColumns = ['key', 'jsonPath'];
@@ -66,26 +70,9 @@ export class ExtractionRulesComponent {
       width: '70%',
     },
   ];
-  shouldShowValueInput(condition: ExtractionStepCondition): boolean {
-    const valueConditions = [
-      ExtractionStepCondition.CONTAINS,
-      ExtractionStepCondition.NOT_CONTAINS,
-      ExtractionStepCondition.EQUALS,
-      ExtractionStepCondition.NOT_EQUALS,
-      ExtractionStepCondition.MATCHES,
-      ExtractionStepCondition.NOT_MATCHES,
-    ];
-    return valueConditions.includes(condition);
-  }
-  shouldShowIgnoreCase(condition: ExtractionStepCondition): boolean {
-    const patternConditions = [
-      ExtractionStepCondition.CONTAINS,
-      ExtractionStepCondition.NOT_CONTAINS,
-      ExtractionStepCondition.EQUALS,
-      ExtractionStepCondition.NOT_EQUALS,
-    ];
-    return patternConditions.includes(condition);
-  }
+  readonly shouldShowKeyInput = conditionNeedsKey;
+  readonly shouldShowValueInput = conditionNeedsValue;
+  readonly shouldShowIgnoreCase = conditionSupportsIgnoreCase;
 
   readonly createRule = (data?: Partial<ExtractionRule>) =>
     this.ruleForm.createRule(data);

@@ -164,35 +164,38 @@
         let fieldIndex = $index
       ) {
         @switch (field.type) {
-          @case ('date') {
+          @case (eGroupDatasetFieldType.date) {
             <app-signal-field
               [field]="jsonForm[field.key]"
               [label]="field.label"
               [requiredIndicator]="field.required" />
           }
-          @case ('number') {
+          @case (eGroupDatasetFieldType.number) {
             <app-signal-field
               [field]="jsonForm[field.key]"
               [label]="field.label"
-              [type]="fieldType.NUMBER" />
+              [type]="fieldType.NUMBER"
+              [requiredIndicator]="field.required" />
           }
-          @case ('jsonObject') {
+          @case (eGroupDatasetFieldType.jsonObject) {
             <app-json-data-field
               [label]="field.label"
               kind="object"
               [value]="json[field.key]"
               (valueChange)="onJsonFieldChange(field.key, $event)"
-              [resetVersion]="jsonEditorReset()" />
+              [resetVersion]="jsonEditorReset()"
+              [requiredIndicator]="field.required" />
           }
-          @case ('jsonArray') {
+          @case (eGroupDatasetFieldType.jsonArray) {
             <app-json-data-field
               [label]="field.label"
               kind="array"
               [value]="json[field.key]"
               (valueChange)="onJsonFieldChange(field.key, $event)"
-              [resetVersion]="jsonEditorReset()" />
+              [resetVersion]="jsonEditorReset()"
+              [requiredIndicator]="field.required" />
           }
-          @case ('string') {
+          @case (eGroupDatasetFieldType.string) {
             <div class="data-field">
               <label
                 class="field-label"
@@ -207,7 +210,7 @@
                 [formField]="jsonForm[field.key]" />
             </div>
           }
-          @case ('stringArray') {
+          @case (eGroupDatasetFieldType.stringArray) {
             <div class="array-field">
               <label
                 class="field-label"

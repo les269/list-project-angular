@@ -15,3 +15,31 @@
     outline-offset: 3px;
   }
 }
+
+tr.group-row {
+  &,
+  &:nth-child(even) {
+    background-color: var(--app-surface-muted);
+  }
+
+  td {
+    padding-block: var(--app-space-1);
+  }
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  font-weight: 500;
+}
+
+.group-label,
+.group-count,
+.group-empty {
+  color: var(--app-text-secondary);
+}
+
+.group-label {
+  font-weight: 400;
+}

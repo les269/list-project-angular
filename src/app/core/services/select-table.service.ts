@@ -6,9 +6,9 @@ import {
   CookieListTO,
   HeadersTO,
   ScrapyConfig,
-  ScrapyPagination,
   SpiderConfig,
   SpiderItem,
+  SpiderPagination,
 } from '../../features/spider/model';
 import { formatDate } from '@angular/common';
 import {
@@ -248,16 +248,21 @@ export class SelectTableService {
     return this.openMultipleSelectDialog(data);
   }
 
-  selectSingleScrapyPagination(dataSource: ScrapyPagination[]) {
-    const data: BaseSelectTableData<ScrapyPagination> = {
-      displayedColumns: ['name', 'createdTime', 'updatedTime'],
-      labels: ['g.name', 'g.createdTime', 'g.updatedTime'],
+  selectSingleSpiderPagination(dataSource: SpiderPagination[]) {
+    const data: BaseSelectTableData<SpiderPagination> = {
+      displayedColumns: ['spiderPaginationId', 'createdTime', 'updatedTime'],
+      labels: [
+        'spiderPagination.spiderPaginationId',
+        'g.createdTime',
+        'g.updatedTime',
+      ],
       dataSource,
       selectType: 'single',
       columnFormats: {
         createdTime: this.dateTransform,
         updatedTime: this.dateTransform,
       },
+      enableFilter: true,
     };
     return this.openSelectDialog(data);
   }

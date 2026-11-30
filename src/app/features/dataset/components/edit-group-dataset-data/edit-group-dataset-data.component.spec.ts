@@ -64,6 +64,14 @@ async function setup(
     existGroupDatasetData: vi.fn(() => of(true)),
     getGroupDatasetData: vi.fn(() => of(record)),
     updateGroupDatasetData: vi.fn(() => of(undefined)),
+    getAllGroupDatasetDataOnlyPrimeValue: vi.fn(() =>
+      of([{ groupName: 'group', primeValue: 'record-1' }])
+    ),
+  };
+  const selectTable = {
+    selectSingleGroupDatasetData: vi.fn(() =>
+      of({ groupName: 'group', primeValue: 'record-1' })
+    ),
   };
   const spider = {
     getAll: () => (deferredSources ? sourceResponse : of(sources)),
@@ -82,7 +90,7 @@ async function setup(
       { provide: GroupDatasetDataService, useValue: records },
       { provide: SpiderService, useValue: spider },
       { provide: SpiderConfigService, useValue: spider },
-      { provide: SelectTableService, useValue: {} },
+      { provide: SelectTableService, useValue: selectTable },
       { provide: MessageBoxService, useValue: { openI18N: () => of(true) } },
       {
         provide: SnackbarService,
@@ -122,6 +130,7 @@ async function setup(
     page,
     component: fixture.componentInstance,
     records,
+    selectTable,
     spider,
     enter,
     initializeConfig: () => configResponse.next(group),
@@ -488,4 +497,22 @@ it('外部資料與查詢回填更新 JSON Editor，舊資料缺少新欄位時�
   await fixture.whenStable();
   expect(component.json['metadata']).toEqual({});
   expect(component.json['entries']).toEqual([]);
+});
+
+it('視窗選擇只回傳主鍵時，以主鍵查詢完整資料回填且欄位維持可用', async () => {
+  const { fixture, page, component, records, selectTable } = await setup();
+  component.selectPrimeValue();
+  await fixture.whenStable();
+  expect(selectTable.selectSingleGroupDatasetData).toHaveBeenCalled();
+  expect(records.getGroupDatasetData).toHaveBeenCalledWith('group', 'record-1');
+  expect(component.primeValue).toBe('record-1');
+  expect(component.json).toEqual({
+    id: 'record-1',
+    title: 'Loaded',
+    tags: ['first'],
+  });
+  const inputs = page.querySelectorAll<HTMLInputElement>(
+    '.record-fields .data-field input'
+  );
+  expect([...inputs].map(input => input.value)).toEqual(['record-1', 'Loaded']);
 });

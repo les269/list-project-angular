@@ -1,0 +1,85 @@
+@use '@angular/material' as mat;
+@use '../../../../../styles/editor-dialog' as dialog;
+
+@include dialog.layout;
+
+:host {
+  @include mat.checkbox-overrides(
+    (
+      label-text-font: var(--app-font-family),
+      label-text-size: var(--app-font-size-sm),
+      label-text-weight: 400,
+    )
+  );
+}
+
+.dialog-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--app-space-3);
+}
+
+.dialog-subtitle {
+  min-width: 0;
+  color: var(--app-text-secondary);
+  font-size: var(--app-font-size-body);
+  overflow-wrap: anywhere;
+}
+
+.edit-form {
+  display: grid;
+  gap: var(--app-space-4);
+}
+
+// 每個欄位獨立一列，避免並排時過擠
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--app-space-2);
+
+  > * {
+    min-width: 0;
+  }
+}
+
+app-signal-field {
+  gap: 0;
+}
+
+.filing-row {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  min-width: 0;
+}
+
+.selection-row {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding-block: 0;
+}
+
+.sub-section {
+  display: grid;
+  gap: var(--app-space-2);
+  min-width: 0;
+}
+
+.sub-section-label {
+  color: var(--app-text-secondary);
+}
+
+.text-source app-signal-code-editor {
+  display: block;
+  height: 240px;
+  min-width: 0;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-radius-sm);
+  overflow: hidden;
+}
+
+.dialog-actions .spacer {
+  flex: 1;
+}

@@ -1,6 +1,9 @@
 <div class="editor-page">
   <div class="page-heading">
-    <button type="button" class="page-button" (click)="onBack()">
+    <button
+      type="button"
+      class="page-button page-back-button"
+      (click)="onBack()">
       {{ 'g.back' | translate }}
     </button>
     <h2>{{ 'title.datasetEdit' | translate }}</h2>
@@ -77,18 +80,18 @@
                 class="selection-row form-control"
                 role="group"
                 aria-labelledby="dataset-pagination-label">
-                @if (scrapyPaginationControl().value()) {
+                @if (spiderPaginationControl().value()) {
                   <mat-chip>
-                    {{ scrapyPaginationControl().value() }}
+                    {{ spiderPaginationControl().value() }}
                     <button
                       type="button"
                       matChipRemove
                       [attr.aria-label]="
                         ('g.clear' | translate) +
                         ' ' +
-                        scrapyPaginationControl().value()
+                        spiderPaginationControl().value()
                       "
-                      (click)="scrapyPaginationControl().value.set('')">
+                      (click)="spiderPaginationControl().value.set('')">
                       <mat-icon>cancel</mat-icon>
                     </button>
                   </mat-chip>
@@ -96,12 +99,12 @@
                 <button
                   type="button"
                   class="page-button"
-                  (click)="selectScrapyPagination()">
+                  (click)="selectSpiderPagination()">
                   {{ 'dataset.selectPagination' | translate }}
                 </button>
               </div>
             </div>
-            <app-form-invalids [control]="form.config.scrapyPagination" />
+            <app-form-invalids [control]="form.config.spiderPaginationId" />
           </div>
         }
         @if (configType === eDatasetConfigType.file) {
@@ -119,6 +122,53 @@
             [field]="form.config.folderPath"
             label="dataset.folderPath" />
         }
+      </div>
+    </section>
+
+    <section class="editor-section" aria-labelledby="dataset-fields-title">
+      <h3 class="section-title" id="dataset-fields-title">
+        {{ 'dataset.fixedFieldTable' | translate }}
+      </h3>
+      <div class="section-body">
+        <!-- 所屬群組的共用欄位僅唯讀顯示，需至群組頁修改 -->
+        @if (groupCommonFields().length) {
+          <div class="common-fields">
+            <span class="common-fields-label">
+              {{ 'dataset.commonFieldTable' | translate }}
+            </span>
+            <table class="common-fields-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'dataset.fieldKey' | translate }}</th>
+                  <th scope="col">{{ 'dataset.fieldLabel' | translate }}</th>
+                  <th scope="col">{{ 'dataset.type' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (field of groupCommonFields(); track $index) {
+                  <tr>
+                    <td>{{ field.key }}</td>
+                    <td>{{ field.label }}</td>
+                    <td>{{ 'dataset.' + field.type | translate }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        <app-dataset-field-table [fields]="fieldListControl" />
+      </div>
+    </section>
+
+    <section
+      class="editor-section"
+      aria-labelledby="dataset-extraction-conditions-title">
+      <h3 class="section-title" id="dataset-extraction-conditions-title">
+        {{ 'dataset.extractionConditions' | translate }}
+      </h3>
+      <div class="section-body">
+        <app-extraction-condition-table
+          [fields]="form.config.extractionConditions" />
       </div>
     </section>
     @if (
@@ -144,14 +194,6 @@
         </div>
       </section>
     }
-    <section class="editor-section" aria-labelledby="dataset-fields-title">
-      <h3 class="section-title" id="dataset-fields-title">
-        {{ 'dataset.fixedFieldTable' | translate }}
-      </h3>
-      <div class="section-body">
-        <app-dataset-field-table [fields]="fieldListControl" />
-      </div>
-    </section>
     <div class="form-actions">
       @if (isEditMode) {
         <button

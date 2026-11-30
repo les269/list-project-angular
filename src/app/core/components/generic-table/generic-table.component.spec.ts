@@ -425,3 +425,57 @@ describe('GenericTableComponent with Signal Forms', () => {
     ).toBe(true);
   });
 });
+
+type PlainRow = { name: string };
+
+@Component({
+  imports: [GenericTableComponent],
+  template: `
+    <app-generic-table
+      [fields]="fields"
+      [cols]="cols"
+      [displayedColumns]="['name']"
+      [createRow]="createRow" />
+  `,
+})
+class PlainTableHost {
+  readonly createRow = (data: Partial<PlainRow> = {}): PlainRow => ({
+    name: '',
+    ...data,
+  });
+  readonly model = signal<PlainRow[]>([{ name: 'first' }, { name: 'second' }]);
+  readonly fields = form(this.model);
+  readonly cols: GenericTableColumn[] = [
+    { key: 'name', label: 'Name', columnType: GenericColumnType.input },
+  ];
+  readonly table = viewChild.required(GenericTableComponent);
+}
+
+it('列資料不含 seq 時，新增、排序、刪除不補上 seq，且不顯示序號', async () => {
+  await TestBed.configureTestingModule({
+    imports: [PlainTableHost],
+    providers: [provideTranslateService()],
+  }).compileComponents();
+  const fixture = TestBed.createComponent(PlainTableHost);
+  const host = fixture.componentInstance;
+  await fixture.whenStable();
+  const page: HTMLElement = fixture.nativeElement;
+  expect(page.querySelector('td.mat-column-seq')?.textContent?.trim()).toBe(
+    'reorder'
+  );
+
+  host.table().onAdd();
+  host.table().drop({
+    previousIndex: 0,
+    currentIndex: 2,
+  } as CdkDragDrop<any>);
+  host.table().onDelete(0);
+  await fixture.whenStable();
+
+  // Signal Forms 會在陣列項目加上追蹤用的 Symbol，以序列化結果比對實際資料
+  expect(JSON.parse(JSON.stringify(host.model()))).toEqual([
+    { name: '' },
+    { name: 'first' },
+  ]);
+  expect(host.model().every(row => !('seq' in row))).toBe(true);
+});

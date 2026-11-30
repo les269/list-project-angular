@@ -33,4 +33,6 @@ export enum ExtractionStepCondition {
   NOT_EQUALS = 'NOT_EQUALS', // 當 result 中某個 Key 不等於特定值時才執行
   MATCHES = 'MATCHES', // 當 result 中某個 Key 符合正則時才執行
   NOT_MATCHES = 'NOT_MATCHES', // 當 result 中某個 Key 不符合正則時才執行
+  GREATER_THAN_OR_EQUAL = 'GREATER_THAN_OR_EQUAL', // 當 result 中某個 Key 大於等於特定值時才執行
+  LESS_THAN_OR_EQUAL = 'LESS_THAN_OR_EQUAL', // 當 result 中某個 Key 小於等於特定值時才執行
 }

@@ -109,7 +109,10 @@ export class GenericTableComponent {
     if (state.disabled()) return;
     state.value.update(rows =>
       update(rows).map((row, index) =>
-        row.seq === index + 1 ? row : { ...row, seq: index + 1 }
+        // 只有含 seq 的列需要重新編號，不含 seq 的列維持原樣，避免送出契約外的欄位
+        !('seq' in row) || row.seq === index + 1
+          ? row
+          : { ...row, seq: index + 1 }
       )
     );
     state.markAsDirty();
@@ -117,7 +120,7 @@ export class GenericTableComponent {
   }
 
   onAdd() {
-    this.updateRows(rows => [...rows, this.createRow()()]);
+    this.updateRows(rows => [...rows, this.createRow()() as GenericTableRow]);
   }
 
   onDelete(index: number) {

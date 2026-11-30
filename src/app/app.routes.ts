@@ -27,54 +27,6 @@ export const routes: Routes = [
     data: { title: 'title.apiRequestConfigList', sidenav: true },
   },
   {
-    path: 'scrapy-list',
-    loadComponent: () =>
-      import('./features/spider/page/scrapy-list/scrapy-list.component').then(
-        mod => mod.ScrapyListComponent
-      ),
-    data: { title: 'title.scrapyList', sidenav: true },
-  },
-  {
-    path: 'scrapy-edit',
-    loadComponent: () =>
-      import('./features/spider/page/scrapy-edit/scrapy-edit.component').then(
-        mod => mod.ScrapyEditComponent
-      ),
-    data: { title: 'title.scrapyEdit' },
-  },
-  {
-    path: 'scrapy-edit/:name',
-    loadComponent: () =>
-      import('./features/spider/page/scrapy-edit/scrapy-edit.component').then(
-        mod => mod.ScrapyEditComponent
-      ),
-    data: { title: 'title.scrapyEdit' },
-  },
-  {
-    path: 'scrapy-pagination-list',
-    loadComponent: () =>
-      import('./features/spider/page/scrapy-pagination-list/scrapy-pagination-list.component').then(
-        mod => mod.ScrapyPaginationListComponent
-      ),
-    data: { title: 'title.scrapyPaginationList', sidenav: true },
-  },
-  {
-    path: 'scrapy-pagination-edit',
-    loadComponent: () =>
-      import('./features/spider/page/scrapy-pagination-edit/scrapy-pagination-edit.component').then(
-        mod => mod.ScrapyPaginationEditComponent
-      ),
-    data: { title: 'title.scrapyPaginationEdit' },
-  },
-  {
-    path: 'scrapy-pagination-edit/:name',
-    loadComponent: () =>
-      import('./features/spider/page/scrapy-pagination-edit/scrapy-pagination-edit.component').then(
-        mod => mod.ScrapyPaginationEditComponent
-      ),
-    data: { title: 'title.scrapyPaginationEdit' },
-  },
-  {
     path: 'spider-list',
     loadComponent: () =>
       import('./features/spider/page/spider-list/spider-list.component').then(

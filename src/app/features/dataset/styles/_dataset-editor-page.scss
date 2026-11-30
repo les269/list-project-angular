@@ -1,1 +1,37 @@
-@forward '../../../../styles/editor-page';
+@use '../../../../styles/editor-page' as base;
+
+// 對應 base.layout 中 .editor-page 的 max-width
+$page-max-width: 1280px;
+
+@mixin layout {
+  @include base.layout;
+
+  // 返回按鈕固定在清單左緣外側，與標題同高；
+  // 寬度不足時返回維持在標題列、保存／提交維持在表單底部，避免蓋住內容
+  @media (min-width: 1440px) {
+    .page-back-button {
+      position: fixed;
+      top: calc(var(--header-height) + var(--app-space-6));
+      // fixed 的 50% 為不含捲軸的視窗寬度中心，再推到清單左緣外 space-3
+      right: calc(
+        50% + #{$page-max-width * 0.5} - var(--app-space-6) + var(--app-space-3)
+      );
+      z-index: 900;
+      box-shadow: var(--app-shadow-sm);
+    }
+
+    // 保存／提交固定在清單右緣外側，與返回按鈕對稱，不覆蓋清單內容
+    .form-actions {
+      position: fixed;
+      bottom: calc(var(--header-height) + var(--app-space-6));
+      left: calc(
+        50% + #{$page-max-width * 0.5} - var(--app-space-6) + var(--app-space-3)
+      );
+      z-index: 900;
+      flex-direction: column;
+      align-items: stretch;
+      padding: var(--app-space-2);
+      box-shadow: var(--app-shadow-sm);
+    }
+  }
+}

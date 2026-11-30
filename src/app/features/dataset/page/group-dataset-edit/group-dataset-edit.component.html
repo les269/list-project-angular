@@ -1,6 +1,9 @@
 <div class="editor-page">
   <div class="page-heading">
-    <button type="button" class="page-button" (click)="onBack()">
+    <button
+      type="button"
+      class="page-button page-back-button"
+      (click)="onBack()">
       {{ 'g.back' | translate }}
     </button>
     <h2>{{ 'title.groupDatasetEdit' | translate }}</h2>
@@ -73,6 +76,39 @@
             <app-group-dataset-api-table [fields]="apiListControl" />
           }
         }
+      </div>
+    </section>
+
+    @if (isEditMode) {
+      <section
+        class="editor-section"
+        aria-labelledby="group-dataset-datasets-title">
+        <h3 class="section-title" id="group-dataset-datasets-title">
+          {{ 'dataset.groupDatasets' | translate }}
+        </h3>
+        <div class="section-body">
+          <app-dataset-list-table
+            [datasets]="datasets()"
+            [refreshing]="isRefreshing()"
+            (add)="onAddDataset()"
+            (edit)="onEditDataset($event)"
+            (copyDataset)="onCopyDataset($event)"
+            (refresh)="onRefreshDataset($event)"
+            (delete)="onDeleteDataset($event)" />
+        </div>
+      </section>
+    }
+    <section
+      class="editor-section"
+      aria-labelledby="group-dataset-common-fields-title">
+      <h3 class="section-title" id="group-dataset-common-fields-title">
+        {{ 'dataset.commonFieldTable' | translate }}
+      </h3>
+      <div class="section-body">
+        <p class="helper-text">
+          {{ 'dataset.commonFieldTableDesc' | translate }}
+        </p>
+        <app-dataset-field-table [fields]="commonFieldListControl" />
       </div>
     </section>
     <div class="form-actions">

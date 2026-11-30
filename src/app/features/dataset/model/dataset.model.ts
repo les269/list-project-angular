@@ -1,7 +1,4 @@
-export enum DatasetEditMode {
-  create = 'create',
-  edit = 'edit',
-}
+import { ExtractionCondition } from '../../spider/model';
 
 export interface Dataset {
   name: string;
@@ -20,7 +17,9 @@ export interface DatasetConfig {
   filingRegular: string;
   fieldList: DatasetField[];
   scrapyText: string;
-  scrapyPagination: string;
+  spiderPaginationId: string;
+  urlKey: string;
+  extractionConditions: ExtractionCondition[];
 }
 
 export interface DatasetField {
@@ -31,12 +30,13 @@ export interface DatasetField {
   fixedString: string;
   replaceRegular: string;
   replaceRegularTo: string;
+  useRegular: boolean;
 }
 
 export enum DatasetFieldType {
+  fixedString = 'fixedString',
   path = 'path',
   fileName = 'fileName',
-  fixedString = 'fixedString',
   fileSize = 'fileSize',
 }
 

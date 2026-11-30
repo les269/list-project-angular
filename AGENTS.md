@@ -19,7 +19,7 @@
 - `src/app/app.routes.ts`：路由；`src/app/app.config.ts`：應用程式 providers。
 - `src/app/core/`：共用服務、元件、layout、interceptors 與 tokens。
 - `src/app/shared/`：共用工具；`src/app/features/`：功能模組。
-- 主要功能為 `theme`、`data-view`、`dataset`、`spider`、`api-config`、`replace-value-map`、`setting`。
+- 主要功能為 `theme`、`data-view`、`dataset`、`spider`、`api-request-config`、`replace-value-map`、`setting`。
 - `src/environments/`：開發與 production API 位址；`API_BASE_URL` token 由應用程式設定提供。
 - 套件版本以 `package.json` 與 lockfile 為準；建置與測試設定以 `angular.json` 為準。
 

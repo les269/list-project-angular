@@ -4,23 +4,41 @@
   [cols]="cols"
   [displayedColumns]="displayedColumns"
   [createRow]="createRow"
+  [customColTmpls]="{ controls: controlsTmpl }"
   [expandedTmpl]="expandedTmpl" />
+<ng-template #controlsTmpl let-element let-index="index">
+  <mat-checkbox
+    [formField]="element.useRegular"
+    [matTooltip]="'dataset.useRegular' | translate"
+    [aria-label]="
+      ('dataset.useRegular' | translate) +
+      ' ' +
+      ('g.order' | translate) +
+      ' ' +
+      (index + 1)
+    " />
+</ng-template>
 <ng-template #expandedTmpl let-element>
   <div class="field-detail">
     @if (element.type().value() === 'fixedString') {
       <app-signal-field
         [field]="element.fixedString"
         label="dataset.fixedString"
-        hint="dataset.fixedStringPH" />
+        hint="dataset.fixedStringPH"
+        [inline]="true" />
     }
-    <div class="replace-fields">
-      <app-signal-field
-        [field]="element.replaceRegular"
-        label="dataset.replaceReg"
-        hint="dataset.replaceRegular" />
-      <app-signal-field
-        [field]="element.replaceRegularTo"
-        label="dataset.replaceRegularTo" />
-    </div>
+    @if (element.useRegular().value()) {
+      <div class="replace-fields">
+        <app-signal-field
+          [field]="element.replaceRegular"
+          label="dataset.replaceReg"
+          hint="dataset.replaceRegular"
+          [inline]="true" />
+        <app-signal-field
+          [field]="element.replaceRegularTo"
+          label="dataset.replaceRegularTo"
+          [inline]="true" />
+      </div>
+    }
   </div>
 </ng-template>

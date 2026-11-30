@@ -30,3 +30,33 @@
   padding-top: var(--app-space-3);
   border-top: 1px solid var(--app-border);
 }
+
+.common-fields {
+  display: grid;
+  gap: var(--app-space-2);
+  margin-bottom: var(--app-space-4);
+}
+
+.common-fields-label {
+  color: var(--app-text-secondary);
+  font-size: var(--app-font-size-sm);
+}
+
+.common-fields-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--app-font-size-sm);
+
+  th,
+  td {
+    padding: var(--app-space-2) var(--app-space-3);
+    text-align: start;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  th {
+    color: var(--app-text-secondary);
+    font-weight: 400;
+    background-color: var(--app-surface-muted);
+  }
+}

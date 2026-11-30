@@ -1,16 +1,21 @@
 import { Observable } from 'rxjs';
 import { FieldTree } from '@angular/forms/signals';
 
-/** 表格列操作共用的結構，業務欄位保留動態型別。 */
+/**
+ * 表格列操作共用的結構，業務欄位保留動態型別。
+ * seq 為選用：列資料含 seq 時，新增、刪除或排序後會依列順序重新編號；
+ * 不含 seq 時僅依陣列位置排序，畫面上的序號以列位置顯示。
+ */
 export interface GenericTableRow {
-  seq: number;
+  seq?: number;
   [key: string]: unknown;
 }
 
 // 將動態 Signal Forms 的型別交界集中於此，讓呼叫端沿用各自的 schema。
 export type GenericTableFields = FieldTree<any[]>;
 export type GenericTableRowField = GenericTableFields[number];
-export type GenericTableRowFactory = (data?: any) => GenericTableRow;
+// 回傳 object 以接受未宣告 index signature 的 interface（例如後端契約型別）
+export type GenericTableRowFactory = (data?: any) => object;
 
 export interface GenericTableRowContext {
   $implicit: GenericTableRowField;

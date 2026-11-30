@@ -1,3 +1,5 @@
+import { DatasetField } from './dataset.model';
+
 export interface GroupDataset {
   groupName: string;
   config: GroupDatasetConfig;
@@ -13,6 +15,8 @@ export interface GroupDatasetConfig {
   groupDatasetSpiderList: GroupDatasetSpider[];
   groupDatasetFieldList: GroupDatasetField[];
   groupDatasetApiList: GroupDatasetApi[];
+  /** 同群組所有 dataset 共用的欄位，dataset 本身的 fieldList 為額外欄位 */
+  commonFieldList: DatasetField[];
 }
 
 export interface GroupDatasetSpider {

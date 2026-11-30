@@ -16,6 +16,10 @@ import { GroupDatasetConfigType, GroupDatasetFieldType } from '../../model';
 import { GroupDatasetApiTableComponent } from '../../components/group-dataset-api-table/group-dataset-api-table.component';
 import { GroupDatasetSpiderTableComponent } from '../../components/group-dataset-spider-table/group-dataset-spider-table.component';
 import { GroupDatasetEditComponent } from './group-dataset-edit.component';
+import { DatasetEditDialogComponent } from '../../components/dataset-edit-dialog/dataset-edit-dialog.component';
+import { DatasetService } from '../../service/dataset.service';
+import { MessageBoxService } from '../../../../core/services/message-box.service';
+import { Router } from '@angular/router';
 
 it('完整載入隱藏清單，切換資料來源保留編輯，儲存包含所有清單', async () => {
   const source = {
@@ -46,6 +50,17 @@ it('完整載入隱藏清單，切換資料來源保留編輯，儲存包含所�
         },
       ],
       groupDatasetApiList: [{ seq: 1, apiId: 'api', label: 'API' }],
+      commonFieldList: [
+        {
+          seq: 1,
+          type: 'fileName',
+          key: 'common-key',
+          label: 'Common',
+          fixedString: '',
+          replaceRegular: '',
+          replaceRegularTo: '',
+        },
+      ],
     },
   };
   const expectedSource = {
@@ -61,6 +76,11 @@ it('完整載入隱藏清單，切換資料來源保留編輯，儲存包含所�
           required: false,
         },
       ],
+      // 舊資料無 useRegular 且未設定替換正則，預設為 false
+      commonFieldList: source.config.commonFieldList.map(field => ({
+        ...field,
+        useRegular: false,
+      })),
     },
   };
   const service = {
@@ -81,6 +101,10 @@ it('完整載入隱藏清單，切換資料來源保留編輯，儲存包含所�
       },
       { provide: GroupDatasetService, useValue: service },
       { provide: SnackbarService, useValue: { openI18N: vi.fn() } },
+      {
+        provide: DatasetService,
+        useValue: { getDatasetListByGroup: () => of([]) },
+      },
       { provide: SelectTableService, useValue: { selectSingleSpider } },
       { provide: ApiRequestConfigService, useValue: { getAll: () => of([]) } },
       {
@@ -311,6 +335,10 @@ it.each([null, undefined])(
         },
         { provide: SnackbarService, useValue: { openI18N: vi.fn() } },
         {
+          provide: DatasetService,
+          useValue: { getDatasetListByGroup: () => of([]) },
+        },
+        {
           provide: SelectTableService,
           useValue: { selectSingleApi: () => of(selectedApi) },
         },
@@ -360,3 +388,158 @@ it.each([null, undefined])(
     expect(legacyApi.label).toBe(emptyValue);
   }
 );
+
+it('以 dataset/group 列出群組資料集，新增與編輯帶入來源群組，刪除與複製後重新載入', async () => {
+  const source = {
+    groupName: 'group',
+    config: {
+      byKey: 'id',
+      imageSaveFolder: '',
+      type: GroupDatasetConfigType.spider,
+      groupDatasetFieldList: [],
+      groupDatasetSpiderList: [],
+      groupDatasetApiList: [],
+    },
+  };
+  const datasets = [
+    { name: 'dataset-a', config: { type: 'file', groupName: 'group' } },
+  ];
+  const datasetService = {
+    getDatasetListByGroup: vi.fn(() => of(datasets)),
+    deleteDataset: vi.fn(() => of(undefined)),
+    refreshData: vi.fn(() => of(undefined)),
+  };
+  await TestBed.configureTestingModule({
+    imports: [GroupDatasetEditComponent],
+    providers: [
+      provideTranslateService(),
+      provideRouter([]),
+      {
+        provide: ActivatedRoute,
+        useValue: { paramMap: of(convertToParamMap({ name: 'group' })) },
+      },
+      {
+        provide: GroupDatasetService,
+        useValue: { getGroupDataset: () => of(source) },
+      },
+      { provide: DatasetService, useValue: datasetService },
+      { provide: MessageBoxService, useValue: { openI18N: () => of('ok') } },
+      { provide: SnackbarService, useValue: { openI18N: vi.fn() } },
+      { provide: SelectTableService, useValue: {} },
+      { provide: ApiRequestConfigService, useValue: { getAll: () => of([]) } },
+      { provide: SpiderConfigService, useValue: { getAll: () => of([]) } },
+    ],
+  }).compileComponents();
+  const navigate = vi
+    .spyOn(TestBed.inject(Router), 'navigate')
+    .mockResolvedValue(true);
+  const fixture = TestBed.createComponent(GroupDatasetEditComponent);
+  await fixture.whenStable();
+  const component = fixture.componentInstance;
+  const page: HTMLElement = fixture.nativeElement;
+  expect(datasetService.getDatasetListByGroup).toHaveBeenCalledWith('group');
+  const rows = page.querySelectorAll('app-dataset-list-table tr[mat-row]');
+  expect(rows).toHaveLength(1);
+  expect(rows[0].textContent).toContain('dataset-a');
+  component.onAddDataset();
+  expect(navigate).toHaveBeenLastCalledWith(['dataset-edit'], {
+    queryParams: { fromGroup: 'group' },
+  });
+  component.openFullDatasetEdit(datasets[0] as any);
+  expect(navigate).toHaveBeenLastCalledWith(['dataset-edit', 'dataset-a'], {
+    queryParams: { fromGroup: 'group' },
+  });
+  component.onDeleteDataset(datasets[0] as any);
+  await fixture.whenStable();
+  expect(datasetService.deleteDataset).toHaveBeenCalledWith('dataset-a');
+  expect(datasetService.getDatasetListByGroup).toHaveBeenCalledTimes(2);
+  component.onRefreshDataset(datasets[0] as any);
+  expect(datasetService.refreshData).toHaveBeenCalledWith('dataset-a');
+  expect(component.isRefreshing()).toBe(false);
+  const open = vi.spyOn(component.matDialog, 'open').mockReturnValue({
+    afterClosed: () => of('copied'),
+  } as any);
+  component.onCopyDataset(datasets[0] as any);
+  expect(open).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ data: { source: datasets[0] } })
+  );
+  await fixture.whenStable();
+  expect(datasetService.getDatasetListByGroup).toHaveBeenCalledTimes(3);
+});
+
+it('編輯 dataset 以 dialog 開啟，儲存後重新載入，完整編輯時導向編輯頁', async () => {
+  const datasets = [{ name: 'dataset-a', config: { groupName: 'group' } }];
+  const datasetService = {
+    getDatasetListByGroup: vi.fn(() => of(datasets)),
+  };
+  await TestBed.configureTestingModule({
+    imports: [GroupDatasetEditComponent],
+    providers: [
+      provideRouter([]),
+      provideTranslateService(),
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          paramMap: of(convertToParamMap({ name: 'group' })),
+          snapshot: { queryParams: {} },
+        },
+      },
+      {
+        provide: GroupDatasetService,
+        useValue: {
+          getGroupDataset: () =>
+            of({
+              groupName: 'group',
+              config: {
+                byKey: 'id',
+                imageSaveFolder: '',
+                type: GroupDatasetConfigType.spider,
+                groupDatasetFieldList: [],
+                groupDatasetSpiderList: [],
+                groupDatasetApiList: [],
+              },
+            }),
+        },
+      },
+      { provide: DatasetService, useValue: datasetService },
+      { provide: MessageBoxService, useValue: { openI18N: () => of('ok') } },
+      { provide: SnackbarService, useValue: { openI18N: vi.fn() } },
+      { provide: SelectTableService, useValue: {} },
+      { provide: ApiRequestConfigService, useValue: { getAll: () => of([]) } },
+      { provide: SpiderConfigService, useValue: { getAll: () => of([]) } },
+    ],
+  }).compileComponents();
+  const navigate = vi
+    .spyOn(TestBed.inject(Router), 'navigate')
+    .mockResolvedValue(true);
+  const fixture = TestBed.createComponent(GroupDatasetEditComponent);
+  await fixture.whenStable();
+  const component = fixture.componentInstance;
+  let result: string | undefined = 'saved';
+  const open = vi
+    .spyOn(component.matDialog, 'open')
+    .mockImplementation(() => ({ afterClosed: () => of(result) }) as any);
+
+  component.onEditDataset(datasets[0] as any);
+  expect(open).toHaveBeenCalledWith(
+    DatasetEditDialogComponent,
+    expect.objectContaining({ data: { dataset: datasets[0] } })
+  );
+  await fixture.whenStable();
+  expect(datasetService.getDatasetListByGroup).toHaveBeenCalledTimes(2);
+  expect(navigate).not.toHaveBeenCalled();
+
+  result = 'openFull';
+  component.onEditDataset(datasets[0] as any);
+  expect(navigate).toHaveBeenLastCalledWith(['dataset-edit', 'dataset-a'], {
+    queryParams: { fromGroup: 'group' },
+  });
+
+  result = undefined;
+  navigate.mockClear();
+  component.onEditDataset(datasets[0] as any);
+  await fixture.whenStable();
+  expect(navigate).not.toHaveBeenCalled();
+  expect(datasetService.getDatasetListByGroup).toHaveBeenCalledTimes(2);
+});

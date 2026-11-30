@@ -5,19 +5,16 @@
 
 .field-detail {
   display: grid;
-  gap: var(--app-space-3);
-  padding: var(--app-space-3) 0 var(--app-space-4);
+  gap: var(--app-space-2);
+  padding: var(--app-space-2) 0;
 }
 
 .replace-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--app-space-3);
+  gap: var(--app-space-2);
 }
 
 app-signal-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--app-space-2);
   font-size: var(--app-font-size-sm);
 }

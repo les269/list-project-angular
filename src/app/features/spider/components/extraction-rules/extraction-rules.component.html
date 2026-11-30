@@ -36,7 +36,7 @@
           [options]="conditionOptions"
           [inline]="true" />
         @let condition = element.conditionValue.conditionType().value();
-        @if (condition !== extractionStepCondition.ALWAYS) {
+        @if (shouldShowKeyInput(condition)) {
           @if (shouldShowIgnoreCase(condition)) {
             <app-signal-field
               [field]="element.conditionValue.ignoreCase"

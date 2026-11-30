@@ -1,0 +1,64 @@
+<app-generic-table
+  appearance="outlined"
+  [fields]="fields()"
+  [cols]="cols"
+  [displayedColumns]="displayedColumns"
+  [createRow]="createRow"
+  [customColTmpls]="{
+    key: keyTmpl,
+    value: valueTmpl,
+    ignoreCase: ignoreCaseTmpl,
+  }" />
+<!-- 不適用目前條件類型的欄位不顯示控制項，值仍保留 -->
+<ng-template #keyTmpl let-element let-index="index">
+  @if (needsKey(element.conditionType().value())) {
+    <input
+      class="form-control"
+      trimOnBlur
+      [formField]="element.key"
+      [class.is-invalid]="element.key().invalid() && element.key().touched()"
+      [attr.aria-invalid]="element.key().invalid() && element.key().touched()"
+      [attr.aria-label]="
+        ('dataset.conditionKey' | translate) +
+        ' ' +
+        ('g.order' | translate) +
+        ' ' +
+        (index + 1)
+      " />
+  }
+</ng-template>
+<ng-template #valueTmpl let-element let-index="index">
+  @if (needsValue(element.conditionType().value())) {
+    <input
+      class="form-control"
+      trimOnBlur
+      [formField]="element.value"
+      [class.is-invalid]="
+        element.value().invalid() && element.value().touched()
+      "
+      [attr.aria-invalid]="
+        element.value().invalid() && element.value().touched()
+      "
+      [attr.aria-label]="
+        ('dataset.conditionValue' | translate) +
+        ' ' +
+        ('g.order' | translate) +
+        ' ' +
+        (index + 1)
+      " />
+  }
+</ng-template>
+<ng-template #ignoreCaseTmpl let-element let-index="index">
+  @if (supportsIgnoreCase(element.conditionType().value())) {
+    <mat-checkbox
+      [formField]="element.ignoreCase"
+      [aria-label]="
+        ('spider.ignoreCase' | translate) +
+        ' ' +
+        ('g.order' | translate) +
+        ' ' +
+        (index + 1)
+      "
+      [matTooltip]="'spider.ignoreCase' | translate" />
+  }
+</ng-template>

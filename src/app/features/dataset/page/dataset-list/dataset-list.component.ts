@@ -1,17 +1,9 @@
-import {
-  AfterViewInit,
-  Component,
-  inject,
-  OnInit,
-  signal,
-  viewChild,
-  ViewChild,
-} from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { MatTableModule } from '@angular/material/table';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
@@ -21,10 +13,20 @@ import { DatasetService } from '../../service/dataset.service';
 import { CopyDatasetComponent } from '../../components/copy-dataset/copy-dataset.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EditGroupDatasetDataComponent } from '../../components/edit-group-dataset-data/edit-group-dataset-data.component';
-import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+
+/** 群組標題列，資料列則直接使用 Dataset */
+interface DatasetGroupRow {
+  kind: 'group';
+  groupName: string;
+  count: number;
+  collapsed: boolean;
+}
+
+type DatasetListRow = Dataset | DatasetGroupRow;
 
 @Component({
   selector: 'app-dataset-list',
@@ -43,16 +45,7 @@ import { MatInputModule } from '@angular/material/input';
   templateUrl: './dataset-list.component.html',
   styleUrl: './dataset-list.component.scss',
 })
-export class DatasetListComponent implements OnInit, AfterViewInit {
-  displayedColumns = [
-    'name',
-    'filterType',
-    'groupName',
-    'createdTime',
-    'updatedTime',
-    'other',
-  ];
-  dataSource = new MatTableDataSource<Dataset>([]);
+export class DatasetListComponent implements OnInit {
   matDialog = inject(MatDialog);
   router = inject(Router);
   snackbarService = inject(SnackbarService);
@@ -60,12 +53,94 @@ export class DatasetListComponent implements OnInit, AfterViewInit {
   messageBoxService = inject(MessageBoxService);
   route = inject(ActivatedRoute);
 
+  // groupName 改由群組標題列顯示，資料列不再重複
+  displayedColumns = [
+    'name',
+    'filterType',
+    'createdTime',
+    'updatedTime',
+    'other',
+  ];
+
+  datasets = signal<Dataset[]>([]);
   isRefreshing = signal(false);
   sortSignal = signal<string | null>(null);
   ascSignal = signal<boolean>(true);
   filterValue = signal<string>('');
+  collapsedGroups = signal<ReadonlySet<string>>(new Set());
 
-  sortViewChild = viewChild(MatSort);
+  sortDirection = computed<SortDirection>(() =>
+    this.sortSignal() ? (this.ascSignal() ? 'asc' : 'desc') : ''
+  );
+
+  filteredDatasets = computed(() => {
+    const filter = this.filterValue().trim().toLowerCase();
+    const list = this.datasets();
+    if (!filter) {
+      return list;
+    }
+    return list.filter(
+      data =>
+        data.name.toLowerCase().includes(filter) ||
+        (data.config.type?.toLowerCase().includes(filter) ?? false) ||
+        (data.config.groupName?.toLowerCase().includes(filter) ?? false)
+    );
+  });
+
+  rows = computed<DatasetListRow[]>(() => {
+    const sort = this.sortSignal();
+    const factor = this.ascSignal() ? 1 : -1;
+    const collapsed = this.collapsedGroups();
+
+    const groupMap = new Map<string, Dataset[]>();
+    for (const data of this.filteredDatasets()) {
+      const groupName = data.config.groupName ?? '';
+      const items = groupMap.get(groupName);
+      if (items) {
+        items.push(data);
+      } else {
+        groupMap.set(groupName, [data]);
+      }
+    }
+
+    // 群組依名稱排序，未設定群組者固定排在最後；排序欄位為 groupName 時套用方向
+    const groupFactor = sort === 'groupName' ? factor : 1;
+    const groupNames = [...groupMap.keys()].sort((a, b) => {
+      if (!a || !b) {
+        return a ? -1 : b ? 1 : 0;
+      }
+      return a.localeCompare(b) * groupFactor;
+    });
+
+    const rows: DatasetListRow[] = [];
+    for (const groupName of groupNames) {
+      const items = groupMap.get(groupName)!;
+      const isCollapsed = collapsed.has(groupName);
+      rows.push({
+        kind: 'group',
+        groupName,
+        count: items.length,
+        collapsed: isCollapsed,
+      });
+      if (isCollapsed) {
+        continue;
+      }
+      if (sort && sort !== 'groupName') {
+        items.sort(
+          (a, b) =>
+            this.compareValue(
+              this.getSortValue(a, sort),
+              this.getSortValue(b, sort)
+            ) * factor
+        );
+      }
+      rows.push(...items);
+    }
+    return rows;
+  });
+
+  isGroupRow = (_index: number, row: DatasetListRow): row is DatasetGroupRow =>
+    'kind' in row && row.kind === 'group';
 
   ngOnInit() {
     this.getList();
@@ -82,55 +157,13 @@ export class DatasetListComponent implements OnInit, AfterViewInit {
       }
       if (filter) {
         this.filterValue.set(filter);
-        this.dataSource.filter = filter.trim().toLowerCase();
       }
     });
   }
 
-  ngAfterViewInit() {
-    this.dataSource.sort = this.sortViewChild();
-    this.dataSource.sortingDataAccessor = (item, property) => {
-      switch (property) {
-        case 'filterType':
-          return item.config.type ?? '';
-        case 'groupName':
-          return item.config.groupName ?? '';
-        default:
-          return (item as any)[property];
-      }
-    };
-    this.dataSource.filterPredicate = (data: Dataset, filter: string) => {
-      const filterLower = filter.toLowerCase();
-      return (
-        data.name.toLowerCase().includes(filterLower) ||
-        (data.config.type?.toLowerCase().includes(filterLower) ?? false) ||
-        (data.config.groupName?.toLowerCase().includes(filterLower) ?? false)
-      );
-    };
-
-    // Restore sort state from signals
-    const sort = this.sortViewChild();
-    if (sort && this.sortSignal()) {
-      setTimeout(() => {
-        if (sort.sortChange.observers.length > 0) {
-          sort.sort({
-            id: this.sortSignal()!,
-            start: this.ascSignal() ? 'asc' : 'desc',
-            disableClear: false,
-          });
-        } else {
-          sort.sortChange.emit({
-            active: this.sortSignal()!,
-            direction: this.ascSignal() ? 'asc' : 'desc',
-          });
-        }
-      });
-    }
-  }
-
   getList() {
     this.datasetService.getAllDataset().subscribe(res => {
-      this.dataSource.data = res;
+      this.datasets.set(res);
     });
   }
 
@@ -207,13 +240,11 @@ export class DatasetListComponent implements OnInit, AfterViewInit {
         ? value
         : (value.target as HTMLInputElement).value;
     this.filterValue.set(filterValue);
-    this.dataSource.filter = filterValue.trim().toLowerCase();
     this.updateQueryParams();
   }
 
   clearFilter() {
     this.filterValue.set('');
-    this.dataSource.filter = '';
     this.updateQueryParams();
   }
 
@@ -236,7 +267,42 @@ export class DatasetListComponent implements OnInit, AfterViewInit {
     });
   }
 
-  onSortChange(sort: any) {
+  toggleGroup(groupName: string) {
+    this.collapsedGroups.update(groups => {
+      const next = new Set(groups);
+      if (!next.delete(groupName)) {
+        next.add(groupName);
+      }
+      return next;
+    });
+  }
+
+  private getSortValue(item: Dataset, property: string): unknown {
+    switch (property) {
+      case 'filterType':
+        return item.config.type ?? '';
+      case 'createdTime':
+      case 'updatedTime':
+        return item[property] ? new Date(item[property]).getTime() : null;
+      default:
+        return (item as unknown as Record<string, unknown>)[property];
+    }
+  }
+
+  private compareValue(a: unknown, b: unknown): number {
+    if (a == null || a === '') {
+      return b == null || b === '' ? 0 : 1;
+    }
+    if (b == null || b === '') {
+      return -1;
+    }
+    if (typeof a === 'number' && typeof b === 'number') {
+      return a - b;
+    }
+    return String(a).localeCompare(String(b));
+  }
+
+  onSortChange(sort: Sort) {
     if (sort.direction) {
       this.sortSignal.set(sort.active);
       this.ascSignal.set(sort.direction === 'asc');

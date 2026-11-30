@@ -6,13 +6,13 @@
   (cdkDropListDropped)="drop($event)"
   [cdkDropListData]="rows()">
   <ng-container matColumnDef="seq">
+    <!-- 只保留拖曳把手，不顯示序號；表頭文字僅供螢幕閱讀器使用 -->
     <th mat-header-cell *matHeaderCellDef>
-      {{ 'g.order' | translate }}
+      <span class="visually-hidden">{{ 'g.order' | translate }}</span>
     </th>
     <td mat-cell *matCellDef="let element">
       <div class="d-flex align-items-center user-select-none">
         <mat-icon cdkDragHandle class="drag-cursor">reorder</mat-icon>
-        <span>{{ element.seq().value() }}</span>
       </div>
     </td>
   </ng-container>

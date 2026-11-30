@@ -1,0 +1,175 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-3);
+  min-width: 0;
+
+  @include mat.table-overrides(
+    (
+      background-color: var(--app-surface),
+      header-headline-color: var(--app-text-secondary),
+      header-headline-font: var(--app-font-family),
+      header-headline-size: var(--app-font-size-sm),
+      header-headline-weight: 400,
+      header-container-height: 44px,
+      row-item-label-text-color: var(--app-text-primary),
+      row-item-label-text-font: var(--app-font-family),
+      row-item-label-text-size: var(--app-font-size-sm),
+      row-item-label-text-weight: 400,
+      row-item-outline-color: var(--app-border),
+      row-item-container-height: 48px,
+    )
+  );
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-2);
+}
+
+.filter-controls {
+  display: flex;
+  flex: 0 1 400px;
+  align-items: center;
+  gap: var(--app-space-2);
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.page-button,
+.filter-input {
+  min-height: 40px;
+  padding: var(--app-space-2) var(--app-space-3);
+  color: var(--app-text-primary);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-radius-sm);
+  font: inherit;
+  font-size: var(--app-font-size-sm);
+  font-weight: 400;
+  line-height: 1.4;
+
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.page-button {
+  flex-shrink: 0;
+
+  &:hover:not(:disabled) {
+    background: var(--app-hover-bg);
+  }
+
+  &:disabled {
+    color: var(--app-text-secondary);
+    background: var(--app-surface-muted);
+    border-color: var(--app-border);
+    cursor: not-allowed;
+  }
+}
+
+.filter-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+
+  &::placeholder {
+    color: var(--app-text-secondary);
+    opacity: 1;
+  }
+}
+
+.table-container {
+  // 不限制高度，資料全部展開；僅在寬度不足時允許水平捲動
+  overflow-x: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-sm);
+
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+table {
+  width: 100%;
+  min-width: 560px;
+}
+
+th,
+td {
+  padding-inline: var(--app-space-3);
+}
+
+th {
+  white-space: nowrap;
+}
+
+.mat-mdc-header-row {
+  background-color: var(--app-surface-muted);
+}
+
+// 滑過或以鍵盤聚焦列時變色；不用 :focus-within，避免對話框關閉後焦點回到按鈕時列仍維持變色
+tr[mat-row] {
+  transition: background-color 150ms ease;
+
+  &:hover,
+  &:has(:focus-visible) {
+    background-color: var(--app-hover-bg);
+  }
+}
+
+.mat-column-name {
+  min-width: 160px;
+  overflow-wrap: anywhere;
+}
+
+td.mat-column-updatedTime {
+  color: var(--app-text-secondary);
+  white-space: nowrap;
+}
+
+.mat-column-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.no-data-row td {
+  padding-block: var(--app-space-3);
+  color: var(--app-text-secondary);
+  text-align: center;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-1);
+}
+
+.row-action-danger {
+  @include mat.icon-button-overrides(
+    (
+      icon-color: #b42318,
+    )
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  tr[mat-row] {
+    transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .filter-controls {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+}

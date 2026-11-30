@@ -33,6 +33,12 @@ export class DatasetService {
     return this.http.get<boolean>(`/dataset/exist?name=${name}`);
   }
 
+  getDatasetListByGroup(groupName: string): Observable<Dataset[]> {
+    return this.http.get<Dataset[]>(
+      `/dataset/group?groupName=${encodeURIComponent(groupName)}`
+    );
+  }
+
   getAllDataset(): Observable<Dataset[]> {
     return this.http.get<Dataset[]>('/dataset/all');
   }

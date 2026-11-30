@@ -1,0 +1,111 @@
+<div class="table-actions">
+  <button type="button" class="page-button" (click)="add.emit()">
+    {{ 'dataset.createDataset' | translate }}
+  </button>
+  <div class="filter-controls">
+    <input
+      type="search"
+      class="filter-input"
+      [attr.aria-label]="'g.filter' | translate"
+      [placeholder]="'g.filter' | translate"
+      [value]="filterValue()"
+      (input)="onFilterInput($event)" />
+    <button
+      type="button"
+      class="page-button"
+      [disabled]="!filterValue()"
+      (click)="clearFilter()">
+      {{ 'g.clear' | translate }}
+    </button>
+  </div>
+</div>
+<div
+  class="table-container scrollbar-primary"
+  role="region"
+  tabindex="0"
+  [attr.aria-label]="'dataset.groupDatasets' | translate">
+  <table
+    mat-table
+    [attr.aria-label]="'dataset.groupDatasets' | translate"
+    [dataSource]="rows()"
+    matSort
+    [matSortActive]="sortActive() ?? ''"
+    [matSortDirection]="sortDirection()"
+    (matSortChange)="onSortChange($event)">
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'dataset.name' | translate }}
+      </th>
+      <td mat-cell *matCellDef="let dataset">{{ dataset.name }}</td>
+    </ng-container>
+    <ng-container matColumnDef="filterType">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'dataset.filterType' | translate }}
+      </th>
+      <td mat-cell *matCellDef="let dataset">
+        {{ 'dataset.' + dataset.config.type | translate }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="updatedTime">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'g.updatedTime' | translate }}
+      </th>
+      <td mat-cell *matCellDef="let dataset">
+        {{ dataset.updatedTime | date: 'yyyy-MM-dd HH:mm' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>
+        {{ 'g.actions' | translate }}
+      </th>
+      <td mat-cell *matCellDef="let dataset">
+        <div class="row-actions">
+          <button
+            type="button"
+            mat-icon-button
+            class="row-action"
+            [attr.aria-label]="('g.edit' | translate) + ' ' + dataset.name"
+            [matTooltip]="'g.edit' | translate"
+            (click)="edit.emit(dataset)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            type="button"
+            mat-icon-button
+            class="row-action"
+            [attr.aria-label]="('g.copy' | translate) + ' ' + dataset.name"
+            [matTooltip]="'g.copy' | translate"
+            (click)="copyDataset.emit(dataset)">
+            <mat-icon>file_copy</mat-icon>
+          </button>
+          <button
+            type="button"
+            mat-icon-button
+            class="row-action"
+            [disabled]="refreshing()"
+            [attr.aria-label]="('g.refresh' | translate) + ' ' + dataset.name"
+            [matTooltip]="'g.refresh' | translate"
+            (click)="refresh.emit(dataset)">
+            <mat-icon>loop</mat-icon>
+          </button>
+          <button
+            type="button"
+            mat-icon-button
+            class="row-action row-action-danger"
+            [attr.aria-label]="('g.delete' | translate) + ' ' + dataset.name"
+            [matTooltip]="'g.delete' | translate"
+            (click)="delete.emit(dataset)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    <tr class="mat-row no-data-row" *matNoDataRow>
+      <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+        {{ 'g.noData' | translate }}
+      </td>
+    </tr>
+  </table>
+</div>

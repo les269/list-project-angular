@@ -79,6 +79,7 @@ export class EditGroupDatasetDataComponent implements OnInit {
   readonly data = inject<EditGroupDatasetDataType>(MAT_DIALOG_DATA);
   readonly controlId = `group-data-${++nextEditorId}`;
   readonly fieldType = SignalFieldType;
+  readonly eGroupDatasetFieldType = GroupDatasetFieldType;
   readonly groupNameModel = signal(this.data.groupName);
   readonly groupNameForm = form(this.groupNameModel, p => disabled(p));
   get groupName() {
@@ -127,10 +128,10 @@ export class EditGroupDatasetDataComponent implements OnInit {
       (this.groupDatasetConfig()?.groupDatasetFieldList ?? [])
         .filter(
           field =>
-            field.type === GroupDatasetFieldType.jsonObject ||
-            field.type === GroupDatasetFieldType.jsonArray ||
-            field.type === GroupDatasetFieldType.number ||
-            field.type === GroupDatasetFieldType.date
+            field.type === this.eGroupDatasetFieldType.jsonObject ||
+            field.type === this.eGroupDatasetFieldType.jsonArray ||
+            field.type === this.eGroupDatasetFieldType.number ||
+            field.type === this.eGroupDatasetFieldType.date
         )
         .map(field => [field.key, this.defaultFieldValue(field.type)])
     );
@@ -265,9 +266,9 @@ export class EditGroupDatasetDataComponent implements OnInit {
       )
       .subscribe(res => {
         if (res) {
+          // 選擇清單只含主鍵，不能直接覆蓋表單模型；改以主鍵查詢完整資料回填
           this.primeValue = res.primeValue;
-          this.json = res.json;
-          this.jsonEditorReset.update(value => value + 1);
+          this.searchByPrimeValue();
         }
       });
   }

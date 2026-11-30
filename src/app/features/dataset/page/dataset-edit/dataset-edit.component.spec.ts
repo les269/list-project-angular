@@ -6,6 +6,7 @@ import {
   ActivatedRoute,
   convertToParamMap,
   provideRouter,
+  Router,
 } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { API_BASE_URL } from '../../../../core/tokens/api-base-url.token';
@@ -16,6 +17,24 @@ import { DatasetFieldTableComponent } from '../../components/dataset-field-table
 import { DatasetEditComponent } from './dataset-edit.component';
 import { DatasetService } from '../../service/dataset.service';
 import { of } from 'rxjs';
+import { ExtractionStepCondition } from '../../../spider/model';
+
+const groupWithCommonFields = {
+  groupName: 'group',
+  config: {
+    commonFieldList: [
+      {
+        seq: 1,
+        type: 'path',
+        key: 'common-key',
+        label: 'Common',
+        fixedString: '',
+        replaceRegular: '',
+        replaceRegularTo: '',
+      },
+    ],
+  },
+} as unknown as GroupDataset;
 
 describe('Dataset signal form validation', () => {
   it('reacts to configuration changes and includes nested table validation without subscriptions', async () => {
@@ -29,6 +48,10 @@ describe('Dataset signal form validation', () => {
         { provide: API_BASE_URL, useValue: 'http://localhost' },
       ],
     }).compileComponents();
+    vi.spyOn(
+      TestBed.inject(GroupDatasetService),
+      'getGroupDataset'
+    ).mockReturnValue(of(groupWithCommonFields));
     const fixture = TestBed.createComponent(DatasetEditComponent);
     const component = fixture.componentInstance;
     const fields = component.form;
@@ -113,7 +136,10 @@ it('載入資料時一次初始化欄位，編輯不被覆寫，重新載入清�
       { provide: API_BASE_URL, useValue: 'http://localhost' },
       {
         provide: ActivatedRoute,
-        useValue: { paramMap: of(convertToParamMap({ name: 'dataset' })) },
+        useValue: {
+          paramMap: of(convertToParamMap({ name: 'dataset' })),
+          snapshot: { queryParamMap: convertToParamMap({}), queryParams: {} },
+        },
       },
     ],
   }).compileComponents();
@@ -130,10 +156,21 @@ it('載入資料時一次初始化欄位，編輯不被覆寫，重新載入清�
     },
   };
   vi.spyOn(service, 'findDataset').mockReturnValue(of(source as any));
+  const getGroup = vi
+    .spyOn(TestBed.inject(GroupDatasetService), 'getGroupDataset')
+    .mockReturnValue(of(groupWithCommonFields));
   const fixture = TestBed.createComponent(DatasetEditComponent);
   await fixture.whenStable();
   const component = fixture.componentInstance;
   expect(component.isEditMode).toBe(true);
+  // 所屬群組的共用欄位唯讀顯示，不併入 dataset 自身的 fieldList
+  expect(getGroup).toHaveBeenCalledWith('group');
+  const commonRows = fixture.nativeElement.querySelectorAll(
+    '.common-fields-table tbody tr'
+  );
+  expect(commonRows).toHaveLength(1);
+  expect(commonRows[0].textContent).toContain('common-key');
+  expect(component.form().value().config.fieldList).toHaveLength(1);
   expect(
     fixture.nativeElement.querySelector(
       'app-signal-field[label="dataset.name"] input'
@@ -222,8 +259,157 @@ it('透過共用選單切換來源時保留條件欄位與歸檔清除行為', a
   select.dispatchEvent(new Event('input', { bubbles: true }));
   select.dispatchEvent(new Event('change'));
   await fixture.whenStable();
-  expect(component.scrapyPaginationControl().invalid()).toBe(true);
+  expect(component.spiderPaginationControl().invalid()).toBe(true);
   expect(
     page.querySelector('[aria-labelledby="dataset-pagination-label"]')
   ).not.toBeNull();
+});
+
+it('從群組頁新增時預先帶入群組，返回與提交後回到群組編輯頁', async () => {
+  await TestBed.configureTestingModule({
+    imports: [DatasetEditComponent],
+    providers: [
+      provideTranslateService(),
+      provideRouter([]),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: API_BASE_URL, useValue: 'http://localhost' },
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          paramMap: of(convertToParamMap({})),
+          snapshot: {
+            queryParamMap: convertToParamMap({ fromGroup: 'group' }),
+            queryParams: { fromGroup: 'group' },
+          },
+        },
+      },
+    ],
+  }).compileComponents();
+  vi.spyOn(
+    TestBed.inject(GroupDatasetService),
+    'getGroupDataset'
+  ).mockReturnValue(of(groupWithCommonFields));
+  const navigate = vi
+    .spyOn(TestBed.inject(Router), 'navigate')
+    .mockResolvedValue(true);
+  const fixture = TestBed.createComponent(DatasetEditComponent);
+  await fixture.whenStable();
+  const component = fixture.componentInstance;
+  expect(component.isCreateMode).toBe(true);
+  expect(component.form.config.groupName().value()).toBe('group');
+  // 從群組頁進入時群組不可修改
+  expect(component.form.config.groupName().disabled()).toBe(true);
+  expect(component.form.name().disabled()).toBe(false);
+  component.onBack();
+  expect(navigate).toHaveBeenLastCalledWith(['group-dataset-edit', 'group']);
+  const service = TestBed.inject(DatasetService);
+  vi.spyOn(service, 'existDataset').mockReturnValue(of(false));
+  const save = vi
+    .spyOn(service, 'updateDataset')
+    .mockReturnValue(of(undefined));
+  component.form.name().value.set('new-dataset');
+  component.update(true, 'commit');
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({
+      name: 'new-dataset',
+      config: expect.objectContaining({ groupName: 'group' }),
+    })
+  );
+  expect(navigate).toHaveBeenLastCalledWith(['group-dataset-edit', 'group']);
+});
+
+it('extractionConditions 不需 seq，載入與儲存維持契約欄位並依條件顯示欄位', async () => {
+  await TestBed.configureTestingModule({
+    imports: [DatasetEditComponent],
+    providers: [
+      provideTranslateService(),
+      provideRouter([]),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      { provide: API_BASE_URL, useValue: 'http://localhost' },
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          paramMap: of(convertToParamMap({ name: 'dataset' })),
+          snapshot: { queryParamMap: convertToParamMap({}), queryParams: {} },
+        },
+      },
+    ],
+  }).compileComponents();
+  const service = TestBed.inject(DatasetService);
+  const conditions = [
+    {
+      conditionType: ExtractionStepCondition.CONTAINS,
+      key: 'name',
+      value: 'abc',
+      ignoreCase: true,
+    },
+    {
+      conditionType: ExtractionStepCondition.IF_KEY_EMPTY,
+      key: 'size',
+      value: '',
+      ignoreCase: false,
+    },
+  ];
+  vi.spyOn(service, 'findDataset').mockReturnValue(
+    of({
+      name: 'dataset',
+      config: {
+        type: DatasetConfigType.text,
+        groupName: 'group',
+        fieldList: [],
+        extractionConditions: conditions,
+      },
+    } as any)
+  );
+  vi.spyOn(
+    TestBed.inject(GroupDatasetService),
+    'getGroupDataset'
+  ).mockReturnValue(of(groupWithCommonFields));
+  const fixture = TestBed.createComponent(DatasetEditComponent);
+  await fixture.whenStable();
+  const component = fixture.componentInstance;
+
+  // Signal Forms 會在陣列項目加上追蹤用的 Symbol，以序列化結果（即送出內容）比對
+  const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
+  expect(plain(component.form.config.extractionConditions().value())).toEqual(
+    conditions
+  );
+  const rows: HTMLElement[] = [
+    ...fixture.nativeElement.querySelectorAll(
+      'app-extraction-condition-table tr[mat-row]'
+    ),
+  ];
+  expect(rows).toHaveLength(2);
+  // CONTAINS 顯示值與忽略大小寫；IF_KEY_EMPTY 只顯示 key
+  expect(rows[0].querySelectorAll('input.form-control')).toHaveLength(2);
+  expect(rows[0].querySelector('mat-checkbox')).not.toBeNull();
+  expect(rows[1].querySelectorAll('input.form-control')).toHaveLength(1);
+  expect(rows[1].querySelector('mat-checkbox')).toBeNull();
+
+  vi.spyOn(service, 'existDataset').mockReturnValue(of(true));
+  const save = vi
+    .spyOn(service, 'updateDataset')
+    .mockReturnValue(of(undefined));
+  component.update(false, 'save');
+  expect(plain(save.mock.calls[0][0].config!.extractionConditions)).toEqual(
+    conditions
+  );
+
+  // 顯示中的 key／值不可為空；條件改為 ALWAYS 後不再要求
+  const [first, second] = [
+    component.form.config.extractionConditions[0],
+    component.form.config.extractionConditions[1],
+  ];
+  second.key().value.set('');
+  expect(second.key().invalid()).toBe(true);
+  first.value().value.set('');
+  expect(first.value().invalid()).toBe(true);
+  expect(component.form().invalid()).toBe(true);
+  second.conditionType().value.set(ExtractionStepCondition.ALWAYS);
+  first.conditionType().value.set(ExtractionStepCondition.IF_KEY_EMPTY);
+  expect(second.key().invalid()).toBe(false);
+  expect(first.value().invalid()).toBe(false);
+  expect(component.form().invalid()).toBe(false);
 });

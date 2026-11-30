@@ -1,0 +1,135 @@
+<h2 mat-dialog-title class="dialog-title">
+  {{ 'title.datasetEdit' | translate }}
+  <span class="dialog-subtitle">{{ data.dataset.name }}</span>
+</h2>
+<mat-dialog-content class="dialog-content">
+  <form class="edit-form" (submit)="$event.preventDefault()">
+    <div class="form-grid mt-2">
+      <app-signal-field
+        [field]="form.config.type"
+        label="dataset.filterType"
+        [type]="fieldType.SELECT"
+        [options]="configTypeOptions"
+        [inline]="true"
+        (changeEvent)="changeType()" />
+      @if (configType === eDatasetConfigType.file) {
+        <app-signal-field
+          [field]="form.config.filePath"
+          label="dataset.filePath"
+          [inline]="true" />
+        <app-signal-field
+          [field]="form.config.fileExtension"
+          label="dataset.fileExtension"
+          [inline]="true" />
+      }
+      @if (configType === eDatasetConfigType.folder) {
+        <app-signal-field
+          [field]="form.config.folderPath"
+          label="dataset.folderPath"
+          [inline]="true" />
+      }
+      @if (configType === eDatasetConfigType.pagination) {
+        <div>
+          <div class="input-group flex-nowrap">
+            <span class="input-group-text require">{{
+              'dataset.pagination' | translate
+            }}</span>
+            <div class="form-control selection-row">
+              @if (spiderPaginationControl().value()) {
+                <mat-chip>
+                  {{ spiderPaginationControl().value() }}
+                  <button
+                    type="button"
+                    matChipRemove
+                    [attr.aria-label]="
+                      ('g.clear' | translate) +
+                      ' ' +
+                      spiderPaginationControl().value()
+                    "
+                    (click)="spiderPaginationControl().value.set('')">
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip>
+              }
+            </div>
+            <button
+              type="button"
+              class="dialog-button"
+              (click)="selectSpiderPagination()">
+              {{ 'dataset.selectPagination' | translate }}
+            </button>
+          </div>
+          <app-form-invalids [control]="form.config.spiderPaginationId" />
+        </div>
+      }
+      @if (
+        configType === eDatasetConfigType.file ||
+        configType === eDatasetConfigType.folder
+      ) {
+        <div class="filing-row">
+          <mat-checkbox [formField]="form.config.filing">{{
+            'dataset.filing' | translate
+          }}</mat-checkbox>
+          @if (form.config.filing().value()) {
+            <app-signal-field
+              [field]="form.config.filingRegular"
+              label="dataset.filingRegular"
+              [inline]="true" />
+          }
+        </div>
+      }
+    </div>
+
+    @if (configType === eDatasetConfigType.text) {
+      <div
+        class="sub-section text-source"
+        role="group"
+        [attr.aria-label]="'dataset.text' | translate">
+        <span class="sub-section-label">{{ 'dataset.text' | translate }}</span>
+        <app-signal-code-editor
+          [formField]="form.config.scrapyText"
+          language="textile"
+          [indentWithTab]="true" />
+      </div>
+    }
+
+    <div class="sub-section">
+      <span class="sub-section-label">{{
+        'dataset.fixedFieldTable' | translate
+      }}</span>
+      <app-dataset-field-table [fields]="form.config.fieldList" />
+    </div>
+
+    <div class="sub-section">
+      <span class="sub-section-label">{{
+        'dataset.extractionConditions' | translate
+      }}</span>
+      <app-extraction-condition-table
+        [fields]="form.config.extractionConditions" />
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions class="dialog-actions" [attr.aria-busy]="isProcessing()">
+  <button
+    type="button"
+    class="dialog-button"
+    [disabled]="isProcessing()"
+    (click)="close('openFull')">
+    {{ 'dataset.openFullEdit' | translate }}
+  </button>
+  <span class="spacer"></span>
+  <button
+    type="button"
+    class="dialog-button"
+    [disabled]="isProcessing()"
+    (click)="close()">
+    {{ 'g.cancel' | translate }}
+  </button>
+  <button
+    type="button"
+    class="dialog-button dialog-button-primary"
+    [disabled]="form().invalid() || isProcessing()"
+    (click)="onSave()">
+    {{ 'g.save' | translate }}
+  </button>
+</mat-dialog-actions>
