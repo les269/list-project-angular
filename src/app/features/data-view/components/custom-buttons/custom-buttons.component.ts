@@ -5,6 +5,7 @@ import {
   inject,
   input,
   linkedSignal,
+  output,
 } from '@angular/core';
 
 import { MatIconModule } from '@angular/material/icon';
@@ -49,6 +50,8 @@ export class CustomButtonsComponent {
   currentDatasetName = input<string>('');
   fileExist = input<Record<string, boolean>>({});
   fileExistSync = linkedSignal(() => ({ ...this.fileExist() }));
+  /** 自定義值儲存成功後通知上層更新 customValueMap，input 不可直接修改 */
+  customValueChange = output<ThemeCustomValue>();
   replaceValue = replaceValue;
 
   customValueCache = computed(() => {
@@ -115,8 +118,7 @@ export class CustomButtonsComponent {
     };
 
     this.themeService.updateCustomValue(req).subscribe(() => {
-      this.customValueMap()[req.correspondDataValue][req.byKey] =
-        req.customValue;
+      this.customValueChange.emit(req);
       if (options?.isDialogSave) {
         this.snackbarService.openI18N('msg.saveSuccess');
       }

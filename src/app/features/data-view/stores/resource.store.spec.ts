@@ -101,3 +101,21 @@ it('換頁後取消上一頁請求，晚到的舊回應不覆蓋目前頁面', a
     'missing-b': {},
   });
 });
+
+it('更新自定義值時產生新物件，保留同筆資料的其他欄位', async () => {
+  const { fixture, store, pending } = await setup();
+  pending[0].response.next({ a: { note: 'A', star: 'true' } });
+  pending[0].response.complete();
+  await fixture.whenStable();
+  const before = store.customValueMap.value();
+  store.updateCustomValue({
+    headerId: 'header',
+    correspondDataValue: 'a',
+    byKey: 'star',
+    customValue: 'false',
+  });
+  const after = store.customValueMap.value();
+  expect(after).not.toBe(before);
+  expect(after['a']).toEqual({ note: 'A', star: 'false' });
+  expect(before['a']).toEqual({ note: 'A', star: 'true' });
+});

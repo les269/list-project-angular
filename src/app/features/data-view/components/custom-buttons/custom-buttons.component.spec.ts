@@ -83,3 +83,42 @@ it.each([0, 1])('檔案操作成功後停用按鈕（index %i）', async index =
   await fixture.whenStable();
   expect(buttons().map(button => button.disabled)).toEqual([true, true, true]);
 });
+
+it('自定義值儲存成功後發出 customValueChange，不直接修改 input', async () => {
+  const updateCustomValue = vi.fn(() => new Subject<void>());
+  const response = new Subject<void>();
+  updateCustomValue.mockReturnValue(response);
+  TestBed.configureTestingModule({
+    providers: [
+      provideTranslateService(),
+      { provide: ThemeService, useValue: { updateCustomValue } },
+      { provide: MatDialog, useValue: {} },
+      { provide: FileService, useValue: {} },
+      { provide: SnackbarService, useValue: { openI18N: vi.fn() } },
+    ],
+  });
+  const fixture = TestBed.createComponent(CustomButtonsComponent);
+  const custom = {
+    type: ThemeCustomType.buttonIconBoolean,
+    byKey: 'star',
+  } as ThemeCustom;
+  const customValueMap = { a: { star: 'true' } };
+  fixture.componentRef.setInput('themeCustomList', [custom]);
+  fixture.componentRef.setInput('data', { id: 'a' });
+  fixture.componentRef.setInput('headerId', 'header');
+  fixture.componentRef.setInput('defaultKey', 'id');
+  fixture.componentRef.setInput('customValueMap', customValueMap);
+  const emitted = vi.fn();
+  fixture.componentInstance.customValueChange.subscribe(emitted);
+
+  fixture.componentInstance.changeCustomValue(custom);
+  expect(emitted).not.toHaveBeenCalled();
+  response.next();
+  expect(emitted).toHaveBeenCalledWith({
+    headerId: 'header',
+    byKey: 'star',
+    correspondDataValue: 'a',
+    customValue: 'false',
+  });
+  expect(customValueMap.a.star).toBe('true');
+});

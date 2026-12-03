@@ -20,6 +20,7 @@ import {
   QueryActionType,
   ShareTagValue,
   SortType,
+  ThemeCustomValue,
 } from '../../theme/models';
 import { ShareTagService } from '../../theme/services/share-tag.service';
 
@@ -203,6 +204,9 @@ export class ListBaseViewStoreAdapter {
   get customValueMap() {
     return this.resourceStore.customValueMap;
   }
+  customValueUpdate = (req: ThemeCustomValue) => {
+    this.resourceStore.updateCustomValue(req);
+  };
 
   // expose UI state store properties
   get hoveredIndex() {

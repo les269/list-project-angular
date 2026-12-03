@@ -277,6 +277,7 @@
                 [headerId]="store.headerId()"
                 [defaultKey]="store.defaultKey()"
                 [customValueMap]="store.customValueMap.value()"
+                (customValueChange)="store.customValueUpdate($event)"
                 [fileExist]="store.fileExistResource.value()"
                 [currentDatasetName]="
                   store.useDataset().label

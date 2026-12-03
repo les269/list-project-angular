@@ -6,6 +6,7 @@ import { FileService } from '../../../core/services/file.service';
 import { FilterStore } from './filter.store';
 import { HeaderStore } from './header.store';
 import { replaceValue } from '../../../shared/util/helper';
+import { ThemeCustomValue } from '../../theme/models';
 import { ThemeService } from '../../theme/services/theme.service';
 
 interface FileExistReq {
@@ -73,4 +74,15 @@ export class ResourceStore {
       ),
     defaultValue: {},
   });
+
+  /** 自定義值儲存成功後以新物件更新，讓依賴 customValueMap 的 computed 重新計算 */
+  updateCustomValue(req: ThemeCustomValue): void {
+    this.customValueMap.update(map => ({
+      ...map,
+      [req.correspondDataValue]: {
+        ...map[req.correspondDataValue],
+        [req.byKey]: req.customValue,
+      },
+    }));
+  }
 }
