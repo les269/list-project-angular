@@ -6,3 +6,4 @@ export * from './select-table.model';
 export * from './chip.model';
 export * from './global.model';
 export * from './signal-field.model';
+export * from './date.model';

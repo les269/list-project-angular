@@ -1,4 +1,4 @@
-import { ChipsMapValue } from '../../../core/model';
+import { ChipsMapValue, Timezones } from '../../../core/model';
 import { ExtractionRuleMode } from './extraction.model';
 
 export enum ValuePipelineType {
@@ -133,32 +133,4 @@ export enum ZhConverterUtilType {
   ZH_TW_CONVERTER_UTIL = 'ZH_TW_CONVERTER_UTIL',
   ZH_HK_CONVERTER_UTIL = 'ZH_HK_CONVERTER_UTIL',
   ZH_JP_CONVERTER_UTIL = 'ZH_JP_CONVERTER_UTIL',
-}
-
-export enum Timezones {
-  GMT_M12 = 'GMT_M12',
-  GMT_M11 = 'GMT_M11',
-  GMT_M10 = 'GMT_M10',
-  GMT_M09 = 'GMT_M09',
-  GMT_M08 = 'GMT_M08',
-  GMT_M07 = 'GMT_M07',
-  GMT_M06 = 'GMT_M06',
-  GMT_M05 = 'GMT_M05',
-  GMT_M04 = 'GMT_M04',
-  GMT_M03 = 'GMT_M03',
-  GMT_M02 = 'GMT_M02',
-  GMT_M01 = 'GMT_M01',
-  GMT_P00 = 'GMT_P00',
-  GMT_P01 = 'GMT_P01',
-  GMT_P02 = 'GMT_P02',
-  GMT_P03 = 'GMT_P03',
-  GMT_P04 = 'GMT_P04',
-  GMT_P05 = 'GMT_P05',
-  GMT_P06 = 'GMT_P06',
-  GMT_P07 = 'GMT_P07',
-  GMT_P08 = 'GMT_P08',
-  GMT_P09 = 'GMT_P09',
-  GMT_P10 = 'GMT_P10',
-  GMT_P11 = 'GMT_P11',
-  GMT_P12 = 'GMT_P12',
 }

@@ -1,0 +1,44 @@
+@use '../../styles/settings-list-page';
+@use '../../styles/scheduled-task-status';
+
+@include settings-list-page.layout($table-min-width: 1120px);
+@include scheduled-task-status.badge;
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+}
+
+.cell-sub {
+  color: var(--app-text-secondary);
+  font-size: var(--app-font-size-caption);
+}
+
+.enabled-icon {
+  color: #1b6b3a;
+  vertical-align: middle;
+}
+
+.enabled-icon-off {
+  color: var(--app-text-secondary);
+}
+
+.mat-column-schedule,
+.mat-column-nextRunTime,
+.mat-column-lastRunTime {
+  white-space: nowrap;
+}
+
+.mat-column-targetId,
+.mat-column-description {
+  min-width: 120px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+
+.empty-cell {
+  padding: var(--app-space-6);
+  color: var(--app-text-secondary);
+  text-align: center;
+}

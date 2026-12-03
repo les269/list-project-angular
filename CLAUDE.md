@@ -2,7 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-協作規則、資料來源優先順序、Angular 寫法偏好與驗證指令皆定義於 AGENTS.md，以下內容為其補充，不重複其中規則：
+- 回覆及新增／修改的註解一律使用繁體中文；識別字、Log、錯誤訊息及技術名詞維持英文。
+  協作規則、資料來源優先順序、Angular 寫法偏好與驗證指令皆定義於 AGENTS.md，以下內容為其補充，不重複其中規則：
 
 @AGENTS.md
 

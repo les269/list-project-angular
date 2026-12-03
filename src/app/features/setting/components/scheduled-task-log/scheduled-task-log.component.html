@@ -1,0 +1,83 @@
+<h2 mat-dialog-title class="dialog-title">
+  {{ 'scheduledTask.logTitle' | translate }}
+</h2>
+<mat-dialog-content class="dialog-content scrollbar-primary">
+  <p class="log-hint">
+    {{
+      'scheduledTask.logHint'
+        | translate
+          : {
+              taskType:
+                ('scheduledTask.taskTypes.' + task.taskType | translate),
+              targetId: task.targetId || '—',
+              limit,
+            }
+    }}
+  </p>
+  @if (logs.isLoading()) {
+    <p class="log-state" role="status">
+      {{ 'scheduledTask.loading' | translate }}
+    </p>
+  } @else if (!logs.value().length) {
+    <p class="log-state">{{ 'scheduledTask.noLogs' | translate }}</p>
+  } @else {
+    <div class="table-container scrollbar-primary">
+      <table
+        mat-table
+        [dataSource]="logs.value()"
+        [attr.aria-label]="'scheduledTask.logTitle' | translate">
+        <ng-container matColumnDef="startTime">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'scheduledTask.logStartTime' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let log">
+            {{ log.startTime | date: 'yyyy-MM-dd HH:mm:ss' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="endTime">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'scheduledTask.logEndTime' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let log">
+            {{ (log.endTime | date: 'yyyy-MM-dd HH:mm:ss') || '—' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="triggerType">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'scheduledTask.triggerType' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let log">
+            {{ 'scheduledTask.triggerTypes.' + log.triggerType | translate }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'scheduledTask.status' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let log">
+            <span class="status" [attr.data-status]="log.status">
+              {{ 'scheduledTask.statuses.' + log.status | translate }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="message">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'scheduledTask.message' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let log" class="message-cell">
+            {{ log.message }}
+          </td>
+        </ng-container>
+        <tr
+          mat-header-row
+          *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+  }
+</mat-dialog-content>
+<mat-dialog-actions class="dialog-actions">
+  <button type="button" class="dialog-button" mat-dialog-close>
+    {{ 'g.close' | translate }}
+  </button>
+</mat-dialog-actions>

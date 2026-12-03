@@ -1,6 +1,6 @@
 import { computed, Injectable } from '@angular/core';
 import dayjs from 'dayjs';
-import { ChipsMapValue } from '../../../core/model';
+import { ChipsMapValue, Timezones } from '../../../core/model';
 import {
   CalculateConfig,
   ChineseConvert,
@@ -14,7 +14,6 @@ import {
   MoveCharConfig,
   PositionType,
   TimeFormatOption,
-  Timezones,
   ValuePipeline,
   ValuePipelineType,
   ZhConverterUtilType,

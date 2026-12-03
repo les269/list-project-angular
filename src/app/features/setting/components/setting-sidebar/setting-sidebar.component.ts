@@ -23,6 +23,10 @@ export class SettingSidebarComponent {
       link: '/setting/disk',
       text: 'title.disk',
     },
+    {
+      link: '/setting/scheduled-task',
+      text: 'title.scheduledTask',
+    },
   ];
   readonly matchOptions: IsActiveMatchOptions = {
     paths: 'exact',

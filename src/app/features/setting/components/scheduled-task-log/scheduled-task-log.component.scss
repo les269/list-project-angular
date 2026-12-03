@@ -1,0 +1,51 @@
+@use '../../../../../styles/editor-dialog' as dialog;
+@use '../../styles/scheduled-task-status';
+
+@include dialog.layout;
+
+.dialog-title {
+  padding: var(--app-space-4) var(--app-space-6);
+  font-size: var(--app-font-size-body);
+  line-height: 24px;
+}
+
+.dialog-content {
+  padding: var(--app-space-3) var(--app-space-4);
+}
+
+.log-hint,
+.log-state {
+  margin: 0 0 var(--app-space-3);
+  color: var(--app-text-secondary);
+}
+
+.table-container {
+  max-height: 60dvh;
+  overflow: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+}
+
+table {
+  width: 100%;
+  min-width: 720px;
+}
+
+.mat-column-startTime,
+.mat-column-endTime,
+.mat-column-triggerType,
+.mat-column-status {
+  white-space: nowrap;
+}
+
+.message-cell {
+  min-width: 200px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@include scheduled-task-status.badge;
+
+.dialog-actions {
+  padding: var(--app-space-2) var(--app-space-4);
+}

@@ -27,7 +27,6 @@ import {
   ExtractionRuleMode,
   ConvertToCaseType,
   PositionType,
-  Timezones,
   ValuePipeline,
   ValuePipelineType,
   ZhConverterUtilType,
@@ -41,6 +40,7 @@ import {
 } from '../../../../core/model/generic-table';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
 import { SignalFieldType } from '../../../../core/model/signal-field.model';
+import { Timezones } from '../../../../core/model/date.model';
 import { toSignalFieldOptions } from '../../../../shared/util/signal-field';
 
 @Component({

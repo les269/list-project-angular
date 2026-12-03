@@ -1,0 +1,86 @@
+@use '../../../../../styles/editor-dialog' as dialog;
+
+@include dialog.layout;
+
+.dialog-title {
+  padding: var(--app-space-4) var(--app-space-6);
+  font-size: var(--app-font-size-body);
+  line-height: 24px;
+}
+
+.dialog-content {
+  display: grid;
+  gap: var(--app-space-3);
+  padding: var(--app-space-3) var(--app-space-4);
+}
+
+.dialog-title + .dialog-content {
+  padding-top: var(--app-space-3);
+}
+
+.editor-fields,
+.field-row {
+  display: grid;
+  gap: var(--app-space-2);
+  min-width: 0;
+}
+
+.editor-fields + .editor-fields,
+.schedule-preview {
+  padding-top: var(--app-space-3);
+  border-top: 1px solid var(--app-border);
+}
+
+.interval-row,
+.checkbox-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--app-space-2);
+}
+
+app-signal-field {
+  min-width: 0;
+  gap: 0;
+}
+
+.form-control {
+  min-width: 0;
+  min-height: 40px;
+  font: inherit;
+}
+
+textarea.form-control {
+  min-height: 64px;
+  resize: vertical;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: var(--app-space-1);
+  overflow-wrap: anywhere;
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--app-text-secondary);
+  font-size: var(--app-font-size-caption);
+}
+
+.preview-description,
+.preview-empty {
+  margin: 0 0 var(--app-space-2);
+}
+
+.preview-empty {
+  color: var(--app-text-secondary);
+}
+
+.preview-times {
+  margin: 0;
+  padding-left: var(--app-space-6);
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog-actions {
+  padding: var(--app-space-2) var(--app-space-4);
+}

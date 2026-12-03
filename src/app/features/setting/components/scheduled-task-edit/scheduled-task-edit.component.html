@@ -1,0 +1,143 @@
+<h2 mat-dialog-title class="dialog-title">
+  {{
+    (isEdit ? 'scheduledTask.editTitle' : 'scheduledTask.addTitle') | translate
+  }}
+</h2>
+<mat-dialog-content class="dialog-content scrollbar-primary">
+  <div class="editor-fields">
+    <app-signal-field
+      [field]="form.taskType"
+      label="scheduledTask.taskType"
+      [type]="fieldType.SELECT"
+      [options]="taskTypeOptions" />
+    @if (isSqliteBackup()) {
+      <app-signal-field
+        [field]="form.backupConfigId"
+        label="scheduledTask.backupConfigId"
+        [type]="fieldType.SELECT"
+        emptyOption="scheduledTask.selectBackupConfig"
+        [options]="backupConfigOptions()" />
+    }
+    @if (showBackupIsFixed()) {
+      <app-signal-field
+        [field]="form.backupIsFixed"
+        label="scheduledTask.backupIsFixed"
+        [type]="fieldType.CHECKBOX" />
+    }
+    <app-signal-field
+      [field]="form.targetId"
+      label="scheduledTask.targetId"
+      hint="scheduledTask.targetIdPlaceholder"
+      [trim]="true" />
+  </div>
+  <div class="editor-fields">
+    <app-signal-field
+      [field]="form.scheduleType"
+      label="scheduledTask.scheduleType"
+      [type]="fieldType.SELECT"
+      [options]="scheduleTypeOptions" />
+    @if (!isScheduleType(scheduleType.NONE)) {
+      <div class="interval-row">
+        <app-signal-field
+          [field]="form.intervalValue"
+          [label]="
+            isScheduleType(scheduleType.ONCE)
+              ? 'scheduledTask.delayValue'
+              : 'scheduledTask.intervalValue'
+          "
+          [type]="fieldType.NUMBER" />
+        <app-signal-field
+          [field]="form.intervalUnit"
+          label="scheduledTask.intervalUnit"
+          [type]="fieldType.SELECT"
+          [options]="intervalUnitOptions" />
+      </div>
+    }
+    @if (isScheduleType(scheduleType.INTERVAL)) {
+      <div class="field-row">
+        <label class="field-label" for="scheduled-task-start-time">{{
+          'scheduledTask.startTime' | translate
+        }}</label>
+        <input
+          id="scheduled-task-start-time"
+          class="form-control"
+          type="datetime-local"
+          aria-describedby="scheduled-task-start-time-hint"
+          [formField]="form.startTime" />
+        <p id="scheduled-task-start-time-hint" class="field-hint">
+          {{ 'scheduledTask.startTimeHint' | translate }}
+        </p>
+      </div>
+    }
+    <app-signal-field
+      [field]="form.timeZone"
+      label="scheduledTask.timeZone"
+      [type]="fieldType.SELECT"
+      [options]="timeZoneOptions" />
+    <div class="checkbox-row">
+      <app-signal-field
+        [field]="form.forceRunOnStartup"
+        label="scheduledTask.forceRunOnStartup"
+        [type]="fieldType.CHECKBOX" />
+      <app-signal-field
+        [field]="form.enabled"
+        label="scheduledTask.enabled"
+        [type]="fieldType.CHECKBOX" />
+    </div>
+  </div>
+  <div class="editor-fields">
+    <div class="field-row">
+      <label class="field-label" for="scheduled-task-description">{{
+        'g.description' | translate
+      }}</label>
+      <textarea
+        id="scheduled-task-description"
+        class="form-control"
+        rows="2"
+        [formField]="form.description"></textarea>
+    </div>
+  </div>
+  @if (preview(); as result) {
+    <section
+      #previewSection
+      class="schedule-preview"
+      aria-live="polite"
+      [attr.aria-label]="'scheduledTask.preview' | translate">
+      <p class="preview-description">{{ result.description }}</p>
+      @if (result.nextRunTimes.length) {
+        <ol class="preview-times">
+          @for (time of result.nextRunTimes; track $index) {
+            <li>{{ time | date: 'yyyy-MM-dd HH:mm:ss' }}</li>
+          }
+        </ol>
+      } @else {
+        <p class="preview-empty">
+          {{ 'scheduledTask.noNextRunTime' | translate }}
+        </p>
+      }
+    </section>
+  }
+</mat-dialog-content>
+<mat-dialog-actions class="dialog-actions" [attr.aria-busy]="isProcessing()">
+  <button
+    type="button"
+    class="dialog-button"
+    [disabled]="isProcessing()"
+    mat-dialog-close>
+    {{ 'g.cancel' | translate }}
+  </button>
+  <button
+    type="button"
+    class="dialog-button"
+    [disabled]="isProcessing()"
+    (click)="onPreview()">
+    {{ 'scheduledTask.preview' | translate }}
+  </button>
+  <button
+    type="button"
+    class="dialog-button dialog-button-primary"
+    [disabled]="isProcessing()"
+    (click)="onSubmit()">
+    {{ 'g.save' | translate }}
+  </button>
+</mat-dialog-actions>

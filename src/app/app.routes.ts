@@ -170,6 +170,14 @@ export const routes: Routes = [
           ),
         data: { title: 'title.setting', subtitle: 'title.disk' },
       },
+      {
+        path: 'scheduled-task',
+        loadComponent: () =>
+          import('./features/setting/page/scheduled-task/scheduled-task.component').then(
+            mod => mod.ScheduledTaskComponent
+          ),
+        data: { title: 'title.setting', subtitle: 'title.scheduledTask' },
+      },
     ],
   },
   { path: '**', redirectTo: '' },

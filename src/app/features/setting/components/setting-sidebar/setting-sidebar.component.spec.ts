@@ -25,6 +25,7 @@ async function setup(url: string) {
           children: [
             { path: '', component: TestSettingsPage },
             { path: 'disk', component: TestSettingsPage },
+            { path: 'scheduled-task', component: TestSettingsPage },
           ],
         },
       ]),
@@ -39,6 +40,7 @@ describe('設定側欄', () => {
   it.each([
     ['/setting?view=list#summary', 'title.database'],
     ['/setting/disk?view=list#summary', 'title.disk'],
+    ['/setting/scheduled-task', 'title.scheduledTask'],
   ])('網址為 %s 時只標示目前設定頁', async (url, label) => {
     const { element } = await setup(url);
     const current = element.querySelectorAll('[aria-current="page"]');
