@@ -58,7 +58,8 @@ it('getById 將表單需要的日期還原為 Date，並保留其他設定', asy
     spiderPaginationId: 'anidb/years',
     paginationConfig: {
       groupIdTemplate: 'anidb-{year}',
-      dataIdKey: 'id',
+      itemRuleKey: 'items',
+      itemIdPath: 'id',
       startUrl: 'https://example.com/{year}',
       nextPageUrlKey: 'nextUrl',
       requestIntervalMs: 1000,
@@ -118,7 +119,34 @@ it('getById 將表單需要的日期還原為 Date，並保留其他設定', asy
     expectedLastUpdateDate
   );
   expect(actual.paginationConfig.groupIdTemplate).toBe('anidb-{year}');
-  expect(actual.paginationConfig.dataIdKey).toBe('id');
+  expect(actual.paginationConfig.itemRuleKey).toBe('items');
+  expect(actual.paginationConfig.itemIdPath).toBe('id');
   expect(actual.paginationConfig.requestIntervalMs).toBe(1000);
+  http.verify();
+});
+
+it('getById 將缺少的項目設定還原為空字串，避免文字欄位以數字解析', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      SpiderPaginationService,
+    ],
+  });
+  const service = TestBed.inject(SpiderPaginationService);
+  const http = TestBed.inject(HttpTestingController);
+  const result = firstValueFrom(service.getById('legacy'));
+  http.expectOne('/spider-pagination?spiderPaginationId=legacy').flush({
+    spiderPaginationId: 'legacy',
+    paginationConfig: {
+      itemRuleKey: null,
+      itemIdPath: null,
+      paramSettings: [],
+      updateControl: { lastUpdateDate: null },
+    },
+  });
+  const actual = await result;
+  expect(actual.paginationConfig.itemRuleKey).toBe('');
+  expect(actual.paginationConfig.itemIdPath).toBe('');
   http.verify();
 });

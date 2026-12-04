@@ -77,7 +77,8 @@ async function setup() {
       ...v.paginationConfig,
       startUrl: 'https://example.com/{year}',
       groupIdTemplate: 'anidb-{year}',
-      dataIdKey: 'id',
+      itemRuleKey: 'items',
+      itemIdPath: 'id',
     },
   }));
   return {
@@ -484,23 +485,25 @@ describe('SpiderPaginationEditComponent', () => {
   it('分組範本與單筆 ID 來源各自驗證必填，儲存時送出兩個欄位', async () => {
     const { component: c, fixture, service } = await setup();
     const config = c.form.paginationConfig;
-    config.dataIdKey().value.set('');
+    config.itemRuleKey().value.set('');
     c.update();
     await fixture.whenStable();
     expect(service.update).not.toHaveBeenCalled();
     expect(
       fixture.nativeElement.querySelector(
-        'app-signal-field[label="spiderPagination.dataIdKey"] input.is-invalid'
+        'app-signal-field[label="spiderPagination.itemRuleKey"] input.is-invalid'
       )
     ).toBeTruthy();
-    config.dataIdKey().value.set('id');
+    config.itemRuleKey().value.set('items');
     config.groupIdTemplate().value.set('');
     expect(c.form().invalid()).toBe(true);
     config.groupIdTemplate().value.set('anime-{{$.year}}');
     c.update();
     const saved = service.update.mock.calls[0][0].paginationConfig;
     expect(saved.groupIdTemplate).toBe('anime-{{$.year}}');
-    expect(saved.dataIdKey).toBe('id');
+    expect(saved.itemRuleKey).toBe('items');
+    expect(saved.itemIdPath).toBe('id');
+    expect(saved).not.toHaveProperty('dataIdKey');
     expect(saved).not.toHaveProperty('dataIdTemplate');
   });
 
@@ -514,7 +517,8 @@ describe('SpiderPaginationEditComponent', () => {
       spiderPaginationId: 'anidb',
       paginationConfig: {
         groupIdTemplate: 'anidb-{year}',
-        dataIdKey: 'id',
+        itemRuleKey: 'items',
+        itemIdPath: 'id',
         requestIntervalMs: 1500,
         updateControl: { lastUpdateMode: LastUpdateMode.NONE },
       },

@@ -16,6 +16,23 @@ import { FormValueControl } from '@angular/forms/signals';
     :host {
       display: contents;
     }
+
+    /*
+     * host 為 display: contents，input 不是 .input-group 的直接子元素，
+     * Bootstrap 的 input-group 規則套不到，需在此補上對應樣式。
+     */
+    :host-context(.input-group) .form-control {
+      flex: 1 1 auto;
+      width: 1%;
+      min-width: 0;
+    }
+
+    /* 前方有 inline label 時與其相連：去除左側圓角並重疊框線 */
+    :host(:not(:first-child)) .form-control {
+      margin-left: calc(var(--bs-border-width) * -1);
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
   `,
 })
 export class SignalDateInputComponent implements FormValueControl<Date> {

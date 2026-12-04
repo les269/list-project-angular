@@ -106,7 +106,8 @@ export class SpiderPaginationEditComponent {
         extractionRuleMode: ExtractionRuleMode.SELECT,
         extractionRuleList: [],
         groupIdTemplate: '',
-        dataIdKey: '',
+        itemRuleKey: '',
+        itemIdPath: '',
         updateControl: {
           lastUpdateMode: LastUpdateMode.NONE,
           lastUpdateDate: new Date(),
@@ -134,7 +135,7 @@ export class SpiderPaginationEditComponent {
     required(schemaPath.spiderPaginationId);
     required(config.startUrl);
     required(config.groupIdTemplate);
-    required(config.dataIdKey);
+    required(config.itemRuleKey);
     min(config.requestIntervalMs, 0);
     apply(config.paramSettings, paramSettingsSchema);
     apply(config, paginationUpdateSchema);

@@ -14,12 +14,10 @@
   overflow-wrap: anywhere;
 }
 
+// inline 模式下 label 維持單行，寬度依文字內容，由輸入框吸收剩餘空間
 .inline-label {
-  flex: 0 1 auto;
-  max-width: 40%;
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .form-control,

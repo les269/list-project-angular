@@ -38,12 +38,6 @@
           {{ 'spiderPagination.groupIdTemplateDesc' | translate }}
         </p>
         <app-signal-field
-          [field]="form.paginationConfig.dataIdKey"
-          label="spiderPagination.dataIdKey" />
-        <p class="helper-text">
-          {{ 'spiderPagination.dataIdKeyDesc' | translate }}
-        </p>
-        <app-signal-field
           [field]="form.paginationConfig.startUrl"
           label="spiderPagination.startUrl" />
         <div class="button-row">
@@ -63,9 +57,6 @@
           </button>
         </div>
         <app-signal-field
-          [field]="form.paginationConfig.nextPageUrlKey"
-          label="spiderPagination.nextPageUrlKey" />
-        <app-signal-field
           [field]="form.paginationConfig.requestIntervalMs"
           label="spiderPagination.requestIntervalMs"
           [type]="fieldType.NUMBER" />
@@ -84,7 +75,28 @@
       [params]="form.paginationConfig.paramSettings" />
     <app-extraction-rules
       [fields]="form.paginationConfig.extractionRuleList"
-      [mode]="form.paginationConfig.extractionRuleMode" />
+      [mode]="form.paginationConfig.extractionRuleMode">
+      <!-- 分頁專用：項目列表、項目識別碼與下一頁網址皆引用擷取規則的輸出 -->
+      <app-signal-field
+        [field]="form.paginationConfig.itemRuleKey"
+        label="spiderPagination.itemRuleKey"
+        [inline]="true" />
+      <p class="helper-text">
+        {{ 'spiderPagination.itemRuleKeyDesc' | translate }}
+      </p>
+      <app-signal-field
+        [field]="form.paginationConfig.itemIdPath"
+        label="spiderPagination.itemIdPath"
+        [inline]="true" />
+      <p class="helper-text">
+        {{ 'spiderPagination.itemIdPathDesc' | translate }}
+      </p>
+      <app-signal-field
+        class="mb-2"
+        [field]="form.paginationConfig.nextPageUrlKey"
+        label="spiderPagination.nextPageUrlKey"
+        [inline]="true" />
+    </app-extraction-rules>
     <section class="editor-section" aria-labelledby="extraction-test-label">
       <h3 id="extraction-test-label" class="section-title">
         {{

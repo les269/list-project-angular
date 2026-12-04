@@ -20,7 +20,8 @@ async function setup() {
     updatedTime: new Date('2026-02-01T00:00:00Z'),
     paginationConfig: {
       groupIdTemplate: 'group-{year}',
-      dataIdKey: 'id',
+      itemRuleKey: 'items',
+      itemIdPath: 'id',
       paramSettings: [],
       startUrl: 'https://example.com/{year}',
       nextPageUrlKey: 'next',

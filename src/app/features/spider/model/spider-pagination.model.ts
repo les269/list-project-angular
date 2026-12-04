@@ -19,9 +19,10 @@ export interface SpiderPaginationData {
 
 export interface SpiderPaginationConfig {
   groupIdTemplate: string; // 分組識別碼範本，例如 anime-{{$.year}}
-  dataIdKey: string; // 從每筆擷取結果讀取資料識別碼的 key
   paramSettings: ParamSetting[];
   startUrl: string;
+  itemRuleKey: string; // extractionRuleList 中任一規則的 key，其輸出為每頁的項目列表（非陣列的單一值或物件視為一筆）
+  itemIdPath: string; // 相對於單一項目的 key 或 JSONPath；空白時以項目本身（需為單一值）作為 dataId
   nextPageUrlKey: string; // 當資料為空時即終止
   extractionRuleMode: ExtractionRuleMode;
   extractionRuleList: ExtractionRule[];

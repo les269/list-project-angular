@@ -1,43 +1,18 @@
-@mixin layout(
-  $section-selector: '.settings-section',
-  $title-selector: '.settings-title'
-) {
-  :host {
-    display: block;
-    min-width: 0;
-    color: var(--app-text-primary);
-    font-size: var(--app-font-size-sm);
-    --bs-border-color: var(--app-border-strong);
-    --bs-border-radius: var(--app-radius-sm);
-  }
+@use '../../../../styles/editor-page' as editor;
 
-  #{$section-selector} {
-    min-width: 0;
+// 與編輯頁 .editor-section 相同的卡片樣式；內容區使用 fieldset 以便整區停用控制項
+@mixin section-layout($body-selector: '.section-fieldset') {
+  @include editor.layout;
+
+  // fieldset 僅負責停用控制項，外觀交給 .section-body
+  #{$body-selector} {
     margin: 0;
-    padding: var(--app-space-4);
-    background: var(--app-surface);
-    border: 1px solid var(--app-border);
-    border-radius: var(--app-radius-lg);
-    box-shadow: var(--app-shadow-sm);
+    border: 0;
   }
 
-  #{$title-selector} {
-    float: none;
-    width: auto;
-    max-width: 100%;
-    margin: 0 0 var(--app-space-3);
-    padding-inline: var(--app-space-1);
-    font-size: var(--app-font-size-body);
-    font-weight: 400;
-    line-height: var(--app-line-height-heading);
-    overflow-wrap: anywhere;
-  }
-
+  // 說明文字可能為 innerHTML，不保留原始空白
   .helper-text {
-    margin-bottom: var(--app-space-2);
-    color: var(--app-text-secondary);
-    font-size: var(--app-font-size-sm);
-    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .field-row {
