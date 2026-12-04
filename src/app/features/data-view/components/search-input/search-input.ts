@@ -44,6 +44,12 @@ export class SearchInput {
     }
   }
 
+  /** 以目前輸入值觸發搜尋，並將焦點移回輸入框以便繼續輸入 */
+  submitSearch(input: HTMLInputElement) {
+    this.search.emit(this.value());
+    input.focus();
+  }
+
   clear(input: HTMLInputElement) {
     this.value.set('');
     this.search.emit('');

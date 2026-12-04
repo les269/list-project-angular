@@ -26,6 +26,16 @@
     <button
       type="button"
       mat-icon-button
+      [matTooltip]="'g.search' | translate"
+      [attr.aria-label]="'g.search' | translate"
+      (click)="submitSearch(searchInput)">
+      <mat-icon>search</mat-icon>
+    </button>
+  }
+  @if (value().length > 0) {
+    <button
+      type="button"
+      mat-icon-button
       [matTooltip]="'g.clear' | translate"
       [attr.aria-label]="'g.clear' | translate"
       (click)="clear(searchInput)">
