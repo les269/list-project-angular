@@ -440,9 +440,7 @@ it('SpiderItem 逐列驗證 key，並隨 mode 切換 selector 與 jsonPath 的�
   expect(row.jsonPath().invalid()).toBe(false);
   expect(row.key().touched()).toBe(true);
   expect(state.snackbar.openI18N).toHaveBeenCalledWith('msg.formInvalid');
-  expect(document.activeElement?.getAttribute('aria-label')).toContain(
-    'spider.key'
-  );
+  expect(document.activeElement?.getAttribute('aria-label')).toContain('g.key');
   expect(state.items.getBySpiderItemId).not.toHaveBeenCalled();
   expect(state.items.update).not.toHaveBeenCalled();
 

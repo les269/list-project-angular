@@ -90,7 +90,7 @@ export class ApiRequestConfigDialog {
   readonly entryColumns: GenericTableColumn[] = [
     {
       key: 'enabled',
-      label: 'apiRequestConfig.entryEnabled',
+      label: 'g.enabled',
       columnType: GenericColumnType.custom,
       width: '90px',
     },

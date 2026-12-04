@@ -173,7 +173,7 @@ it('載入資料時一次初始化欄位，編輯不被覆寫，重新載入清�
   expect(component.form().value().config.fieldList).toHaveLength(1);
   expect(
     fixture.nativeElement.querySelector(
-      'app-signal-field[label="dataset.name"] input'
+      'app-signal-field[label="g.name"] input'
     ).disabled
   ).toBe(true);
   expect(

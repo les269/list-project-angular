@@ -79,7 +79,7 @@ export class SelectTableService {
   selectSingleDataset(dataSource: Dataset[]) {
     const data: BaseSelectTableData<Dataset> = {
       displayedColumns: ['name', 'createdTime', 'updatedTime'],
-      labels: ['dataset.name', 'g.createdTime', 'g.updatedTime'],
+      labels: ['g.name', 'g.createdTime', 'g.updatedTime'],
       dataSource,
       selectType: 'single',
       columnFormats: {
@@ -93,7 +93,7 @@ export class SelectTableService {
   selectMultipleDataset(dataSource: Dataset[], selected: Dataset[]) {
     const data: BaseSelectTableData<Dataset> = {
       displayedColumns: ['name', 'createdTime', 'updatedTime'],
-      labels: ['dataset.name', 'g.createdTime', 'g.updatedTime'],
+      labels: ['g.name', 'g.createdTime', 'g.updatedTime'],
       columnSorts: { name: true, createdTime: true, updatedTime: true },
       dataSource,
       selectType: 'multiple',
@@ -189,7 +189,7 @@ export class SelectTableService {
   selectSingleReplaceValueMap(dataSource: ReplaceValueMap[]) {
     const data: BaseSelectTableData<ReplaceValueMap> = {
       displayedColumns: ['name', 'createdTime', 'updatedTime'],
-      labels: ['dataset.name', 'g.createdTime', 'g.updatedTime'],
+      labels: ['g.name', 'g.createdTime', 'g.updatedTime'],
       dataSource,
       selectType: 'single',
       columnFormats: {

@@ -33,7 +33,7 @@
       {{ 'g.refresh' | translate }}
     </button>
   } @else if (items.isLoading()) {
-    <p role="status">{{ 'searchBookmark.loading' | translate }}</p>
+    <p role="status">{{ 'g.loading' | translate }}</p>
   } @else {
     <div class="bookmark-values">
       @for (bookmarkItem of sortedItems(); track $index) {

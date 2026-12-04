@@ -4,12 +4,12 @@
       type="button"
       class="page-button page-button-back"
       (click)="onBack()">
-      {{ 'spiderPagination.back' | translate }}
+      {{ 'g.back' | translate }}
     </button>
     <h2>{{ 'title.spiderPaginationEdit' | translate }}</h2>
   </div>
   @if (spiderPagination.isLoading()) {
-    <p role="status">{{ 'spiderPagination.loading' | translate }}</p>
+    <p role="status">{{ 'g.loading' | translate }}</p>
   }
   @if (spiderPagination.error()) {
     <p class="text-danger" role="alert">

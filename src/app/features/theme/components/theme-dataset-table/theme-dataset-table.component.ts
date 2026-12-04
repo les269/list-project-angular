@@ -179,7 +179,7 @@ export class ThemeDatasetTableComponent {
         this.datasetColumn(),
         {
           key: 'label',
-          label: 'themeDataset.label',
+          label: 'g.name',
           columnType: GenericColumnType.input,
           minWidth: '200px',
         },

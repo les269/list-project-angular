@@ -302,7 +302,7 @@ describe('SpiderPaginationDataComponent', () => {
     const { fixture, component, spiderService } = await setup({ pending });
     expect(
       fixture.nativeElement.querySelector('[role="status"]').textContent
-    ).toContain('spiderPagination.loading');
+    ).toContain('g.loading');
     component.onForceRefresh();
     expect(spiderService.executePagination).not.toHaveBeenCalled();
     pending.next([]);

@@ -172,7 +172,7 @@ describe('搜尋書籤資料清單', () => {
     component.items.reload();
     await fixture.whenStable();
     expect(page.querySelectorAll('thead th')[1].textContent).toContain(
-      'searchBookmark.seq'
+      'g.sort'
     );
     expect(page.querySelectorAll('tbody td')[1].textContent?.trim()).toBe('0');
     const handle = fixture.debugElement.query(By.directive(CdkDragHandle));

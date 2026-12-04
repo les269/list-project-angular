@@ -29,7 +29,7 @@
     </div>
   </div>
   @if (records.isLoading()) {
-    <p role="status">{{ 'spiderPagination.loading' | translate }}</p>
+    <p role="status">{{ 'g.loading' | translate }}</p>
   } @else if (records.error()) {
     <div role="alert">
       <p>{{ 'spiderPagination.loadFailed' | translate }}</p>

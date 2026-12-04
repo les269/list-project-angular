@@ -57,7 +57,7 @@ export class CopyDatasetComponent {
     const source = structuredClone(this.sourceForm().value());
     source.name = source.name.trim();
     if (isBlank(source.name)) {
-      this.snackbarService.isBlankMessage('dataset.name');
+      this.snackbarService.isBlankMessage('g.name');
       return;
     }
     this.isProcessing.set(true);

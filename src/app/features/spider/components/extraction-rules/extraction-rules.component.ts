@@ -56,7 +56,7 @@ export class ExtractionRulesComponent {
   readonly selectorDisplayedColumns = ['key', 'selector'];
   readonly jsonPathDisplayedColumns = ['key', 'jsonPath'];
   readonly ruleColumns: GenericTableColumn[] = [
-    { key: 'key', label: 'spider.key', columnType: GenericColumnType.input },
+    { key: 'key', label: 'g.key', columnType: GenericColumnType.input },
     {
       key: 'selector',
       label: 'spider.selector',

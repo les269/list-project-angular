@@ -75,7 +75,7 @@ export class PipelineListComponent {
     'spider.extractionRuleMode'
   );
   readonly objectColumns: GenericTableColumn[] = [
-    { key: 'key', label: 'spider.key', columnType: GenericColumnType.input },
+    { key: 'key', label: 'g.key', columnType: GenericColumnType.input },
     {
       key: 'selector',
       label: 'spider.selector',
