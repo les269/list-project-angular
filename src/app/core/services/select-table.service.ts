@@ -5,7 +5,6 @@ import { SelectTableDialog } from '../components/select-table/select-table.dialo
 import {
   CookieListTO,
   HeadersTO,
-  ScrapyConfig,
   SpiderConfig,
   SpiderItem,
   SpiderPagination,
@@ -72,20 +71,6 @@ export class SelectTableService {
       enableFilter: true,
       columnFormats: {
         updatedTime: value => (value == null ? '' : this.dateTransform(value)),
-      },
-    };
-    return this.openSelectDialog(data);
-  }
-
-  selectSingleScrapy(dataSource: ScrapyConfig[]) {
-    const data: BaseSelectTableData<ScrapyConfig> = {
-      displayedColumns: ['name', 'createdTime', 'updatedTime'],
-      labels: ['scrapy.name', 'g.createdTime', 'g.updatedTime'],
-      dataSource,
-      selectType: 'single',
-      columnFormats: {
-        createdTime: this.dateTransform,
-        updatedTime: this.dateTransform,
       },
     };
     return this.openSelectDialog(data);
@@ -270,7 +255,7 @@ export class SelectTableService {
   selectSingleCookieList(dataSource: CookieListTO[]) {
     const data: BaseSelectTableData<CookieListTO> = {
       displayedColumns: ['cookieId', 'description', 'updatedTime'],
-      labels: ['scrapy.cookieListId', 'g.description', 'g.updatedTime'],
+      labels: ['spider.cookieListId', 'g.description', 'g.updatedTime'],
       dataSource,
       selectType: 'single',
       columnFormats: {
@@ -285,7 +270,7 @@ export class SelectTableService {
   selectSingleHeadersList(dataSource: HeadersTO[]) {
     const data: BaseSelectTableData<HeadersTO> = {
       displayedColumns: ['headersId', 'description', 'updatedTime'],
-      labels: ['scrapy.headersId', 'g.description', 'g.updatedTime'],
+      labels: ['spider.headersId', 'g.description', 'g.updatedTime'],
       dataSource,
       selectType: 'single',
       columnFormats: {

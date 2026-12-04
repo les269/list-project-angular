@@ -24,7 +24,7 @@ export const createDatasetFormModel = (): Dataset => ({
     filing: false,
     filingRegular: '',
     fieldList: [],
-    scrapyText: '',
+    spiderText: '',
     spiderPaginationId: '',
     urlKey: '',
     extractionConditions: [],
@@ -37,8 +37,6 @@ export const toDatasetFormModel = (dataset: Dataset): Dataset => {
   // 舊資料殘留的群組層級設定，不屬於 dataset config
   Reflect.deleteProperty(config, 'autoImageDownload');
   Reflect.deleteProperty(config, 'imageByKey');
-  // 已改用 spiderPaginationId，舊的 scrapyPagination 不轉換，需重新選擇
-  Reflect.deleteProperty(config, 'scrapyPagination');
   const initial = createDatasetFormModel();
   return {
     name: dataset.name,

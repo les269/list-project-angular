@@ -16,7 +16,7 @@ export interface DatasetConfig {
   filing: boolean;
   filingRegular: string;
   fieldList: DatasetField[];
-  scrapyText: string;
+  spiderText: string;
   spiderPaginationId: string;
   urlKey: string;
   extractionConditions: ExtractionCondition[];

@@ -175,7 +175,7 @@ export class CookieTableComponent {
   private buildRequest(): CookieListTO | undefined {
     this.form().markAsTouched();
     if (this.form().invalid() || isBlank(this.cookieIdControl().value())) {
-      this.snackbarService.isBlankMessage('scrapy.cookieListId');
+      this.snackbarService.isBlankMessage('spider.cookieListId');
       return undefined;
     }
     const raw = this.form().value();
@@ -274,7 +274,7 @@ export class CookieTableComponent {
     if (this.isProcessing()) return;
     const cookieId = this.cookieIdControl().value().trim();
     if (isBlank(cookieId)) {
-      this.snackbarService.isBlankMessage('scrapy.cookieListId');
+      this.snackbarService.isBlankMessage('spider.cookieListId');
       return;
     }
     this.runOperation(

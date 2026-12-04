@@ -175,7 +175,7 @@ export class HeadersTableComponent {
   private buildRequest(): HeadersTO | undefined {
     this.form().markAsTouched();
     if (this.form().invalid() || isBlank(this.headersIdControl().value())) {
-      this.snackbarService.isBlankMessage('scrapy.headersId');
+      this.snackbarService.isBlankMessage('spider.headersId');
       return undefined;
     }
     const raw = this.form().value();
@@ -270,7 +270,7 @@ export class HeadersTableComponent {
     if (this.isProcessing()) return;
     const headersId = this.headersIdControl().value().trim();
     if (isBlank(headersId)) {
-      this.snackbarService.isBlankMessage('scrapy.headersId');
+      this.snackbarService.isBlankMessage('spider.headersId');
       return;
     }
     this.runOperation(

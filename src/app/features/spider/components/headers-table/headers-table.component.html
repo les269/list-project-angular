@@ -1,10 +1,10 @@
-<label class="h6">{{ 'scrapy.headers' | translate }}</label>
+<label class="h6">{{ 'spider.headers' | translate }}</label>
 <div class="card mb-3">
   <div class="card-body">
     <div class="row g-2 align-items-end mb-2">
       <div>
         <label class="form-label require">{{
-          'scrapy.headersId' | translate
+          'spider.headersId' | translate
         }}</label>
         <input
           type="text"
@@ -18,7 +18,7 @@
           <div class="invalid-feedback d-block">
             {{
               'msg.blank'
-                | translate: { name: ('scrapy.headersId' | translate) }
+                | translate: { name: ('spider.headersId' | translate) }
             }}
           </div>
         }

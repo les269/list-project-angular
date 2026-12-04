@@ -9,48 +9,48 @@
 <ng-template #expandedTmpl let-element>
   <div class="d-flex flex-column mb-2">
     <mat-checkbox [formField]="element.convertToArray">
-      {{ 'scrapy.convertToArray' | translate }}
+      {{ 'spider.convertToArray' | translate }}
     </mat-checkbox>
     <mat-checkbox [formField]="element.onlyOwn">
-      {{ 'scrapy.onlyOwn' | translate }}
+      {{ 'spider.onlyOwn' | translate }}
     </mat-checkbox>
     <div class="d-flex input-group">
       <input
         class="form-control"
-        [matTooltip]="'scrapy.useAttr' | translate"
-        [placeholder]="'scrapy.useAttr' | translate"
+        [matTooltip]="'spider.useAttr' | translate"
+        [placeholder]="'spider.useAttr' | translate"
         [formField]="element.attr" />
     </div>
 
     <div class="d-flex input-group">
       <input
         class="form-control"
-        [matTooltip]="'scrapy.replaceRegular' | translate"
-        [placeholder]="'scrapy.replaceRegular' | translate"
+        [matTooltip]="'spider.replaceRegular' | translate"
+        [placeholder]="'spider.replaceRegular' | translate"
         [formField]="element.replaceRegular" />
       <input
         class="form-control"
-        [matTooltip]="'scrapy.replaceRegularTo' | translate"
-        [placeholder]="'scrapy.replaceRegularTo' | translate"
+        [matTooltip]="'spider.replaceRegularTo' | translate"
+        [placeholder]="'spider.replaceRegularTo' | translate"
         [formField]="element.replaceRegularTo" />
     </div>
     <div class="d-flex input-group">
       <input
         class="form-control"
-        [matTooltip]="'scrapy.useSplitText' | translate"
-        [placeholder]="'scrapy.useSplitText' | translate"
+        [matTooltip]="'spider.useSplitText' | translate"
+        [placeholder]="'spider.useSplitText' | translate"
         [formField]="element.splitText" />
     </div>
     <div class="d-flex input-group">
       <input
         class="form-control"
-        [matTooltip]="'scrapy.useReplaceString' | translate"
-        [placeholder]="'scrapy.useReplaceString' | translate"
+        [matTooltip]="'spider.useReplaceString' | translate"
+        [placeholder]="'spider.useReplaceString' | translate"
         [formField]="element.replaceString" />
     </div>
     <div class="mt-1 d-flex flex-wrap gap-3 align-items-center">
       <label class="form-text">{{
-        'scrapy.replaceValueMap' | translate
+        'spider.replaceValueMap' | translate
       }}</label>
       @if (element.replaceValueMapName().value()) {
         <mat-chip

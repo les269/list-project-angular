@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { EMPTY, of } from 'rxjs';
 import { SelectTableService } from '../../../../core/services/select-table.service';
-import { ScrapyService } from '../../../spider/services/scrapy.service';
+import { SpiderConfigService } from '../../../spider/services/spider-config.service';
 import {
   DEFAULT_ROW_COLOR,
   ThemeHeaderType,
@@ -16,7 +16,7 @@ import { ThemeOtherSettingComponent } from './theme-other-setting.component';
 describe('ThemeOtherSettingComponent 設定欄位', () => {
   async function setup(type = ThemeHeaderType.imageList) {
     const selector = {
-      selectSingleScrapy: vi.fn(() => of({ name: 'selected-spider' })),
+      selectSingleSpider: vi.fn(() => of({ spiderId: 'selected-spider' })),
       selectSingleSearchBookmark: vi.fn(() =>
         of({ id: 'shared-search', name: '共用搜尋紀錄' })
       ),
@@ -25,7 +25,7 @@ describe('ThemeOtherSettingComponent 設定欄位', () => {
       imports: [ThemeOtherSettingComponent],
       providers: [
         provideTranslateService(),
-        { provide: ScrapyService, useValue: { getAllConfig: () => of([]) } },
+        { provide: SpiderConfigService, useValue: { getAll: () => of([]) } },
         { provide: SelectTableService, useValue: selector },
         {
           provide: SearchBookmarkService,
@@ -140,7 +140,7 @@ describe('ThemeOtherSettingComponent 設定欄位', () => {
       .querySelector<HTMLButtonElement>('.spider-selection .setting-button')!
       .click();
     await fixture.whenStable();
-    expect(selector.selectSingleScrapy).toHaveBeenCalledTimes(1);
+    expect(selector.selectSingleSpider).toHaveBeenCalledTimes(1);
     expect(component.useSpiderControl().value()).toBe('selected-spider');
 
     const value = page.querySelector<HTMLInputElement>(

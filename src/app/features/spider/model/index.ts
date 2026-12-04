@@ -1,4 +1,4 @@
-export * from './scrapy.model';
+export * from './css-select.model';
 export * from './spider.model';
 export * from './cookie.model';
 export * from './value-pipeline.model';

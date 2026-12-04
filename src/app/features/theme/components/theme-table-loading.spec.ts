@@ -12,7 +12,7 @@ import { SnackbarService } from '../../../core/services/snackbar.service';
 import { LayoutStore } from '../../../core/stores/layout.store';
 import { ApiRequestConfigService } from '../../api-request-config/service/api-request-config.service';
 import { DatasetService } from '../../dataset/service/dataset.service';
-import { ScrapyService } from '../../spider/services/scrapy.service';
+import { SpiderConfigService } from '../../spider/services/spider-config.service';
 import { ThemeItem, ThemeItemType } from '../models';
 import { ThemeItemMapService, ThemeItemService } from '../services';
 import { ShareTagService } from '../services/share-tag.service';
@@ -297,7 +297,7 @@ describe.each(objectCases)('$type object loading', config => {
         },
         { provide: SnackbarService, useValue: { openI18N: vi.fn() } },
         { provide: MatDialog, useValue: {} },
-        { provide: ScrapyService, useValue: { getAllConfig: () => of([]) } },
+        { provide: SpiderConfigService, useValue: { getAll: () => of([]) } },
         { provide: SearchBookmarkService, useValue: { getAll: () => of([]) } },
       ],
     }).compileComponents();

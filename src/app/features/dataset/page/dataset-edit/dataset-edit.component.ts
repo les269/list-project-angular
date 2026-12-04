@@ -272,7 +272,7 @@ export class DatasetEditComponent {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        this.configForm.scrapyText().value.set(reader.result as string);
+        this.configForm.spiderText().value.set(reader.result as string);
       } catch (error) {
         console.error('Invalid JSON file', error);
       }

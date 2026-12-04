@@ -67,7 +67,7 @@ export class CopyGroupDatasetComponent {
       .pipe(
         switchMap(res => {
           if (res) {
-            this.snackbarService.openI18N('msg.scrapyExist');
+            this.snackbarService.openI18N('msg.nameExist');
             return EMPTY;
           }
           return this.groupDatasetService.updateGroupDataset(source);

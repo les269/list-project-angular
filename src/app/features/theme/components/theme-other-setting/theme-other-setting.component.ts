@@ -32,7 +32,7 @@ import { SignalFieldComponent } from '../../../../core/components/signal-field/s
 import { SignalFieldType } from '../../../../core/model/signal-field.model';
 import { SelectTableService } from '../../../../core/services/select-table.service';
 import { QuickRefreshType } from '../../../dataset/model';
-import { ScrapyService } from '../../../spider/services/scrapy.service';
+import { SpiderConfigService } from '../../../spider/services/spider-config.service';
 import {
   DEFAULT_ROW_COLOR,
   SearchBookmark,
@@ -80,7 +80,7 @@ export class ThemeOtherSettingComponent {
   themeHeaderType = input<ThemeHeaderType>();
   //inject
   selectTableService = inject(SelectTableService);
-  scrapyService = inject(ScrapyService);
+  spiderConfigService = inject(SpiderConfigService);
 
   //form
   readonly itemManager = viewChild(ThemeItemManageComponent);
@@ -126,8 +126,8 @@ export class ThemeOtherSettingComponent {
   group = computed(() => this.form.json);
   //signals
   defaultBinding = computed(() => !!this.otherSettingItem());
-  scrapyConfigList = rxResource({
-    stream: () => this.scrapyService.getAllConfig(),
+  spiderConfigList = rxResource({
+    stream: () => this.spiderConfigService.getAll(),
     defaultValue: [],
   });
   readonly searchBookmarks = rxResource({
@@ -195,10 +195,10 @@ export class ThemeOtherSettingComponent {
 
   selectUseSpider() {
     this.selectTableService
-      .selectSingleScrapy(this.scrapyConfigList.value())
+      .selectSingleSpider(this.spiderConfigList.value())
       .subscribe(res => {
         if (res) {
-          this.useSpiderControl().value.set(res.name);
+          this.useSpiderControl().value.set(res.spiderId);
         }
       });
   }

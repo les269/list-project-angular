@@ -149,7 +149,7 @@ it('載入資料時一次初始化欄位，編輯不被覆寫，重新載入清�
     config: {
       type: DatasetConfigType.text,
       groupName: 'group',
-      scrapyText: 'loaded',
+      spiderText: 'loaded',
       autoImageDownload: true,
       imageByKey: 'legacy-image',
       fieldList: [{ seq: 1, key: 'key', label: 'Label' }],

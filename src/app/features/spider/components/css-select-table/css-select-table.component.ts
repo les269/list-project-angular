@@ -48,7 +48,7 @@ export class CssSelectTableComponent {
     { key: 'key', label: 'g.key', columnType: GenericColumnType.input },
     {
       key: 'value',
-      label: 'scrapy.cssSelect',
+      label: 'spider.cssSelect',
       columnType: GenericColumnType.textarea,
     },
   ];
