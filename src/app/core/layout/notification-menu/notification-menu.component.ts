@@ -18,9 +18,6 @@ import {
 import { HostCredentialDialogService } from '../../../features/setting/services/host-credential-dialog.service';
 import { NotificationStore } from '../../stores/notification.store';
 
-/** 下拉面板中顯示的最近通知筆數 */
-const PANEL_LIMIT = 10;
-
 @Component({
   selector: 'app-notification-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +34,7 @@ const PANEL_LIMIT = 10;
   ],
 })
 export class NotificationMenuComponent {
+  private readonly PANEL_LIMIT = 10;
   readonly store = inject(NotificationStore);
   private readonly hostCredentialDialogService = inject(
     HostCredentialDialogService
@@ -44,7 +42,9 @@ export class NotificationMenuComponent {
 
   readonly severityIcon = NOTIFICATION_SEVERITY_ICON;
 
-  readonly recentList = computed(() => this.store.list().slice(0, PANEL_LIMIT));
+  readonly recentList = computed(() =>
+    this.store.list().slice(0, this.PANEL_LIMIT)
+  );
 
   onItemClick(notification: AppNotification) {
     // CF 通知開啟網頁憑證編輯畫面，保存成功後才標成已讀
