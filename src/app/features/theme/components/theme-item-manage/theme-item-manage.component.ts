@@ -10,7 +10,7 @@ import {
 import { FieldTree, FormField } from '@angular/forms/signals';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { EMPTY, finalize, Observable, switchMap, tap } from 'rxjs';
+import { EMPTY, switchMap, tap } from 'rxjs';
 import { EditMode } from '../../../../core/model/global.model';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { SelectTableService } from '../../../../core/services/select-table.service';
@@ -21,6 +21,7 @@ import { ThemeItem, ThemeItemMap, ThemeItemType } from '../../models';
 import { ThemeItemMapService, ThemeItemService } from '../../services';
 import { normalizeThemeItem } from '../../util/theme-item-form';
 import { CopyThemeItemComponent } from '../copy-theme-item/copy-theme-item.component';
+import { createOperationRunner } from '../../../../shared/util/operation';
 
 let nextManagerId = 0;
 
@@ -63,6 +64,7 @@ export class ThemeItemManageComponent {
     () => this.isEditMode() && !this.isBinding()
   );
   readonly isProcessing = signal(false);
+  private readonly runOperation = createOperationRunner(this.isProcessing);
   readonly type = computed(() => this.form()().value().type);
 
   readonly eThemeItemType = ThemeItemType;
@@ -85,17 +87,6 @@ export class ThemeItemManageComponent {
         return 'themeTopCustom.topCustomId';
     }
   });
-
-  private runOperation<T>(
-    operation: () => Observable<T>,
-    onSuccess?: (value: T) => void
-  ) {
-    if (this.isProcessing()) return;
-    this.isProcessing.set(true);
-    operation()
-      .pipe(finalize(() => this.isProcessing.set(false)))
-      .subscribe({ next: onSuccess, error: () => {} });
-  }
 
   private validateForm(): boolean {
     const fields = this.form();

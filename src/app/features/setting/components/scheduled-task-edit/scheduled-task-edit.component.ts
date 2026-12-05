@@ -25,7 +25,6 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
-import { defer, finalize, Observable, take } from 'rxjs';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
 import { currentTimezone, Timezones } from '../../../../core/model/date.model';
 import { EditMode } from '../../../../core/model/global.model';
@@ -48,6 +47,7 @@ import {
 } from '../../model';
 import { DatabaseConfigService } from '../../services/database-config.service';
 import { LocalScheduledTaskService } from '../../services/local-scheduled-task.service';
+import { createOperationRunner } from '../../../../shared/util/operation';
 
 export interface ScheduledTaskEditData {
   mode: EditMode;
@@ -150,6 +150,7 @@ export class ScheduledTaskEditComponent implements OnInit {
   }));
 
   readonly isProcessing = signal(false);
+  private readonly runOperation = createOperationRunner(this.isProcessing);
   readonly preview = signal<LocalSchedulePreview | null>(null);
   readonly previewSection =
     viewChild<ElementRef<HTMLElement>>('previewSection');
@@ -324,19 +325,5 @@ export class ScheduledTaskEditComponent implements OnInit {
       return false;
     }
     return true;
-  }
-
-  private runOperation<T>(
-    operation: () => Observable<T>,
-    onSuccess: (value: T) => void
-  ): void {
-    this.isProcessing.set(true);
-    defer(operation)
-      .pipe(
-        take(1),
-        finalize(() => this.isProcessing.set(false))
-      )
-      // 錯誤訊息由 errorInterceptor 統一顯示
-      .subscribe({ next: onSuccess, error: () => {} });
   }
 }

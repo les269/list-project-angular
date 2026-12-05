@@ -26,7 +26,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { languages } from '@codemirror/language-data';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { defer, EMPTY, finalize, Observable, switchMap, take } from 'rxjs';
+import { EMPTY, switchMap, take } from 'rxjs';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { SelectTableService } from '../../../../core/services/select-table.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
@@ -57,6 +57,7 @@ import {
 import { ExtractionRulesComponent } from '../extraction-rules/extraction-rules.component';
 
 import { applyExtractionRulesSchema } from '../../schema/extraction-rules.schema';
+import { createOperationRunner } from '../../../../shared/util/operation';
 
 @Component({
   selector: 'app-spider-item',
@@ -116,6 +117,7 @@ export class SpiderItemComponent {
 
   // form
   readonly isProcessing = signal(false);
+  private readonly runOperation = createOperationRunner(this.isProcessing);
   readonly formModel = signal({
     spiderItemId: '',
     description: '',
@@ -223,21 +225,6 @@ export class SpiderItemComponent {
       },
     });
     this.itemMode.set(item?.spiderItemId ? EditMode.EDIT : EditMode.CREATE);
-  }
-
-  private runOperation<T>(
-    operation: () => Observable<T>,
-    onSuccess?: (value: T) => void,
-    onError?: (error: unknown) => void
-  ) {
-    if (this.isProcessing()) return;
-    this.isProcessing.set(true);
-    defer(operation)
-      .pipe(
-        take(1),
-        finalize(() => this.isProcessing.set(false))
-      )
-      .subscribe({ next: onSuccess, error: error => onError?.(error) });
   }
 
   private buildRequest(): SpiderItem | undefined {

@@ -12,7 +12,6 @@ import {
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
-import { defer, finalize, Observable, take } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormInvalidsComponent } from '../../../../core/components/form-invalids/form-invalids.component';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
@@ -27,6 +26,7 @@ import {
   TestConnectionResult,
 } from '../../model';
 import { DatabaseConfigService } from '../../services/database-config.service';
+import { createOperationRunner } from '../../../../shared/util/operation';
 
 @Component({
   selector: 'app-database-edit',
@@ -57,6 +57,7 @@ export class DatabaseEditComponent implements OnInit {
     label: value.toLowerCase(),
   }));
   readonly isProcessing = signal(false);
+  private readonly runOperation = createOperationRunner(this.isProcessing);
   readonly formModel = signal({
     configId: '',
     configName: '',
@@ -183,20 +184,6 @@ export class DatabaseEditComponent implements OnInit {
         }
       }
     );
-  }
-
-  private runOperation<T>(
-    operation: () => Observable<T>,
-    onSuccess: (value: T) => void
-  ) {
-    if (this.isProcessing()) return;
-    this.isProcessing.set(true);
-    defer(operation)
-      .pipe(
-        take(1),
-        finalize(() => this.isProcessing.set(false))
-      )
-      .subscribe({ next: onSuccess, error: () => {} });
   }
 
   onSubmit(): void {

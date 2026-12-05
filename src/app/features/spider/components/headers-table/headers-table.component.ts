@@ -23,7 +23,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
-import { defer, EMPTY, finalize, Observable, switchMap, take, tap } from 'rxjs';
+import { EMPTY, switchMap, take, tap } from 'rxjs';
 import { GenericTableComponent } from '../../../../core/components/generic-table/generic-table.component';
 import {
   GenericColumnType,
@@ -40,6 +40,7 @@ import { HeadersMapService } from '../../services/headers-map.service';
 import { HeadersService } from '../../services/headers.service';
 import { ValuePipelineFormService } from '../../services/value-pipeline-form.service';
 import { PipelineListComponent } from '../pipeline-list/pipeline-list.component';
+import { createOperationRunner } from '../../../../shared/util/operation';
 
 @Component({
   selector: 'app-headers-table',
@@ -110,6 +111,7 @@ export class HeadersTableComponent {
   );
 
   readonly isProcessing = signal(false);
+  private readonly runOperation = createOperationRunner(this.isProcessing);
   readonly formModel = signal({
     headersId: '',
     description: '',
@@ -156,20 +158,6 @@ export class HeadersTableComponent {
       ),
     });
     this.mode.set(data ? HeadersMode.edit : HeadersMode.create);
-  }
-
-  private runOperation<T>(
-    operation: () => Observable<T>,
-    onSuccess?: (value: T) => void
-  ) {
-    if (this.isProcessing()) return;
-    this.isProcessing.set(true);
-    defer(operation)
-      .pipe(
-        take(1),
-        finalize(() => this.isProcessing.set(false))
-      )
-      .subscribe({ next: onSuccess, error: () => {} });
   }
 
   private buildRequest(): HeadersTO | undefined {

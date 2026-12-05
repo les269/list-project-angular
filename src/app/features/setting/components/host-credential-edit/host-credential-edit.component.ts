@@ -17,16 +17,7 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  defer,
-  EMPTY,
-  filter,
-  finalize,
-  Observable,
-  of,
-  switchMap,
-  take,
-} from 'rxjs';
+import { EMPTY, filter, Observable, of, switchMap } from 'rxjs';
 import { GenericTableComponent } from '../../../../core/components/generic-table/generic-table.component';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
 import {
@@ -44,6 +35,7 @@ import {
   HostCredentialTestResult,
 } from '../../model';
 import { HostCredentialService } from '../../services/host-credential.service';
+import { createOperationRunner } from '../../../../shared/util/operation';
 
 @Component({
   selector: 'app-host-credential-edit',
@@ -82,6 +74,7 @@ export class HostCredentialEditComponent {
   });
 
   readonly isProcessing = signal(false);
+  private readonly runOperation = createOperationRunner(this.isProcessing);
   readonly formModel = signal({
     host: this.data.credential?.host ?? '',
     testUrl: this.data.testUrl ?? '',
@@ -179,19 +172,5 @@ export class HostCredentialEditComponent {
       return false;
     }
     return true;
-  }
-
-  private runOperation<T>(
-    operation: () => Observable<T>,
-    onSuccess: (value: T) => void
-  ): void {
-    this.isProcessing.set(true);
-    defer(operation)
-      .pipe(
-        take(1),
-        finalize(() => this.isProcessing.set(false))
-      )
-      // 錯誤訊息由 errorInterceptor 統一顯示
-      .subscribe({ next: onSuccess, error: () => {} });
   }
 }

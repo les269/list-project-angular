@@ -30,16 +30,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { languages } from '@codemirror/language-data';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  defer,
-  EMPTY,
-  filter,
-  finalize,
-  map,
-  Observable,
-  switchMap,
-  take,
-} from 'rxjs';
+import { EMPTY, filter, map, switchMap } from 'rxjs';
 import { EditMode } from '../../../../core/model';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
@@ -57,6 +48,7 @@ import { SpiderService } from '../../services';
 import { SpiderConfigService } from '../../services/spider-config.service';
 import { SpiderItemService } from '../../services/spider-item.service';
 import { SpiderMappingService } from '../../services/spider-mapping.service';
+import { createOperationRunner } from '../../../../shared/util/operation';
 
 @Component({
   selector: 'app-spider-edit',
@@ -91,6 +83,7 @@ export class SpiderEditComponent {
 
   // signals
   readonly isProcessing = signal(false);
+  private readonly runOperation = createOperationRunner(this.isProcessing);
   readonly status = signal<EditMode>(EditMode.CREATE);
 
   readonly spiderId = toSignal(
@@ -300,21 +293,6 @@ export class SpiderEditComponent {
     }
     this.snackbarService.openI18N('msg.spiderPrimeKeyListError');
     return undefined;
-  }
-
-  private runOperation<T>(
-    operation: () => Observable<T>,
-    onSuccess?: (value: T) => void,
-    onError?: () => void
-  ) {
-    if (this.isProcessing()) return;
-    this.isProcessing.set(true);
-    defer(operation)
-      .pipe(
-        take(1),
-        finalize(() => this.isProcessing.set(false))
-      )
-      .subscribe({ next: onSuccess, error: () => onError?.() });
   }
 
   onBack() {
