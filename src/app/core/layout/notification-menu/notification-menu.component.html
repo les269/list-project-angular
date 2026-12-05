@@ -1,0 +1,84 @@
+<button
+  type="button"
+  mat-icon-button
+  class="notification-trigger"
+  #trigger="matMenuTrigger"
+  [matMenuTriggerFor]="menu"
+  [attr.aria-label]="
+    'notification.openPanel' | translate: { count: store.unreadCount() }
+  "
+  [matBadge]="store.badgeText()"
+  [matBadgeHidden]="store.unreadCount() === 0"
+  matBadgePosition="below after"
+  matBadgeSize="small"
+  matBadgeColor="warn"
+  aria-hidden="false">
+  <mat-icon>notifications</mat-icon>
+</button>
+
+<mat-menu #menu="matMenu" xPosition="before" class="notification-menu-panel">
+  <!-- mat-menu 點擊面板任何位置都會關閉，統一在此阻止；通知項目與「查看全部」主動關閉 -->
+  <div class="panel-body" (click)="$event.stopPropagation()">
+    <div class="panel-header">
+      <span class="panel-title">{{ 'title.notification' | translate }}</span>
+      <button
+        type="button"
+        mat-button
+        class="panel-action"
+        [disabled]="store.unreadCount() === 0"
+        (click)="store.markAllRead()">
+        {{ 'notification.markAllRead' | translate }}
+      </button>
+    </div>
+
+    @for (item of recentList(); track item.notificationId) {
+      @let key = 'notification.types.' + item.type;
+      @let text = key | translate: item.params;
+      <button
+        type="button"
+        mat-menu-item
+        class="notification-item"
+        [class.notification-unread]="!item.readTime"
+        (click)="onItemClick(item); trigger.closeMenu()">
+        <div class="notification-row">
+          <mat-icon
+            class="severity-icon"
+            [attr.data-severity]="item.severity"
+            >{{ severityIcon[item.severity] }}</mat-icon
+          >
+          <div class="notification-body">
+            <div class="notification-message">
+              {{ text === key ? item.message : text }}
+            </div>
+            <div class="notification-meta">
+              {{ item.updatedTime | date: 'yyyy-MM-dd HH:mm' }}
+              @if (item.occurrenceCount > 1) {
+                ·
+                {{
+                  'notification.occurrence'
+                    | translate: { count: item.occurrenceCount }
+                }}
+              }
+            </div>
+          </div>
+          @if (!item.readTime) {
+            <span class="unread-dot" aria-hidden="true"></span>
+            <span class="visually-hidden">{{
+              'notification.unread' | translate
+            }}</span>
+          }
+        </div>
+      </button>
+    } @empty {
+      <div class="panel-empty">{{ 'notification.empty' | translate }}</div>
+    }
+
+    <a
+      mat-menu-item
+      class="panel-footer"
+      routerLink="/setting/notification"
+      (click)="trigger.closeMenu()">
+      {{ 'notification.viewAll' | translate }}
+    </a>
+  </div>
+</mat-menu>

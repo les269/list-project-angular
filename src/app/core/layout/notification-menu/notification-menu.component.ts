@@ -1,0 +1,50 @@
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
+import { MatBadgeModule } from '@angular/material/badge';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import {
+  AppNotification,
+  NOTIFICATION_SEVERITY_ICON,
+} from '../../../features/setting/model';
+import { NotificationStore } from '../../stores/notification.store';
+
+/** 下拉面板中顯示的最近通知筆數 */
+const PANEL_LIMIT = 10;
+
+@Component({
+  selector: 'app-notification-menu',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './notification-menu.component.html',
+  styleUrl: './notification-menu.component.scss',
+  imports: [
+    DatePipe,
+    MatBadgeModule,
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+    RouterLink,
+    TranslatePipe,
+  ],
+})
+export class NotificationMenuComponent {
+  readonly store = inject(NotificationStore);
+
+  readonly severityIcon = NOTIFICATION_SEVERITY_ICON;
+
+  readonly recentList = computed(() => this.store.list().slice(0, PANEL_LIMIT));
+
+  onItemClick(notification: AppNotification) {
+    if (!notification.readTime) {
+      this.store.markRead(notification.notificationId);
+    }
+  }
+}

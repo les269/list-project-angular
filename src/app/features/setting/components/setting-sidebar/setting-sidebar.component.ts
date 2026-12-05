@@ -27,6 +27,10 @@ export class SettingSidebarComponent {
       link: '/setting/scheduled-task',
       text: 'title.scheduledTask',
     },
+    {
+      link: '/setting/notification',
+      text: 'title.notification',
+    },
   ];
   readonly matchOptions: IsActiveMatchOptions = {
     paths: 'exact',

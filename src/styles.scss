@@ -236,3 +236,16 @@ body.lock-scrollbar {
 body.lock-scrollbar-firefox {
   overflow: hidden;
 }
+
+/* header 通知下拉面板：mat-menu 面板渲染在 overlay，需於全域設定寬高 */
+.mat-mdc-menu-panel.notification-menu-panel {
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  max-height: min(480px, calc(100vh - 96px));
+  --mat-menu-container-color: var(--app-surface);
+}
+
+/* 移除內容區上下 padding，避免點到 panel-body 以外的空白處而關閉面板 */
+.notification-menu-panel .mat-mdc-menu-content {
+  padding: 0;
+}

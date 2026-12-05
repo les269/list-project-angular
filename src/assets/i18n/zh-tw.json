@@ -195,6 +195,7 @@
     "databaseEdit": "資料庫設定",
     "disk": "硬碟",
     "scheduledTask": "排程任務",
+    "notification": "通知",
     "select": "請選擇{{text}}",
     "selectCookieList": "請選擇 Cookie 清單",
     "selectHeadersList": "請選擇 Header 清單",
@@ -935,6 +936,28 @@
       "json": "JSON",
       "html": "HTML",
       "xml": "XML"
+    }
+  },
+  "notification": {
+    "openPanel": "開啟通知（{{count}} 則未讀）",
+    "markAllRead": "全部已讀",
+    "markRead": "標成已讀",
+    "viewAll": "查看全部",
+    "empty": "目前沒有通知",
+    "unread": "未讀",
+    "occurrence": "發生 {{count}} 次",
+    "listLimitHint": "依更新時間由新到舊，最多顯示 200 筆",
+    "severity": "等級",
+    "message": "訊息",
+    "occurrenceCount": "未讀期間發生次數",
+    "readTime": "已讀時間",
+    "severities": {
+      "INFO": "資訊",
+      "WARN": "警告",
+      "ERROR": "錯誤"
+    },
+    "types": {
+      "CF_CHALLENGE_REQUIRED": "{{host}} 需要 Cloudflare 驗證，請更新 User-Agent 與 cf_clearance"
     }
   }
 }

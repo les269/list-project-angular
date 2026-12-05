@@ -1,0 +1,64 @@
+@use '../../styles/settings-list-page';
+
+@include settings-list-page.layout($table-min-width: 960px);
+
+.notification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+}
+
+.list-hint,
+.cell-sub {
+  color: var(--app-text-secondary);
+  font-size: var(--app-font-size-caption);
+}
+
+.cell-sub {
+  overflow-wrap: anywhere;
+}
+
+.message-unread {
+  font-weight: 500;
+}
+
+.severity-icon {
+  vertical-align: middle;
+  color: #1a56b8;
+
+  &[data-severity='WARN'] {
+    color: #b25e09;
+  }
+
+  &[data-severity='ERROR'] {
+    color: #b42318;
+  }
+}
+
+.unread-label {
+  display: inline-block;
+  padding: 2px var(--app-space-2);
+  border-radius: var(--app-radius-sm);
+  background: #e8f0fe;
+  color: #1a56b8;
+  font-size: var(--app-font-size-caption);
+  white-space: nowrap;
+}
+
+.mat-column-message {
+  min-width: 280px;
+  max-width: 520px;
+}
+
+.mat-column-occurrenceCount,
+.mat-column-updatedTime,
+.mat-column-createdTime,
+.mat-column-readTime {
+  white-space: nowrap;
+}
+
+.empty-cell {
+  padding: var(--app-space-6);
+  color: var(--app-text-secondary);
+  text-align: center;
+}

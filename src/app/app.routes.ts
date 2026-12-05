@@ -178,6 +178,14 @@ export const routes: Routes = [
           ),
         data: { title: 'title.setting', subtitle: 'title.scheduledTask' },
       },
+      {
+        path: 'notification',
+        loadComponent: () =>
+          import('./features/setting/page/notification/notification.component').then(
+            mod => mod.NotificationComponent
+          ),
+        data: { title: 'title.setting', subtitle: 'title.notification' },
+      },
     ],
   },
   { path: '**', redirectTo: '' },
