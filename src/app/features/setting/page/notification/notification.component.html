@@ -60,7 +60,7 @@
           @let key = 'notification.types.' + element.type;
           @let text = key | translate: element.params;
           <div [class.message-unread]="!element.readTime">
-            {{ text === key ? element.message : text }}
+            <span>{{ text === key ? element.message : text }}</span>
           </div>
           @if (element.params?.['url']; as url) {
             <div class="cell-sub">{{ url }}</div>
@@ -73,7 +73,7 @@
           {{ 'notification.occurrenceCount' | translate }}
         </th>
         <td mat-cell *matCellDef="let element">
-          {{ element.occurrenceCount || '—' }}
+          <span>{{ element.occurrenceCount || '—' }}</span>
         </td>
       </ng-container>
 
@@ -82,7 +82,7 @@
           {{ 'g.updatedTime' | translate }}
         </th>
         <td mat-cell *matCellDef="let element">
-          {{ element.updatedTime | date: 'yyyy-MM-dd HH:mm:ss' }}
+          <span>{{ element.updatedTime | date: 'yyyy-MM-dd HH:mm:ss' }}</span>
         </td>
       </ng-container>
 
@@ -91,7 +91,7 @@
           {{ 'g.createdTime' | translate }}
         </th>
         <td mat-cell *matCellDef="let element">
-          {{ element.createdTime | date: 'yyyy-MM-dd HH:mm:ss' }}
+          <span>{{ element.createdTime | date: 'yyyy-MM-dd HH:mm:ss' }}</span>
         </td>
       </ng-container>
 
@@ -101,7 +101,7 @@
         </th>
         <td mat-cell *matCellDef="let element">
           @if (element.readTime) {
-            {{ element.readTime | date: 'yyyy-MM-dd HH:mm:ss' }}
+            <span>{{ element.readTime | date: 'yyyy-MM-dd HH:mm:ss' }}</span>
           } @else {
             <span class="unread-label">{{
               'notification.unread' | translate
@@ -113,6 +113,17 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>{{ 'g.actions' | translate }}</th>
         <td mat-cell *matCellDef="let element">
+          @if (hostCredentialDialogService.canHandle(element)) {
+            <button
+              type="button"
+              mat-icon-button
+              class="row-action"
+              [attr.aria-label]="'notification.handle' | translate"
+              [matTooltip]="'notification.handle' | translate"
+              (click)="onHandle(element)">
+              <mat-icon>vpn_key</mat-icon>
+            </button>
+          }
           <button
             type="button"
             mat-icon-button

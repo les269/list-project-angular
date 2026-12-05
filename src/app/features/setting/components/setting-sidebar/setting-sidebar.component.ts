@@ -31,6 +31,10 @@ export class SettingSidebarComponent {
       link: '/setting/notification',
       text: 'title.notification',
     },
+    {
+      link: '/setting/host-credential',
+      text: 'title.hostCredential',
+    },
   ];
   readonly matchOptions: IsActiveMatchOptions = {
     paths: 'exact',

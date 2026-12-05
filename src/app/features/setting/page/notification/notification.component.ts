@@ -13,6 +13,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationStore } from '../../../../core/stores/notification.store';
 import { AppNotification, NOTIFICATION_SEVERITY_ICON } from '../../model';
+import { HostCredentialDialogService } from '../../services/host-credential-dialog.service';
 
 @Component({
   selector: 'app-notification',
@@ -31,6 +32,7 @@ import { AppNotification, NOTIFICATION_SEVERITY_ICON } from '../../model';
 export class NotificationComponent {
   readonly store = inject(NotificationStore);
   readonly route = inject(ActivatedRoute);
+  readonly hostCredentialDialogService = inject(HostCredentialDialogService);
 
   readonly severityIcon = NOTIFICATION_SEVERITY_ICON;
   readonly dataSource = new MatTableDataSource<AppNotification>([]);
@@ -49,5 +51,12 @@ export class NotificationComponent {
     effect(() => {
       this.dataSource.data = this.store.list();
     });
+  }
+
+  /** 開啟對應的處理畫面（目前為 CF 通知的網頁憑證編輯），保存後由 service 標成已讀 */
+  onHandle(notification: AppNotification): void {
+    this.hostCredentialDialogService
+      .openFromNotification(notification)
+      .subscribe();
   }
 }

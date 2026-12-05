@@ -196,6 +196,7 @@
     "disk": "硬碟",
     "scheduledTask": "排程任務",
     "notification": "通知",
+    "hostCredential": "網頁憑證",
     "select": "請選擇{{text}}",
     "selectCookieList": "請選擇 Cookie 清單",
     "selectHeadersList": "請選擇 Header 清單",
@@ -942,6 +943,7 @@
     "openPanel": "開啟通知（{{count}} 則未讀）",
     "markAllRead": "全部已讀",
     "markRead": "標成已讀",
+    "handle": "處理",
     "viewAll": "查看全部",
     "empty": "目前沒有通知",
     "unread": "未讀",
@@ -959,5 +961,21 @@
     "types": {
       "CF_CHALLENGE_REQUIRED": "{{host}} 需要 Cloudflare 驗證，請更新 User-Agent 與 cf_clearance"
     }
+  },
+  "hostCredential": {
+    "addTitle": "新增網頁憑證",
+    "editTitle": "編輯網頁憑證",
+    "host": "Host",
+    "hostHint": "例如 anidb.net，請求該 host 時附帶以下 headers 與 cookies",
+    "hostRequired": "請輸入 Host",
+    "empty": "尚無網頁憑證",
+    "sureDelete": "是否要刪除「{{host}}」的網頁憑證?",
+    "test": "測試",
+    "testUrl": "測試網址",
+    "testUrlHint": "使用目前的 headers 與 cookies 請求此網址，確認能否正常存取",
+    "testSuccess": "測試成功",
+    "testChallenged": "仍被網站驗證擋下",
+    "testFailed": "測試失敗",
+    "sureSaveWithoutTest": "尚未測試成功，仍要保存?"
   }
 }

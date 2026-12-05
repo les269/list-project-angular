@@ -186,6 +186,14 @@ export const routes: Routes = [
           ),
         data: { title: 'title.setting', subtitle: 'title.notification' },
       },
+      {
+        path: 'host-credential',
+        loadComponent: () =>
+          import('./features/setting/page/host-credential/host-credential.component').then(
+            mod => mod.HostCredentialComponent
+          ),
+        data: { title: 'title.setting', subtitle: 'title.hostCredential' },
+      },
     ],
   },
   { path: '**', redirectTo: '' },

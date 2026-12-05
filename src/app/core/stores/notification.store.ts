@@ -21,6 +21,7 @@ import {
   tap,
 } from 'rxjs';
 import { AppNotification } from '../../features/setting/model';
+import { NotificationState } from '../model/notification-state.model';
 import { NotificationService } from '../../features/setting/services/notification.service';
 
 /** 與後端 /notification/all 的上限一致 */
@@ -29,13 +30,6 @@ const MAX_NOTIFICATIONS = 200;
 const STREAM_RETRY_DELAY_MS = 10_000;
 /** 徽章最多顯示的數字，超過顯示為 N+ */
 const BADGE_MAX = 9;
-
-interface NotificationState {
-  /** 依 updatedTime 由新到舊 */
-  list: AppNotification[];
-  unreadCount: number;
-  isLoading: boolean;
-}
 
 const initialState: NotificationState = {
   list: [],
