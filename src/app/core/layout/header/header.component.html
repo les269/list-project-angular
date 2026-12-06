@@ -15,5 +15,10 @@
 
   <h1 class="topbar-title" [title]="store.title()">{{ store.title() }}</h1>
 
-  <app-notification-menu class="topbar-end" />
+  <!-- 通知選單（含 MatMenu、MatBadge）延後載入，避免增加 initial bundle -->
+  @defer (on idle) {
+    <app-notification-menu class="topbar-end" />
+  } @placeholder {
+    <span class="topbar-end notification-placeholder"></span>
+  }
 </header>

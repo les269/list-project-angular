@@ -69,6 +69,12 @@
   margin-left: auto;
 }
 
+// 與通知按鈕（mat-icon-button）同尺寸，避免載入前後版面位移
+.notification-placeholder {
+  width: 48px;
+  height: 48px;
+}
+
 @media (max-width: 600px) {
   .topbar {
     gap: var(--app-space-3);

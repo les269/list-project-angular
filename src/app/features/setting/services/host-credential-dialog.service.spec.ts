@@ -60,13 +60,19 @@ describe('HostCredentialDialogService', () => {
     return dialogOpen.mock.calls[0][1].data;
   }
 
+  /** 編輯元件為動態載入，需等待 dialog 實際開啟 */
+  async function waitDialogOpened(times = 1) {
+    await vi.waitFor(() => expect(dialogOpen).toHaveBeenCalledTimes(times));
+  }
+
   it('只處理帶有 host 的 CHALLENGE_REQUIRED 通知', () => {
     expect(service.canHandle(createNotification())).toBe(true);
     expect(service.canHandle(createNotification({ params: {} }))).toBe(false);
   });
 
-  it('host 尚無憑證時以新增模式開啟，預填 User-Agent、cf_clearance 與測試網址', () => {
+  it('host 尚無憑證時以新增模式開啟，預填 User-Agent、cf_clearance 與測試網址', async () => {
     service.openFromNotification(createNotification()).subscribe();
+    await waitDialogOpened();
 
     const data = openedData();
     expect(data.mode).toBe(EditMode.CREATE);
@@ -79,7 +85,7 @@ describe('HostCredentialDialogService', () => {
     });
   });
 
-  it('host 已有憑證時以編輯模式開啟並保留既有值，不重複補上不同大小寫的 header', () => {
+  it('host 已有憑證時以編輯模式開啟並保留既有值，不重複補上不同大小寫的 header', async () => {
     existing = {
       host: 'anidb.net',
       headers: [
@@ -92,6 +98,7 @@ describe('HostCredentialDialogService', () => {
       ],
     };
     service.openFromNotification(createNotification()).subscribe();
+    await waitDialogOpened();
 
     const data = openedData();
     expect(data.mode).toBe(EditMode.EDIT);
@@ -99,8 +106,9 @@ describe('HostCredentialDialogService', () => {
     expect(data.credential.cookies).toEqual(existing.cookies);
   });
 
-  it('保存成功後才將通知標成已讀，取消時不標記', () => {
+  it('保存成功後才將通知標成已讀，取消時不標記', async () => {
     service.openFromNotification(createNotification()).subscribe();
+    await waitDialogOpened();
     afterClosed.next(undefined);
     afterClosed.complete();
     expect(markRead).not.toHaveBeenCalled();
@@ -108,6 +116,7 @@ describe('HostCredentialDialogService', () => {
     afterClosed = new Subject();
     dialogOpen.mockReturnValue({ afterClosed: () => afterClosed });
     service.openFromNotification(createNotification()).subscribe();
+    await waitDialogOpened(2);
     afterClosed.next(true);
     expect(markRead).toHaveBeenCalledWith('n1');
   });

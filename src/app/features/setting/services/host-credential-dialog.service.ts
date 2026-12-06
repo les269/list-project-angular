@@ -1,9 +1,10 @@
 import { inject, Service } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { filter, map, Observable, switchMap } from 'rxjs';
+import { filter, from, map, Observable, switchMap } from 'rxjs';
 import { EditMode } from '../../../core/model/global.model';
 import { NotificationStore } from '../../../core/stores/notification.store';
-import { HostCredentialEditComponent } from '../components/host-credential-edit/host-credential-edit.component';
+// 僅匯入型別；元件於開啟時動態載入，避免透過 header 的通知選單被打包進 initial bundle
+import type { HostCredentialEditComponent } from '../components/host-credential-edit/host-credential-edit.component';
 import {
   AppNotification,
   CF_CLEARANCE_COOKIE,
@@ -22,21 +23,25 @@ export class HostCredentialDialogService {
 
   /** 開啟編輯對話框，保存成功時發出一次後完成 */
   open(data: HostCredentialEditData): Observable<true> {
-    return this.matDialog
-      .open<HostCredentialEditComponent, HostCredentialEditData, boolean>(
-        HostCredentialEditComponent,
-        {
-          width: '720px',
-          maxWidth: 'calc(100vw - 32px)',
-          maxHeight: 'calc(100dvh - 32px)',
-          data,
-        }
-      )
-      .afterClosed()
-      .pipe(
-        filter(Boolean),
-        map(() => true as const)
-      );
+    return from(
+      import('../components/host-credential-edit/host-credential-edit.component')
+    ).pipe(
+      switchMap(({ HostCredentialEditComponent: component }) =>
+        this.matDialog
+          .open<HostCredentialEditComponent, HostCredentialEditData, boolean>(
+            component,
+            {
+              width: '720px',
+              maxWidth: 'calc(100vw - 32px)',
+              maxHeight: 'calc(100dvh - 32px)',
+              data,
+            }
+          )
+          .afterClosed()
+      ),
+      filter(Boolean),
+      map(() => true as const)
+    );
   }
 
   /** 通知是否可由網頁憑證畫面處理 */
