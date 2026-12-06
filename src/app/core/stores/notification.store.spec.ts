@@ -53,7 +53,7 @@ function createNotification(
 ): AppNotification {
   return {
     notificationId: 'n1',
-    type: NotificationType.CF_CHALLENGE_REQUIRED,
+    type: NotificationType.CHALLENGE_REQUIRED,
     severity: NotificationSeverity.WARN,
     message: 'anidb.net 需要 Cloudflare 驗證',
     params: { host: 'anidb.net', url: 'https://anidb.net/a' },

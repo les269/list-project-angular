@@ -42,13 +42,13 @@ export class HostCredentialDialogService {
   /** 通知是否可由網頁憑證畫面處理 */
   canHandle(notification: AppNotification): boolean {
     return (
-      notification.type === NotificationType.CF_CHALLENGE_REQUIRED &&
+      notification.type === NotificationType.CHALLENGE_REQUIRED &&
       typeof notification.params?.['host'] === 'string'
     );
   }
 
   /**
-   * 依 CF_CHALLENGE_REQUIRED 通知開啟編輯畫面：
+   * 依 CHALLENGE_REQUIRED 通知開啟編輯畫面：
    * 載入該 host 既有的憑證並確保有 User-Agent 與 cf_clearance 欄位可填，
    * 以通知中的 url 作為測試網址；保存成功後將通知標成已讀。
    */

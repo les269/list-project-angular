@@ -959,7 +959,7 @@
       "ERROR": "錯誤"
     },
     "types": {
-      "CF_CHALLENGE_REQUIRED": "{{host}} 需要 Cloudflare 驗證，請更新 User-Agent 與 cf_clearance"
+      "CHALLENGE_REQUIRED": "{{host}} 需要驗證，請更新 User-Agent 與 cf_clearance"
     }
   },
   "hostCredential": {

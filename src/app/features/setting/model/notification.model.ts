@@ -1,6 +1,6 @@
 /** 通知類型 */
 export enum NotificationType {
-  CF_CHALLENGE_REQUIRED = 'CF_CHALLENGE_REQUIRED',
+  CHALLENGE_REQUIRED = 'CHALLENGE_REQUIRED',
 }
 
 /** 通知嚴重程度 */
