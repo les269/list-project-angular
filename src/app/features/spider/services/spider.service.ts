@@ -14,13 +14,15 @@ export class SpiderService {
   readonly prefix = '/spider';
   readonly http = inject(HttpClient);
 
-  // 回傳本次成功寫入的資料；force 可略過更新期限與間隔限制。
+  // 回傳本次成功寫入的資料；force 可略過更新期限與間隔限制；指定 groupId 時只執行該分組。
   executePagination(
     spiderPaginationId: string,
-    force = false
+    force = false,
+    groupId?: string
   ): Observable<SpiderPaginationData[]> {
+    const group = groupId ? `&groupId=${encodeURIComponent(groupId)}` : '';
     return this.http.post<SpiderPaginationData[]>(
-      `${this.prefix}/execute-pagination?spiderPaginationId=${encodeURIComponent(spiderPaginationId)}&force=${force}`,
+      `${this.prefix}/execute-pagination?spiderPaginationId=${encodeURIComponent(spiderPaginationId)}&force=${force}${group}`,
       null
     );
   }

@@ -66,6 +66,21 @@ describe('SpiderService 分頁執行', () => {
     }
   );
 
+  it('指定 groupId 時以編碼後的參數只執行該分組，空字串視為不指定', async () => {
+    firstValueFrom(service.executePagination('anime', true, '2026 &#'));
+    http
+      .expectOne(
+        '/spider/execute-pagination?spiderPaginationId=anime&force=true&groupId=2026%20%26%23'
+      )
+      .flush([]);
+    firstValueFrom(service.executePagination('anime', false, ''));
+    http
+      .expectOne(
+        '/spider/execute-pagination?spiderPaginationId=anime&force=false'
+      )
+      .flush([]);
+  });
+
   it('執行失敗時傳遞 HTTP 錯誤', async () => {
     const result = firstValueFrom(service.executePagination('anime'));
     const assertion = expect(result).rejects.toMatchObject({ status: 500 });

@@ -37,6 +37,8 @@
     "copyText": "以複製至剪貼簿: {{text}}",
     "duplicateColumn": "{{text}} 不可以有重複欄位",
     "refreshSuccess": "刷新成功",
+    "sureForceRefresh": "是否要強制刷新?將略過更新期限與間隔限制。",
+    "sureForceRefreshGroup": "是否要強制刷新分組「{{groupId}}」?將略過更新期限與間隔限制。",
     "deleteImageFail": "圖片未刪除",
     "deleteImageSuccess": "成功刪除圖片 {{path}}",
     "dataNotExist": "該資料不存在",

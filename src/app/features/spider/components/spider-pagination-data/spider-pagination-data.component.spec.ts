@@ -8,6 +8,7 @@ import {
 import { MatPaginatorHarness } from '@angular/material/paginator/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Observable, of, Subject, throwError } from 'rxjs';
+import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { SpiderPaginationData } from '../../model';
 import { SpiderPaginationDataService, SpiderService } from '../../services';
@@ -56,6 +57,8 @@ async function setup(
   };
   const dialog = { open: vi.fn() };
   const snackbar = { openI18N: vi.fn() };
+  // 預設確認強制刷新
+  const messageBox = { openI18N: vi.fn(() => of('ok')) };
   await TestBed.configureTestingModule({
     imports: [SpiderPaginationDataComponent],
     providers: [
@@ -66,6 +69,7 @@ async function setup(
       { provide: SpiderPaginationDataService, useValue: dataService },
       { provide: SpiderService, useValue: spiderService },
       { provide: SnackbarService, useValue: snackbar },
+      { provide: MessageBoxService, useValue: messageBox },
     ],
   }).compileComponents();
   const fixture = TestBed.createComponent(SpiderPaginationDataComponent);
@@ -82,7 +86,17 @@ async function setup(
     refresh,
     dialog,
     snackbar,
+    messageBox,
   };
+}
+
+// 依序為「刷新」與「強制刷新」按鈕
+function refreshButtons(element: HTMLElement) {
+  return [
+    ...element.querySelectorAll<HTMLButtonElement>(
+      'mat-dialog-content > div > button'
+    ),
+  ];
 }
 
 describe('SpiderPaginationDataComponent', () => {
@@ -102,19 +116,16 @@ describe('SpiderPaginationDataComponent', () => {
     expect(
       fixture.nativeElement.querySelector('table[mat-table]')
     ).not.toBeNull();
-    expect(await paginator.getPageSize()).toBe(25);
-    expect(rows()).toHaveLength(25);
+    expect(await paginator.getPageSize()).toBe(50);
+    expect(rows()).toHaveLength(50);
     expect(firstId()).toBe('item-0');
     await paginator.goToNextPage();
-    expect(rows()).toHaveLength(25);
-    expect(firstId()).toBe('item-25');
-    await paginator.goToLastPage();
     expect(rows()).toHaveLength(5);
     expect(firstId()).toBe('item-50');
     expect(await paginator.isNextPageDisabled()).toBe(true);
     await paginator.goToFirstPage();
-    await paginator.setPageSize(10);
-    expect(rows()).toHaveLength(10);
+    await paginator.setPageSize(25);
+    expect(rows()).toHaveLength(25);
     expect(firstId()).toBe('item-0');
     expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(1);
   });
@@ -136,8 +147,8 @@ describe('SpiderPaginationDataComponent', () => {
     select.value = '2026';
     select.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(component.pageIndex()).toBe(0);
-    expect(component.filteredRows()).toHaveLength(25);
+    expect(component.dataSource.paginator?.pageIndex).toBe(0);
+    expect(component.dataSource.filteredData).toHaveLength(25);
     expect(fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(25);
     expect(
       fixture.nativeElement.querySelector('tbody button').textContent.trim()
@@ -164,13 +175,73 @@ describe('SpiderPaginationDataComponent', () => {
     refresh.next([]);
     refresh.complete();
     await fixture.whenStable();
-    expect(component.pageIndex()).toBe(0);
+    expect(component.dataSource.paginator?.pageIndex).toBe(0);
     expect(fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(3);
     const reloadedPaginator =
       await TestbedHarnessEnvironment.loader(fixture).getHarness(
         MatPaginatorHarness
       );
     expect(await reloadedPaginator.isNextPageDisabled()).toBe(true);
+  });
+
+  it('點擊表頭依欄位排序，日期依時間先後，刷新後保留排序與每頁筆數', async () => {
+    const sortRecords = [
+      { ...records[0], dataId: 'b', createdTime: new Date('2026-03-01') },
+      { ...records[0], dataId: 'c', createdTime: new Date('2026-01-01') },
+      { ...records[0], dataId: 'a', createdTime: new Date('2026-02-01') },
+    ];
+    const { fixture, component, refresh } = await setup({
+      records: sortRecords,
+    });
+    const ids = () =>
+      [...fixture.nativeElement.querySelectorAll('tbody button')].map(
+        (button: HTMLElement) => button.textContent!.trim()
+      );
+    const header = (index: number) =>
+      fixture.nativeElement.querySelectorAll('.mat-sort-header-container')[
+        index
+      ] as HTMLElement;
+    header(1).click();
+    await fixture.whenStable();
+    expect(ids()).toEqual(['a', 'b', 'c']);
+    header(2).click();
+    await fixture.whenStable();
+    expect(ids()).toEqual(['c', 'a', 'b']);
+    header(2).click();
+    await fixture.whenStable();
+    expect(ids()).toEqual(['b', 'a', 'c']);
+    component.pageSize.set(100);
+    component.onRefresh();
+    refresh.next([]);
+    refresh.complete();
+    await fixture.whenStable();
+    expect(component.sortState()).toEqual({
+      active: 'createdTime',
+      direction: 'desc',
+    });
+    expect(ids()).toEqual(['b', 'a', 'c']);
+    expect(component.dataSource.paginator?.pageSize).toBe(100);
+  });
+
+  it('文字欄位排序不分大小寫', async () => {
+    const { fixture } = await setup({
+      records: ['Yuusha Ou GaoGaiGar Final', 'eX-Driver', 'Air'].map(
+        dataId => ({ ...records[0], dataId })
+      ),
+    });
+    const ids = () =>
+      [...fixture.nativeElement.querySelectorAll('tbody button')].map(
+        (button: HTMLElement) => button.textContent!.trim()
+      );
+    const header: HTMLElement = fixture.nativeElement.querySelectorAll(
+      '.mat-sort-header-container'
+    )[1];
+    header.click();
+    await fixture.whenStable();
+    expect(ids()).toEqual(['Air', 'eX-Driver', 'Yuusha Ou GaoGaiGar Final']);
+    header.click();
+    await fixture.whenStable();
+    expect(ids()).toEqual(['Yuusha Ou GaoGaiGar Final', 'eX-Driver', 'Air']);
   });
 
   it('預設顯示所選爬蟲的全部資料，依 groupId 篩選並可恢復全部', async () => {
@@ -191,9 +262,9 @@ describe('SpiderPaginationDataComponent', () => {
     select.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(rows()).toHaveLength(2);
-    expect(component.filteredRows().every(row => row.groupId === '2026')).toBe(
-      true
-    );
+    expect(
+      component.dataSource.filteredData.every(row => row.groupId === '2026')
+    ).toBe(true);
     select.value = '';
     select.dispatchEvent(new Event('input'));
     await fixture.whenStable();
@@ -218,7 +289,7 @@ describe('SpiderPaginationDataComponent', () => {
     );
   });
 
-  it('強制刷新傳送 force=true，防止重複請求並重新取得全部資料', async () => {
+  it('選擇分組時強制刷新確認後只刷新該分組，防止重複請求並重新取得全部資料', async () => {
     const {
       fixture,
       component,
@@ -226,17 +297,25 @@ describe('SpiderPaginationDataComponent', () => {
       spiderService,
       refresh,
       snackbar,
+      messageBox,
     } = await setup();
     component.filterModel.set({ groupId: '2026' });
     const pending = new Subject<SpiderPaginationData[]>();
     dataService.getBySpiderPaginationId.mockReturnValue(pending);
-    const button: HTMLButtonElement =
-      fixture.nativeElement.querySelector('button');
+    const [normalButton, button] = refreshButtons(fixture.nativeElement);
     button.click();
     await fixture.whenStable();
+    expect(messageBox.openI18N).toHaveBeenCalledExactlyOnceWith(
+      'msg.sureForceRefreshGroup',
+      { params: { groupId: '2026' } }
+    );
+    expect(button.textContent).toContain('spiderPagination.refreshing');
+    expect(normalButton.textContent).toContain('g.refresh');
+    expect(normalButton.disabled).toBe(true);
     expect(spiderService.executePagination).toHaveBeenCalledExactlyOnceWith(
       'anime',
-      true
+      true,
+      '2026'
     );
     expect(button.disabled).toBe(true);
     expect(fixture.nativeElement.querySelector('select').disabled).toBe(true);
@@ -254,7 +333,64 @@ describe('SpiderPaginationDataComponent', () => {
     await fixture.whenStable();
     expect(component.rows()).toEqual(nextRecords);
     expect(component.filterModel().groupId).toBe('2026');
-    expect(component.filteredRows()).toHaveLength(3);
+    expect(component.dataSource.filteredData).toHaveLength(3);
+    expect(button.disabled).toBe(false);
+  });
+
+  it('未選分組時強制刷新使用全部資料的確認訊息', async () => {
+    const { fixture, spiderService, messageBox } = await setup();
+    refreshButtons(fixture.nativeElement)[1].click();
+    await fixture.whenStable();
+    expect(messageBox.openI18N).toHaveBeenCalledExactlyOnceWith(
+      'msg.sureForceRefresh',
+      { params: { groupId: '' } }
+    );
+    expect(spiderService.executePagination).toHaveBeenCalledExactlyOnceWith(
+      'anime',
+      true,
+      undefined
+    );
+  });
+
+  it('選擇分組時一般刷新只刷新該分組', async () => {
+    const { fixture, component, spiderService } = await setup();
+    component.filterModel.set({ groupId: '2025' });
+    await fixture.whenStable();
+    refreshButtons(fixture.nativeElement)[0].click();
+    expect(spiderService.executePagination).toHaveBeenCalledExactlyOnceWith(
+      'anime',
+      false,
+      '2025'
+    );
+  });
+
+  it('取消強制刷新確認時不執行', async () => {
+    const { fixture, spiderService, messageBox } = await setup();
+    messageBox.openI18N.mockReturnValue(of(''));
+    refreshButtons(fixture.nativeElement)[1].click();
+    await fixture.whenStable();
+    expect(messageBox.openI18N).toHaveBeenCalledTimes(1);
+    expect(spiderService.executePagination).not.toHaveBeenCalled();
+  });
+
+  it('未選分組時一般刷新不需確認，傳送 force=false 且不指定分組', async () => {
+    const { fixture, spiderService, dataService, refresh, messageBox } =
+      await setup();
+    const [button, forceButton] = refreshButtons(fixture.nativeElement);
+    button.click();
+    await fixture.whenStable();
+    expect(messageBox.openI18N).not.toHaveBeenCalled();
+    expect(spiderService.executePagination).toHaveBeenCalledExactlyOnceWith(
+      'anime',
+      false,
+      undefined
+    );
+    expect(button.textContent).toContain('spiderPagination.refreshing');
+    expect(forceButton.disabled).toBe(true);
+    refresh.next([]);
+    refresh.complete();
+    await fixture.whenStable();
+    expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(2);
     expect(button.disabled).toBe(false);
   });
 
@@ -267,7 +403,7 @@ describe('SpiderPaginationDataComponent', () => {
     refresh.complete();
     await fixture.whenStable();
     expect(component.filterModel().groupId).toBe('');
-    expect(component.filteredRows()).toHaveLength(2);
+    expect(component.dataSource.filteredData).toHaveLength(2);
     expect(fixture.nativeElement.querySelector('select').value).toBe('');
   });
 
@@ -285,7 +421,7 @@ describe('SpiderPaginationDataComponent', () => {
     refresh.error(new Error('Execution failed'));
     await fixture.whenStable();
     expect(component.refreshing()).toBe(false);
-    expect(component.filteredRows()).toHaveLength(2);
+    expect(component.dataSource.filteredData).toHaveLength(2);
     expect(component.filterModel().groupId).toBe('2026');
     expect(fixture.nativeElement.querySelector('button').disabled).toBe(false);
     expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(1);

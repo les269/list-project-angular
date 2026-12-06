@@ -5,11 +5,23 @@
   <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
     <button
       type="button"
+      mat-stroked-button
+      [disabled]="refreshing() || records.isLoading()"
+      (click)="onRefresh()">
+      {{
+        (refreshing() && !forceRefreshing()
+          ? 'spiderPagination.refreshing'
+          : 'g.refresh'
+        ) | translate
+      }}
+    </button>
+    <button
+      type="button"
       mat-flat-button
       [disabled]="refreshing() || records.isLoading()"
       (click)="onForceRefresh()">
       {{
-        (refreshing()
+        (refreshing() && forceRefreshing()
           ? 'spiderPagination.refreshing'
           : 'spiderPagination.forceRefresh'
         ) | translate
@@ -41,19 +53,27 @@
     <div class="table-responsive">
       <table
         mat-table
-        [dataSource]="pagedRows()"
+        [dataSource]="dataSource"
+        matSort
+        [matSortActive]="sortState().active"
+        [matSortDirection]="sortState().direction"
+        (matSortChange)="sortState.set($event)"
         class="w-100"
         style="min-width: 760px">
         <ng-container matColumnDef="groupId">
-          <th mat-header-cell *matHeaderCellDef>
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            class="text-nowrap">
             {{ 'spiderPagination.groupId' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row" class="text-break">
+          <td mat-cell *matCellDef="let row" class="text-nowrap">
             {{ row.groupId }}
           </td>
         </ng-container>
         <ng-container matColumnDef="dataId">
-          <th mat-header-cell *matHeaderCellDef>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
             {{ 'spiderPagination.dataId' | translate }}
           </th>
           <td mat-cell *matCellDef="let row">
@@ -67,7 +87,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="createdTime">
-          <th mat-header-cell *matHeaderCellDef>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
             {{ 'g.createdTime' | translate }}
           </th>
           <td mat-cell *matCellDef="let row">
@@ -75,7 +95,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="updatedTime">
-          <th mat-header-cell *matHeaderCellDef>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
             {{ 'g.updatedTime' | translate }}
           </th>
           <td mat-cell *matCellDef="let row">
@@ -83,7 +103,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="lastSuccessTime">
-          <th mat-header-cell *matHeaderCellDef>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
             {{ 'spiderPagination.lastSuccessTime' | translate }}
           </th>
           <td mat-cell *matCellDef="let row">
@@ -100,8 +120,6 @@
       </table>
     </div>
     <mat-paginator
-      [length]="filteredRows().length"
-      [pageIndex]="pageIndex()"
       [pageSize]="pageSize()"
       [pageSizeOptions]="[25, 50, 100]"
       [showFirstLastButtons]="true"
