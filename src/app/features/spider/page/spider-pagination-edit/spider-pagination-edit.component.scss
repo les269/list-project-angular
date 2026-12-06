@@ -2,6 +2,7 @@
 @use '../../styles/editor-buttons' as buttons;
 
 @include editor.layout;
+@include editor.fixed-actions('.page-button-back');
 @include buttons.colors;
 
 .button-row {
