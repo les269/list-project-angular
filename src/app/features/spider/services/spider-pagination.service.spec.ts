@@ -151,7 +151,7 @@ it('getById 將缺少的項目設定還原為空字串，避免文字欄位以�
   http.verify();
 });
 
-it('previewParams 以 POST 送出目前設定並帶入 limit', async () => {
+it('previewParams 以 POST 送出目前設定，不帶 limit', async () => {
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
@@ -162,8 +162,8 @@ it('previewParams 以 POST 送出目前設定並帶入 limit', async () => {
   const service = TestBed.inject(SpiderPaginationService);
   const http = TestBed.inject(HttpTestingController);
   const body = { spiderPaginationId: 'anime' } as never;
-  const result = firstValueFrom(service.previewParams(body, 20));
-  const req = http.expectOne('/spider-pagination/preview-params?limit=20');
+  const result = firstValueFrom(service.previewParams(body));
+  const req = http.expectOne('/spider-pagination/preview-params');
   expect(req.request.method).toBe('POST');
   expect(req.request.body).toBe(body);
   const response = {

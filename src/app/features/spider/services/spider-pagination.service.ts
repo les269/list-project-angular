@@ -38,11 +38,10 @@ export class SpiderPaginationService {
   }
 
   previewParams(
-    req: SpiderPagination,
-    limit = 100
+    req: SpiderPagination
   ): Observable<SpiderPaginationParamPreview> {
     return this.http.post<SpiderPaginationParamPreview>(
-      `${this.prefix}/preview-params?limit=${limit}`,
+      `${this.prefix}/preview-params`,
       req
     );
   }
