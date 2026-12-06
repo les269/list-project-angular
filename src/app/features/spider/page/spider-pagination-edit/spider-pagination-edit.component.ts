@@ -48,6 +48,7 @@ import { SignalFieldComponent } from '../../../../core/components/signal-field/s
 import { PaginationParamsComponent } from '../../components/pagination-params/pagination-params.component';
 import { PaginationUpdateControlComponent } from '../../components/pagination-update-control/pagination-update-control.component';
 import { ExtractionRulesComponent } from '../../components/extraction-rules/extraction-rules.component';
+import { PaginationParamsPreviewDialogComponent } from '../../components/pagination-params-preview-dialog/pagination-params-preview-dialog.component';
 
 import { paramSettingsSchema } from '../../schema/param-settings.schema';
 import { paginationUpdateSchema } from '../../schema/pagination-update.schema';
@@ -71,6 +72,7 @@ export class SpiderPaginationEditComponent {
   readonly fieldType = SignalFieldType;
   readonly saving = signal(false);
   readonly testing = signal(false);
+  readonly previewing = signal(false);
   // 注入服務
   readonly router = inject(Router);
   readonly route = inject(ActivatedRoute);
@@ -189,6 +191,31 @@ export class SpiderPaginationEditComponent {
       minWidth: '60vw',
       autoFocus: false,
     });
+  }
+
+  onPreviewParams() {
+    if (this.form().disabled() || this.previewing()) return;
+    const params = this.form.paginationConfig.paramSettings;
+    if (params().invalid()) {
+      params().markAsTouched();
+      this.snackbarService.openI18N('msg.formInvalid');
+      return;
+    }
+    this.previewing.set(true);
+    // 錯誤訊息由 errorInterceptor 統一顯示
+    this.spiderPaginationService
+      .previewParams(structuredClone(this.model()))
+      .pipe(
+        take(1),
+        finalize(() => this.previewing.set(false))
+      )
+      .subscribe(preview => {
+        this.matDialog.open(PaginationParamsPreviewDialogComponent, {
+          data: preview,
+          minWidth: '60vw',
+          autoFocus: false,
+        });
+      });
   }
 
   onFormatJson() {

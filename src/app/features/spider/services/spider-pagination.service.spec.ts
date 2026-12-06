@@ -150,3 +150,28 @@ it('getById 將缺少的項目設定還原為空字串，避免文字欄位以�
   expect(actual.paginationConfig.itemIdPath).toBe('');
   http.verify();
 });
+
+it('previewParams 以 POST 送出目前設定並帶入 limit', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      SpiderPaginationService,
+    ],
+  });
+  const service = TestBed.inject(SpiderPaginationService);
+  const http = TestBed.inject(HttpTestingController);
+  const body = { spiderPaginationId: 'anime' } as never;
+  const result = firstValueFrom(service.previewParams(body, 20));
+  const req = http.expectOne('/spider-pagination/preview-params?limit=20');
+  expect(req.request.method).toBe('POST');
+  expect(req.request.body).toBe(body);
+  const response = {
+    total: 1,
+    truncated: false,
+    items: [{ params: { year: '2026' }, groupId: 'anime-2026', startUrl: 'u' }],
+  };
+  req.flush(response);
+  expect(await result).toEqual(response);
+  http.verify();
+});

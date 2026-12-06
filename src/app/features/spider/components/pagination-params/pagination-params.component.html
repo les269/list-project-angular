@@ -17,6 +17,8 @@
       [expandedTmpl]="detail"
       [class.table-invalid]="fields()().invalid()" />
     <app-form-invalids [control]="fields()" />
+    <!-- 由使用端投影額外操作，例如預覽參數組合 -->
+    <ng-content />
     <ng-template #detail let-p>
       <div class="p-3">
         @switch (p.type().value()) {

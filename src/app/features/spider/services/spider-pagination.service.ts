@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { SpiderPagination } from '../model';
+import { SpiderPagination, SpiderPaginationParamPreview } from '../model';
 
 @Service()
 export class SpiderPaginationService {
@@ -35,6 +35,16 @@ export class SpiderPaginationService {
 
   update(req: SpiderPagination): Observable<void> {
     return this.http.post<void>(`${this.prefix}/update`, req);
+  }
+
+  previewParams(
+    req: SpiderPagination,
+    limit = 100
+  ): Observable<SpiderPaginationParamPreview> {
+    return this.http.post<SpiderPaginationParamPreview>(
+      `${this.prefix}/preview-params?limit=${limit}`,
+      req
+    );
   }
 
   delete(spiderPaginationId: string): Observable<void> {

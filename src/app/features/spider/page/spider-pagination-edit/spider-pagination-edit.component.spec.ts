@@ -18,6 +18,7 @@ import {
   EndTimeType,
   ExtractionRuleMode,
   SpiderItem,
+  SpiderPaginationParamPreview,
   UrlType,
 } from '../../model';
 import { SpiderPaginationService, SpiderService } from '../../services';
@@ -44,7 +45,12 @@ async function setup() {
     getById: vi.fn(),
     isInUse: vi.fn(() => of(false)),
     update: vi.fn((_request: SpiderPagination) => pending),
+    previewParams: vi.fn(
+      (_request: SpiderPagination) =>
+        new Subject<SpiderPaginationParamPreview>()
+    ),
   };
+  const dialog = { open: vi.fn() };
   const router = { navigate: vi.fn() };
   await TestBed.configureTestingModule({
     imports: [SpiderPaginationEditComponent],
@@ -58,7 +64,7 @@ async function setup() {
       { provide: Router, useValue: router },
       { provide: SpiderPaginationService, useValue: service },
       { provide: SpiderService, useValue: spiderService },
-      { provide: MatDialog, useValue: { open: vi.fn() } },
+      { provide: MatDialog, useValue: dialog },
       { provide: SnackbarService, useValue: snackbar },
     ],
   })
@@ -90,10 +96,35 @@ async function setup() {
     spiderService,
     previewPending,
     snackbar,
+    dialog,
   };
 }
 
 describe('SpiderPaginationEditComponent', () => {
+  it('預覽參數組合送出未儲存設定，阻止重複送出並以 dialog 顯示結果', async () => {
+    const { component: c, fixture, service, dialog } = await setup();
+    const response = new Subject<SpiderPaginationParamPreview>();
+    service.previewParams.mockReturnValue(response);
+    await fixture.whenStable();
+    const button = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ].find(b => b.textContent?.includes('spiderPagination.previewParams'))!;
+    button.click();
+    c.onPreviewParams();
+    expect(service.previewParams).toHaveBeenCalledTimes(1);
+    expect(service.previewParams.mock.calls[0][0]).toMatchObject({
+      spiderPaginationId: 'anidb',
+      paginationConfig: { startUrl: 'https://example.com/{year}' },
+    });
+    expect(c.previewing()).toBe(true);
+    const preview = { total: 0, truncated: false, items: [] };
+    response.next(preview);
+    response.complete();
+    expect(c.previewing()).toBe(false);
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+    expect(dialog.open.mock.calls[0][1]).toMatchObject({ data: preview });
+  });
+
   it('切換擷取模式時切換 code 區並保留各自輸入，結果區唯讀', async () => {
     const { component: c, fixture } = await setup();
     const editors = () =>
@@ -147,7 +178,7 @@ describe('SpiderPaginationEditComponent', () => {
       await fixture.whenStable();
       (
         fixture.nativeElement.querySelector(
-          'button[aria-busy]'
+          'button.page-button-primary[aria-busy]'
         ) as HTMLButtonElement
       ).click();
       c.onTestParse();

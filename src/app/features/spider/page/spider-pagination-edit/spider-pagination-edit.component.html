@@ -69,7 +69,18 @@
         </p>
       </div>
     </section>
-    <app-pagination-params [fields]="form.paginationConfig.paramSettings" />
+    <app-pagination-params [fields]="form.paginationConfig.paramSettings">
+      <div class="button-row">
+        <button
+          type="button"
+          class="page-button"
+          [disabled]="form().disabled() || previewing()"
+          [attr.aria-busy]="previewing()"
+          (click)="onPreviewParams()">
+          {{ 'spiderPagination.previewParams' | translate }}
+        </button>
+      </div>
+    </app-pagination-params>
     <app-pagination-update-control
       [fields]="form.paginationConfig.updateControl"
       [params]="form.paginationConfig.paramSettings" />
