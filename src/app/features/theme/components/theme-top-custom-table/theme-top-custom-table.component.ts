@@ -26,7 +26,8 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { ChipSelectButtonComponent } from '../../../../core/components/chip-select-button/chip-select-button.component';
+import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
+import { SignalFieldType } from '../../../../core/model/signal-field.model';
 import { FormInvalidsComponent } from '../../../../core/components/form-invalids/form-invalids.component';
 import { GenericTableComponent } from '../../../../core/components/generic-table/generic-table.component';
 import {
@@ -63,7 +64,7 @@ import { ThemeItemManageComponent } from '../theme-item-manage/theme-item-manage
     GenericTableComponent,
     ThemeItemManageComponent,
     FormInvalidsComponent,
-    ChipSelectButtonComponent,
+    SignalFieldComponent,
     TrimOnBlurDirective,
   ],
   templateUrl: './theme-top-custom-table.component.html',
@@ -135,6 +136,7 @@ export class ThemeTopCustomTableComponent {
   });
   //enums and constants
   readonly displayedColumns = ['type', 'byKey', 'label'];
+  readonly fieldType = SignalFieldType;
   readonly eThemeTopCustomType = ThemeTopCustomType;
   readonly eThemeItemType = ThemeItemType;
   readonly eOpenWindowTargetType = OpenWindowTargetType;

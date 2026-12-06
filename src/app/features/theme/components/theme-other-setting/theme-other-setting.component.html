@@ -9,19 +9,17 @@
       [resetValue]="initialFormValue"
       [defaultBinding]="defaultBinding()" />
     <form (submit)="$event.preventDefault()" class="theme-other-setting">
-      <div class="search-bookmark-selection">
-        <div id="search-bookmark-label">
-          {{ 'otherSetting.searchBookmark' | translate }}
-        </div>
-        <app-chip-select-button
-          aria-labelledby="search-bookmark-label"
-          [formField]="group().searchBookmarkId"
-          valueKey="id"
-          [labelKey]="searchBookmarkLabel"
-          [options]="searchBookmarkOptions"
-          [selectTable]="selectSearchBookmark" />
-        <app-form-invalids [control]="group().searchBookmarkId" />
-      </div>
+      <app-signal-field
+        class="search-bookmark-selection"
+        [field]="group().searchBookmarkId"
+        label="otherSetting.searchBookmark"
+        [type]="fieldType.CHIP_SELECT"
+        [chipSelect]="{
+          selectTable: selectSearchBookmark,
+          valueKey: 'id',
+          labelKey: searchBookmarkLabel,
+          options: searchBookmarkOptions,
+        }" />
       @if (themeHeaderType() === eThemeHeaderType.table) {
         <div class="table-settings">
           <app-chip-input-color

@@ -3,9 +3,11 @@ import { FieldTree, FormField } from '@angular/forms/signals';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChipInputComponent } from '../chip-input/chip-input.component';
+import { ChipSelectButtonComponent } from '../chip-select-button/chip-select-button.component';
 import { SignalDateInputComponent } from '../signal-date-input/signal-date-input.component';
 
 import {
+  SignalFieldChipSelect,
   SignalFieldOption,
   SignalFieldType,
 } from '../../model/signal-field.model';
@@ -22,6 +24,7 @@ let nextControlId = 0;
     TranslatePipe,
     ChipInputComponent,
     SignalDateInputComponent,
+    ChipSelectButtonComponent,
   ],
   templateUrl: './signal-field.component.html',
   styleUrl: './signal-field.component.scss',
@@ -50,6 +53,8 @@ export class SignalFieldComponent<T> {
   readonly requiredIndicator = input(false);
   readonly hint = input('');
   readonly describedBy = input('');
+  /** 無可見 label 時提供輔助技術使用的名稱（i18n key）；目前用於 CHIP_SELECT。 */
+  readonly ariaLabel = input('');
   readonly inputEvent = output<Event>();
   readonly changeEvent = output<Event>();
   readonly trim = input(false);
@@ -60,7 +65,11 @@ export class SignalFieldComponent<T> {
   readonly step = input<number | 'any'>(1);
   readonly options = input<readonly SignalFieldOption[]>([]);
   readonly emptyOption = input('');
+  /** type 為 CHIP_SELECT 時必填。 */
+  readonly chipSelect = input<SignalFieldChipSelect>();
   readonly controlId = `signal-field-${++nextControlId}`;
+  // CHIP_SELECT 沒有可供 label[for] 指向的原生控制項，改以 aria-labelledby 關聯。
+  readonly labelId = `${this.controlId}-label`;
   readonly invalid = computed(
     () => this.field()().invalid() && this.field()().touched()
   );

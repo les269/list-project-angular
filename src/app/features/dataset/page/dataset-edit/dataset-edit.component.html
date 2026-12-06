@@ -24,25 +24,15 @@
             (changeEvent)="changeType()" />
         </div>
         <p class="helper-text">{{ 'dataset.filterTypeDesc' | translate }}</p>
-        <div>
-          <div class="selection-field">
-            <span class="field-label require" id="dataset-group-label">{{
-              'dataset.groupName' | translate
-            }}</span>
-            <div
-              class="selection-row form-control"
-              role="group"
-              aria-labelledby="dataset-group-label">
-              <app-chip-select-button
-                [formField]="form.config.groupName"
-                [options]="[]"
-                valueKey="groupName"
-                labelKey="groupName"
-                [selectTable]="selectGroupDataset" />
-            </div>
-          </div>
-          <app-form-invalids [control]="form.config.groupName" />
-        </div>
+        <app-signal-field
+          [field]="form.config.groupName"
+          label="dataset.groupName"
+          [type]="fieldType.CHIP_SELECT"
+          [chipSelect]="{
+            selectTable: selectGroupDataset,
+            valueKey: 'groupName',
+            labelKey: 'groupName',
+          }" />
         <p class="helper-text">{{ 'dataset.groupNameDesc' | translate }}</p>
         @if (configType === eDatasetConfigType.text) {
           <div
@@ -71,41 +61,15 @@
           </div>
         }
         @if (configType === eDatasetConfigType.pagination) {
-          <div>
-            <div class="selection-field">
-              <span class="field-label require" id="dataset-pagination-label">{{
-                'dataset.pagination' | translate
-              }}</span>
-              <div
-                class="selection-row form-control"
-                role="group"
-                aria-labelledby="dataset-pagination-label">
-                @if (spiderPaginationControl().value()) {
-                  <mat-chip>
-                    {{ spiderPaginationControl().value() }}
-                    <button
-                      type="button"
-                      matChipRemove
-                      [attr.aria-label]="
-                        ('g.clear' | translate) +
-                        ' ' +
-                        spiderPaginationControl().value()
-                      "
-                      (click)="spiderPaginationControl().value.set('')">
-                      <mat-icon>cancel</mat-icon>
-                    </button>
-                  </mat-chip>
-                }
-                <button
-                  type="button"
-                  class="page-button"
-                  (click)="selectSpiderPagination()">
-                  {{ 'dataset.selectPagination' | translate }}
-                </button>
-              </div>
-            </div>
-            <app-form-invalids [control]="form.config.spiderPaginationId" />
-          </div>
+          <app-signal-field
+            [field]="form.config.spiderPaginationId"
+            label="dataset.pagination"
+            [type]="fieldType.CHIP_SELECT"
+            [chipSelect]="{
+              selectTable: selectSpiderPagination,
+              valueKey: 'spiderPaginationId',
+              labelKey: 'spiderPaginationId',
+            }" />
         }
         @if (configType === eDatasetConfigType.file) {
           <div class="form-grid">

@@ -28,7 +28,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ChipInputComponent } from '../../../../core/components/chip-input/chip-input.component';
-import { ChipSelectButtonComponent } from '../../../../core/components/chip-select-button/chip-select-button.component';
+import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
+import { SignalFieldType } from '../../../../core/model/signal-field.model';
 import { FormAlertsComponent } from '../../../../core/components/form-alerts/form-alerts.component';
 import { FormInvalidsComponent } from '../../../../core/components/form-invalids/form-invalids.component';
 import { GenericTableComponent } from '../../../../core/components/generic-table/generic-table.component';
@@ -62,7 +63,7 @@ import { ThemeItemManageComponent } from '../theme-item-manage/theme-item-manage
     MatButtonModule,
     MatChipsModule,
     GenericTableComponent,
-    ChipSelectButtonComponent,
+    SignalFieldComponent,
     ThemeItemManageComponent,
     FormAlertsComponent,
     ChipInputComponent,
@@ -219,6 +220,7 @@ export class ThemeCustomTableComponent {
       columnType: GenericColumnType.input,
     },
   ];
+  readonly fieldType = SignalFieldType;
   readonly eThemeCustomType = ThemeCustomType;
   readonly eOpenWindowTargetType = OpenWindowTargetType;
   readonly formAlertsObj = computed(() => {

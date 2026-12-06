@@ -54,13 +54,16 @@
         </div>
         @switch (pipelineType) {
           @case (eValuePipelineType.REPLACE_VALUE_MAP) {
-            <app-chip-select-button
-              [attr.aria-label]="'pipeline.REPLACE_VALUE_MAP' | translate"
-              [formField]="pipeline.useReplaceValueMap"
-              valueKey="name"
-              labelKey="name"
-              [options]="replaceValueMapList()"
-              [selectTable]="selectReplaceValueMap" />
+            <app-signal-field
+              [field]="pipeline.useReplaceValueMap"
+              ariaLabel="pipeline.REPLACE_VALUE_MAP"
+              [type]="fieldType.CHIP_SELECT"
+              [chipSelect]="{
+                selectTable: selectReplaceValueMap,
+                valueKey: 'name',
+                labelKey: 'name',
+                options: replaceValueMapList(),
+              }" />
           }
           @case (eValuePipelineType.EXTRACT_OBJECTS) {
             <div class="w-100">

@@ -1,5 +1,4 @@
 import { SignalCodeEditorComponent } from '../../../../core/components/signal-code-editor/signal-code-editor.component';
-import { ChipSelectButtonComponent } from '../../../../core/components/chip-select-button/chip-select-button.component';
 import {
   Component,
   computed,
@@ -11,13 +10,10 @@ import {
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, required } from '@angular/forms/signals';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, filter, map, switchMap } from 'rxjs';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
-import { FormInvalidsComponent } from '../../../../core/components/form-invalids/form-invalids.component';
 import { RESTORE_SCROLL_STATE } from '../../../../core/services/scroll-restoration.service';
 import { EditMode } from '../../../../core/model/global.model';
 import { SignalFieldType } from '../../../../core/model/signal-field.model';
@@ -43,15 +39,11 @@ import { GroupDatasetService } from '../../service/group-dataset.service';
   imports: [
     FormField,
     TranslatePipe,
-    MatIconModule,
     MatCheckboxModule,
-    MatChipsModule,
     SignalCodeEditorComponent,
     DatasetFieldTableComponent,
     ExtractionConditionTableComponent,
     SignalFieldComponent,
-    FormInvalidsComponent,
-    ChipSelectButtonComponent,
   ],
   templateUrl: './dataset-edit.component.html',
   styleUrl: './dataset-edit.component.scss',
@@ -259,6 +251,14 @@ export class DatasetEditComponent {
       filter(res => !!res)
     );
 
+  readonly selectSpiderPagination = () =>
+    this.spiderPaginationService.getAll().pipe(
+      switchMap(res =>
+        this.selectTableService.selectSingleSpiderPagination(res)
+      ),
+      filter(res => !!res)
+    );
+
   importCsvTxt(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
@@ -288,20 +288,5 @@ export class DatasetEditComponent {
       this.filingControl().value.set(false);
       this.configForm.filingRegular().value.set('');
     }
-  }
-
-  selectSpiderPagination() {
-    this.spiderPaginationService
-      .getAll()
-      .pipe(
-        switchMap(res =>
-          this.selectTableService.selectSingleSpiderPagination(res)
-        )
-      )
-      .subscribe(res => {
-        if (res) {
-          this.spiderPaginationControl().value.set(res.spiderPaginationId);
-        }
-      });
   }
 }

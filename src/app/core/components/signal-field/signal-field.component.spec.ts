@@ -2,6 +2,8 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { disabled, form, required } from '@angular/forms/signals';
 import { provideTranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import { SignalFieldType } from '../../model/signal-field.model';
 import { SignalFieldComponent } from './signal-field.component';
 
 @Component({
@@ -64,4 +66,49 @@ it('必填標示依欄位規則切換，填入值或停用後仍保留標示', a
   host.condition.set(false);
   await fixture.whenStable();
   expect(label('conditional').classList.contains('require')).toBe(false);
+});
+
+@Component({
+  imports: [SignalFieldComponent],
+  template: `
+    <app-signal-field
+      [field]="fields.id"
+      label="target"
+      [type]="fieldType.CHIP_SELECT"
+      [chipSelect]="{ selectTable, valueKey: 'id', labelKey: 'name' }" />
+  `,
+})
+class ChipSelectHost {
+  readonly fieldType = SignalFieldType;
+  readonly model = signal({ id: '' });
+  readonly fields = form(this.model, p => required(p.id));
+  readonly selectTable = vi.fn(() => of({ id: 'a1', name: 'Alpha' }));
+}
+
+it('CHIP_SELECT 以 label 關聯群組，選取後只儲存 valueKey 並顯示 labelKey', async () => {
+  await TestBed.configureTestingModule({
+    imports: [ChipSelectHost],
+    providers: [provideTranslateService()],
+  }).compileComponents();
+  const fixture = TestBed.createComponent(ChipSelectHost);
+  await fixture.whenStable();
+  const host = fixture.componentInstance;
+  const page: HTMLElement = fixture.nativeElement;
+  const label = page.querySelector<HTMLLabelElement>('label')!;
+  const group = page.querySelector<HTMLElement>('[role="group"]')!;
+  expect(label.classList.contains('require')).toBe(true);
+  expect(label.hasAttribute('for')).toBe(false);
+  expect(group.getAttribute('aria-labelledby')).toBe(label.id);
+
+  group.querySelector<HTMLButtonElement>('.selection-button')!.click();
+  await fixture.whenStable();
+  expect(host.selectTable).toHaveBeenCalledTimes(1);
+  expect(host.model().id).toBe('a1');
+  expect(group.querySelector('mat-chip-row')!.textContent).toContain('Alpha');
+
+  group.querySelector<HTMLButtonElement>('mat-chip-row button')!.click();
+  await fixture.whenStable();
+  expect(host.model().id).toBe('');
+  expect(group.classList.contains('border-danger')).toBe(true);
+  expect(page.querySelector('app-form-invalids')!.textContent).not.toBe('');
 });

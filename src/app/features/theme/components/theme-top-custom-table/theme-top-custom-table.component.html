@@ -50,15 +50,16 @@
       }
       @case (eThemeTopCustomType.apiConfig) {
         <div class="api-selection">
-          <app-chip-select-button
-            valueKey="apiId"
-            [formField]="element.apiId"
-            [selectTable]="selectApi"
-            [options]="apis.value"
-            [labelKey]="getApiLabelName"
-            [requiredMsg]="
-              'msg.requiredSelectOne' | translate
-            "></app-chip-select-button>
+          <app-signal-field
+            [field]="element.apiId"
+            ariaLabel="themeTopCustom.apiConfig"
+            [type]="fieldType.CHIP_SELECT"
+            [chipSelect]="{
+              selectTable: selectApi,
+              valueKey: 'apiId',
+              labelKey: getApiLabelName,
+              options: apis.value,
+            }" />
         </div>
       }
     }

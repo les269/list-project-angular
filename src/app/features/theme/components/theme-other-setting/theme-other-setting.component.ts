@@ -26,7 +26,6 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChipInputColorComponent } from '../../../../core/components/chip-input-color/chip-input-color.component';
-import { ChipSelectButtonComponent } from '../../../../core/components/chip-select-button/chip-select-button.component';
 import { FormInvalidsComponent } from '../../../../core/components/form-invalids/form-invalids.component';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
 import { SignalFieldType } from '../../../../core/model/signal-field.model';
@@ -58,7 +57,6 @@ import { SearchBookmarkService } from '../../services/search-bookmark.service';
     MatFormFieldModule,
     MatChipsModule,
     ChipInputColorComponent,
-    ChipSelectButtonComponent,
     ThemeItemManageComponent,
     MatRadioModule,
     SignalFieldComponent,

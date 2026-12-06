@@ -75,6 +75,26 @@
         [class.border-danger]="invalid()"
         [class.rounded]="invalid()" />
     }
+    @case (fieldType.CHIP_SELECT) {
+      @let chipSelectConfig = chipSelect();
+      @if (chipSelectConfig) {
+        <div
+          class="form-control chip-select-control"
+          role="group"
+          [attr.aria-labelledby]="label() ? labelId : null"
+          [attr.aria-label]="
+            !label() && ariaLabel() ? (ariaLabel() | translate) : null
+          "
+          [class.border-danger]="invalid()">
+          <app-chip-select-button
+            [formField]="textField()"
+            [options]="chipSelectConfig.options ?? []"
+            [valueKey]="chipSelectConfig.valueKey"
+            [labelKey]="chipSelectConfig.labelKey"
+            [selectTable]="chipSelectConfig.selectTable" />
+        </div>
+      }
+    }
     @case (fieldType.DATE) {
       <app-signal-date-input
         [formField]="dateField()"

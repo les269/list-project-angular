@@ -98,7 +98,7 @@ describe('Dataset signal form validation', () => {
       .spyOn(TestBed.inject(SelectTableService), 'selectSingleGroupDataset')
       .mockReturnValue(of({ groupName: 'selected-group' } as GroupDataset));
     const groupControl: HTMLElement = fixture.nativeElement.querySelector(
-      '[aria-labelledby="dataset-group-label"]'
+      'app-signal-field[label="dataset.groupName"] [role="group"]'
     );
     expect(groupControl.textContent).toContain('group');
     groupControl.querySelector<HTMLButtonElement>('.selection-button')!.click();
@@ -261,7 +261,9 @@ it('透過共用選單切換來源時保留條件欄位與歸檔清除行為', a
   await fixture.whenStable();
   expect(component.spiderPaginationControl().invalid()).toBe(true);
   expect(
-    page.querySelector('[aria-labelledby="dataset-pagination-label"]')
+    page.querySelector(
+      'app-signal-field[label="dataset.pagination"] [role="group"]'
+    )
   ).not.toBeNull();
 });
 
