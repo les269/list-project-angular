@@ -39,8 +39,8 @@ export class SpiderPaginationService {
 
   previewParams(
     req: SpiderPagination
-  ): Observable<SpiderPaginationParamPreview> {
-    return this.http.post<SpiderPaginationParamPreview>(
+  ): Observable<SpiderPaginationParamPreview[]> {
+    return this.http.post<SpiderPaginationParamPreview[]>(
       `${this.prefix}/preview-params`,
       req
     );

@@ -47,7 +47,7 @@ async function setup() {
     update: vi.fn((_request: SpiderPagination) => pending),
     previewParams: vi.fn(
       (_request: SpiderPagination) =>
-        new Subject<SpiderPaginationParamPreview>()
+        new Subject<SpiderPaginationParamPreview[]>()
     ),
   };
   const dialog = { open: vi.fn() };
@@ -103,7 +103,7 @@ async function setup() {
 describe('SpiderPaginationEditComponent', () => {
   it('預覽參數組合送出未儲存設定，阻止重複送出並以 dialog 顯示結果', async () => {
     const { component: c, fixture, service, dialog } = await setup();
-    const response = new Subject<SpiderPaginationParamPreview>();
+    const response = new Subject<SpiderPaginationParamPreview[]>();
     service.previewParams.mockReturnValue(response);
     await fixture.whenStable();
     const button = [
@@ -117,7 +117,7 @@ describe('SpiderPaginationEditComponent', () => {
       paginationConfig: { startUrl: 'https://example.com/{year}' },
     });
     expect(c.previewing()).toBe(true);
-    const preview = { total: 0, truncated: false, items: [] };
+    const preview: SpiderPaginationParamPreview[] = [];
     response.next(preview);
     response.complete();
     expect(c.previewing()).toBe(false);

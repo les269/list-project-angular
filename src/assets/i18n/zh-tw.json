@@ -336,7 +336,6 @@
     "paramSettingsDesc": "設定起始網址與結果分組使用的替換參數。",
     "previewParams": "預覽參數組合",
     "previewTotal": "共 {{total}} 組參數組合。",
-    "previewTruncated": "僅顯示前 {{count}} 組。",
     "previewEmpty": "沒有產生任何參數組合。",
     "params": "參數",
     "paramKey": "參數鍵值",

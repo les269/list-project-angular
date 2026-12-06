@@ -31,14 +31,8 @@ export interface SpiderPaginationConfig {
   retainHistory: boolean; // 保留歷史資料；後端回傳 null 或缺漏時視為 true
 }
 
-// 對應後端 SpiderPaginationParamPreviewTO
+// 對應後端 SpiderPaginationParamPreviewTO，preview-params 回傳其陣列
 export interface SpiderPaginationParamPreview {
-  total: number; // 參數組合總數
-  truncated: boolean; // 是否因 limit 而只回傳部分組合
-  items: SpiderPaginationParamPreviewItem[];
-}
-
-export interface SpiderPaginationParamPreviewItem {
   params: Record<string, unknown>;
   groupId: string;
   startUrl: string;

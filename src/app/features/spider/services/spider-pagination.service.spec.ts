@@ -166,11 +166,9 @@ it('previewParams 以 POST 送出目前設定，不帶 limit', async () => {
   const req = http.expectOne('/spider-pagination/preview-params');
   expect(req.request.method).toBe('POST');
   expect(req.request.body).toBe(body);
-  const response = {
-    total: 1,
-    truncated: false,
-    items: [{ params: { year: '2026' }, groupId: 'anime-2026', startUrl: 'u' }],
-  };
+  const response = [
+    { params: { year: '2026' }, groupId: 'anime-2026', startUrl: 'u' },
+  ];
   req.flush(response);
   expect(await result).toEqual(response);
   http.verify();

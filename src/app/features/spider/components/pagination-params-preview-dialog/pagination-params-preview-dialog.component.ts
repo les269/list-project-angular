@@ -25,5 +25,5 @@ import { SpiderPaginationParamPreview } from '../../model';
   templateUrl: './pagination-params-preview-dialog.component.html',
 })
 export class PaginationParamsPreviewDialogComponent {
-  readonly preview = inject<SpiderPaginationParamPreview>(MAT_DIALOG_DATA);
+  readonly preview = inject<SpiderPaginationParamPreview[]>(MAT_DIALOG_DATA);
 }
