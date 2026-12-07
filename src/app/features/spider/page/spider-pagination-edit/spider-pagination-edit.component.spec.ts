@@ -13,6 +13,7 @@ import { of, Subject } from 'rxjs';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import {
   LastUpdateMode,
+  UpdateIntervalMode,
   ParamType,
   SpiderPagination,
   EndTimeType,
@@ -288,8 +289,8 @@ describe('SpiderPaginationEditComponent', () => {
     p.paramKey().value.set('{year}');
     p.staticList().value.set(['2026']);
     const control = c.form.paginationConfig.updateControl;
-    control.lastUpdateMode().value.set(LastUpdateMode.USE_PARAM);
-    control.lastUpdateParamKey().value.set('{year}');
+    control.updateIntervalMode().value.set(UpdateIntervalMode.USE_PARAM);
+    control.updateIntervalParamKey().value.set('{year}');
     expect(c.form().valid()).toBe(true);
     fixture.debugElement
       .query(By.directive(GenericTableComponent))
@@ -297,7 +298,25 @@ describe('SpiderPaginationEditComponent', () => {
     c.update();
     expect(c.form().invalid()).toBe(true);
     expect(service.update).not.toHaveBeenCalled();
+    control.updateIntervalMode().value.set(UpdateIntervalMode.NONE);
+    expect(c.form().valid()).toBe(true);
+  });
+
+  it('最後更新使用參數時，範本與格式必填，偏移量可留空', async () => {
+    const { component: c } = await setup();
+    const control = c.form.paginationConfig.updateControl;
+    control.lastUpdateMode().value.set(LastUpdateMode.USE_PARAM);
+    // 格式預設 yyyy-MM-dd HH:mm:ss.SSS，只有範本需要填寫
+    expect(control.lastUpdateFormat().value()).toBe('yyyy-MM-dd HH:mm:ss.SSS');
+    expect(control.lastUpdateTemplate().invalid()).toBe(true);
+    control.lastUpdateFormat().value.set('');
+    expect(control.lastUpdateFormat().invalid()).toBe(true);
+    control.lastUpdateTemplate().value.set('{{$.year}}-12-31 23:59:59.999');
+    control.lastUpdateFormat().value.set('yyyy-MM-dd HH:mm:ss.SSS');
+    control.lastUpdateOffset().value.set(null);
+    expect(c.form().valid()).toBe(true);
     control.lastUpdateMode().value.set(LastUpdateMode.NONE);
+    control.lastUpdateTemplate().value.set('');
     expect(c.form().valid()).toBe(true);
   });
 
@@ -465,21 +484,25 @@ describe('SpiderPaginationEditComponent', () => {
       LastUpdateMode.USE_PARAM
     );
     await fixture.whenStable();
-    const reference = fixture.nativeElement.querySelector(
-      'app-signal-field[label="spiderPagination.paramReference"] select'
-    ) as HTMLSelectElement;
-    reference.value = '{year}';
-    reference.dispatchEvent(new Event('input', { bubbles: true }));
-    reference.dispatchEvent(new Event('change'));
+    const setText = (label: string, value: string) => {
+      const input = fixture.nativeElement.querySelector(
+        `app-signal-field[label="${label}"] input`
+      ) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    setText('spiderPagination.lastUpdateTemplate', '{{$.year}}-12-31');
+    setText('spiderPagination.lastUpdateFormat', 'yyyy-MM-dd');
+    setText('spiderPagination.lastUpdateOffset', '-1');
     expect(
-      c.form.paginationConfig.updateControl.lastUpdateParamKey().value()
-    ).toBe('{year}');
+      c.form.paginationConfig.updateControl.lastUpdateTemplate().value()
+    ).toBe('{{$.year}}-12-31');
     c.update();
     await fixture.whenStable();
-    expect(
-      service.update.mock.calls[0][0].paginationConfig.updateControl
-        .lastUpdateParamKey
-    ).toBe('{year}');
+    const sent = service.update.mock.calls[0][0].paginationConfig.updateControl;
+    expect(sent.lastUpdateTemplate).toBe('{{$.year}}-12-31');
+    expect(sent.lastUpdateFormat).toBe('yyyy-MM-dd');
+    expect(sent.lastUpdateOffset).toBe(-1);
     const controls = Array.from(
       fixture.nativeElement.querySelectorAll('input, select')
     ) as (HTMLInputElement | HTMLSelectElement)[];

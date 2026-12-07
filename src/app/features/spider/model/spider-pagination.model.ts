@@ -67,7 +67,11 @@ export interface ParamSetting {
 export interface UpdateControl {
   lastUpdateMode: LastUpdateMode; // 使用最後更新時間或建立時間
   lastUpdateDate: Date; // 當 lastUpdateMode == 'FIXED' 時使用
-  lastUpdateParamKey: string; // 當 lastUpdateMode == 'USE_PARAM' 時使用，對應 ParamSetting.paramKey
+  // 以下於 lastUpdateMode == 'USE_PARAM' 時使用
+  lastUpdateTemplate: string; // 以 {{$.key}} 注入參數組成最後更新時間字串，如 {{$.year}}-12-31 23:59:59.999
+  lastUpdateFormat: string; // 解析範本結果的格式，如 yyyy-MM-dd HH:mm:ss.SSS；缺少的月／日補 1，時間補 0
+  lastUpdateOffset: number | null; // 最後更新時間偏移量，可為負數；空白或 0 不偏移
+  lastUpdateOffsetUnit: TimeUnit; // 偏移單位
   updateIntervalMode: UpdateIntervalMode; // 使用固定間隔或使用參數設定
   updateInterval: number; // 當 updateIntervalMode == 'FIXED' 時使用
   updateIntervalUnit: TimeUnit; // 當 updateIntervalMode == 'FIXED' 時使用

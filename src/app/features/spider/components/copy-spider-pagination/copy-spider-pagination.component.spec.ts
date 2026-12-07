@@ -30,7 +30,10 @@ async function setup() {
       updateControl: {
         lastUpdateMode: LastUpdateMode.FIXED,
         lastUpdateDate: new Date('2026-03-01T00:00:00Z'),
-        lastUpdateParamKey: '',
+        lastUpdateTemplate: '',
+        lastUpdateFormat: '',
+        lastUpdateOffset: null,
+        lastUpdateOffsetUnit: TimeUnit.DAY,
         updateIntervalMode: UpdateIntervalMode.NONE,
         updateInterval: 0,
         updateIntervalUnit: TimeUnit.DAY,

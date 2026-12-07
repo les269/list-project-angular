@@ -91,7 +91,10 @@ it('getById 將表單需要的日期還原為 Date，並保留其他設定', asy
       updateControl: {
         lastUpdateMode: LastUpdateMode.FIXED,
         lastUpdateDate: '2026-11-02T10:00:00+08:00',
-        lastUpdateParamKey: '',
+        lastUpdateTemplate: '',
+        lastUpdateFormat: '',
+        lastUpdateOffset: null,
+        lastUpdateOffsetUnit: TimeUnit.DAY,
         updateIntervalMode: UpdateIntervalMode.FIXED,
         updateInterval: 1,
         updateIntervalUnit: TimeUnit.DAY,
@@ -165,11 +168,53 @@ it('previewParams 以 POST 送出目前設定，不帶 limit', async () => {
   const result = firstValueFrom(service.previewParams(body));
   const req = http.expectOne('/spider-pagination/preview-params');
   expect(req.request.method).toBe('POST');
-  expect(req.request.body).toBe(body);
+  expect(req.request.body).toEqual(body);
   const response = [
     { params: { year: '2026' }, groupId: 'anime-2026', startUrl: 'u' },
   ];
   req.flush(response);
   expect(await result).toEqual(response);
+  http.verify();
+});
+
+it('update 與 previewParams 將 Date 轉為不帶時區的本地時間字串', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      SpiderPaginationService,
+    ],
+  });
+  const service = TestBed.inject(SpiderPaginationService);
+  const http = TestBed.inject(HttpTestingController);
+  const body = {
+    spiderPaginationId: 'anime',
+    paginationConfig: {
+      paramSettings: [
+        {
+          startTime: new Date(2026, 0, 1, 8, 30, 0, 5),
+          endTimeConfig: { endTime: new Date('invalid') },
+        },
+      ],
+      updateControl: { lastUpdateDate: new Date(2026, 11, 31, 23, 59, 59) },
+    },
+  } as never;
+  service.update(body).subscribe();
+  service.previewParams(body).subscribe();
+  for (const url of [
+    '/spider-pagination/update',
+    '/spider-pagination/preview-params',
+  ]) {
+    const req = http.expectOne(url);
+    const config = req.request.body.paginationConfig;
+    expect(config.paramSettings[0].startTime).toBe('2026-01-01T08:30:00.005');
+    expect(config.paramSettings[0].endTimeConfig.endTime).toBeNull();
+    expect(config.updateControl.lastUpdateDate).toBe('2026-12-31T23:59:59.000');
+    req.flush(null);
+  }
+  // 原物件不被修改，表單仍持有 Date
+  expect(
+    (body as any).paginationConfig.paramSettings[0].startTime
+  ).toBeInstanceOf(Date);
   http.verify();
 });

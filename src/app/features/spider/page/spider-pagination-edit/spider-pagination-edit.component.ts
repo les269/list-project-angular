@@ -113,7 +113,10 @@ export class SpiderPaginationEditComponent {
         updateControl: {
           lastUpdateMode: LastUpdateMode.NONE,
           lastUpdateDate: new Date(),
-          lastUpdateParamKey: '',
+          lastUpdateTemplate: '',
+          lastUpdateFormat: 'yyyy-MM-dd HH:mm:ss.SSS',
+          lastUpdateOffset: 0,
+          lastUpdateOffsetUnit: TimeUnit.DAY,
           updateIntervalMode: UpdateIntervalMode.NONE,
           updateInterval: 0,
           updateIntervalUnit: TimeUnit.DAY,

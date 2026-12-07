@@ -16,7 +16,12 @@ export const paginationUpdateSchema = schema<
   Pick<SpiderPaginationConfig, 'paramSettings' | 'updateControl'>
 >(config => {
   const control = config.updateControl;
-  required(control.lastUpdateParamKey, {
+  // USE_PARAM 以範本組出截止時間字串後依格式解析，兩者缺一不可
+  required(control.lastUpdateTemplate, {
+    when: ({ valueOf }) =>
+      valueOf(control.lastUpdateMode) === LastUpdateMode.USE_PARAM,
+  });
+  required(control.lastUpdateFormat, {
     when: ({ valueOf }) =>
       valueOf(control.lastUpdateMode) === LastUpdateMode.USE_PARAM,
   });
@@ -29,16 +34,6 @@ export const paginationUpdateSchema = schema<
     ({ value }) => value().updateIntervalMode === UpdateIntervalMode.FIXED,
     p => min(p.updateInterval, 1)
   );
-  validate(control.lastUpdateParamKey, ({ value, valueOf }) => {
-    if (valueOf(control.lastUpdateMode) !== LastUpdateMode.USE_PARAM)
-      return undefined;
-    return valueOf(config.paramSettings).some(p => p.paramKey === value())
-      ? undefined
-      : {
-          kind: 'param',
-          message: 'spiderPagination.validation.missingParam',
-        };
-  });
   validate(control.updateIntervalParamKey, ({ value, valueOf }) => {
     if (valueOf(control.updateIntervalMode) !== UpdateIntervalMode.USE_PARAM)
       return undefined;

@@ -22,16 +22,37 @@
           [inline]="true"
           [pickerOnly]="false" />
       }
-      @if (control.lastUpdateMode().value() === lastMode.USE_PARAM) {
+    </div>
+    @if (control.lastUpdateMode().value() === lastMode.USE_PARAM) {
+      <div class="field-row mb-2">
         <app-signal-field
-          [field]="control.lastUpdateParamKey"
-          label="spiderPagination.paramReference"
+          [field]="control.lastUpdateTemplate"
+          label="spiderPagination.lastUpdateTemplate"
+          hint="spiderPagination.lastUpdateTemplateHint"
+          [inline]="true" />
+        <app-signal-field
+          [field]="control.lastUpdateFormat"
+          label="spiderPagination.lastUpdateFormat"
+          hint="spiderPagination.lastUpdateFormatHint"
+          [inline]="true" />
+      </div>
+      <div class="field-row mb-2">
+        <app-signal-field
+          [field]="control.lastUpdateOffset"
+          label="spiderPagination.lastUpdateOffset"
+          [type]="fieldType.NUMBER"
+          [inline]="true" />
+        <app-signal-field
+          [field]="control.lastUpdateOffsetUnit"
+          label="spiderPagination.lastUpdateOffsetUnit"
           [type]="fieldType.SELECT"
           [inline]="true"
-          [options]="paramOptions()"
-          emptyOption="spiderPagination.selectParam" />
-      }
-    </div>
+          [options]="timeOptions" />
+      </div>
+      <p class="helper-text">
+        {{ 'spiderPagination.lastUpdateParamDesc' | translate }}
+      </p>
+    }
     <div class="field-row">
       <app-signal-field
         [field]="control.updateIntervalMode"

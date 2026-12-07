@@ -206,3 +206,32 @@ export function toKeyValueArray<T extends object>(obj: T) {
     value,
   }));
 }
+
+/**
+ * 將 Date 轉為不含時區的本地時間字串（yyyy-MM-ddTHH:mm:ss.SSS），對應後端 LocalDateTime。
+ * 無效日期回傳 null，避免送出 "Invalid Date"。
+ */
+export const toLocalDateTimeString = (date: Date): string | null => {
+  if (!Number.isFinite(date.getTime())) return null;
+  const pad = (n: number, len = 2) => String(n).padStart(len, '0');
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
+    `.${pad(date.getMilliseconds(), 3)}`
+  );
+};
+
+/**
+ * 深層複製物件並將其中所有 Date 換成本地時間字串；
+ * JSON.stringify 預設會把 Date 轉成 UTC（帶 Z），後端 LocalDateTime 會因此丟失時區。
+ */
+export const replaceDatesWithLocal = (value: unknown): unknown => {
+  if (value instanceof Date) return toLocalDateTimeString(value);
+  if (Array.isArray(value)) return value.map(replaceDatesWithLocal);
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, replaceDatesWithLocal(v)])
+    );
+  }
+  return value;
+};
