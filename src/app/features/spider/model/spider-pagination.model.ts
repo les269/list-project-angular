@@ -36,6 +36,10 @@ export interface SpiderPaginationParamPreview {
   params: Record<string, unknown>;
   groupId: string;
   startUrl: string;
+  lastSuccessTime?: Date | null;
+  // 依更新期限與間隔判斷，一般刷新時是否會抓取此組
+  willUpdate: boolean;
+  nextUpdateTime?: Date | null;
 }
 
 export interface ParamSetting {

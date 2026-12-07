@@ -1,4 +1,4 @@
-import { KeyValuePipe } from '@angular/common';
+import { DatePipe, KeyValuePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -13,6 +13,7 @@ import { SpiderPaginationParamPreview } from '../../model';
 
 @Component({
   imports: [
+    DatePipe,
     KeyValuePipe,
     MatButtonModule,
     MatDialogActions,

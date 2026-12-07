@@ -11,18 +11,41 @@
           <th scope="col">{{ 'spiderPagination.groupId' | translate }}</th>
           <th scope="col">{{ 'spiderPagination.startUrl' | translate }}</th>
           <th scope="col">{{ 'spiderPagination.params' | translate }}</th>
+          <th scope="col" class="text-nowrap">
+            {{ 'spiderPagination.willUpdate' | translate }}
+          </th>
+          <th scope="col" class="text-nowrap">
+            {{ 'spiderPagination.lastSuccessTime' | translate }}
+          </th>
+          <th scope="col" class="text-nowrap">
+            {{ 'spiderPagination.nextUpdateTime' | translate }}
+          </th>
         </tr>
       </thead>
       <tbody>
         @for (item of preview; track $index) {
           <tr>
             <td>{{ $index + 1 }}</td>
-            <td class="text-break">{{ item.groupId }}</td>
+            <td class="text-nowrap">{{ item.groupId }}</td>
             <td class="text-break">{{ item.startUrl }}</td>
             <td class="text-break">
               @for (param of item.params | keyvalue; track param.key) {
                 <div>{{ param.key }} = {{ param.value }}</div>
               }
+            </td>
+            <td class="text-nowrap">
+              {{
+                (item.willUpdate
+                  ? 'spiderPagination.willUpdateYes'
+                  : 'spiderPagination.willUpdateNo'
+                ) | translate
+              }}
+            </td>
+            <td class="text-nowrap">
+              {{ (item.lastSuccessTime | date: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
+            </td>
+            <td class="text-nowrap">
+              {{ (item.nextUpdateTime | date: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
             </td>
           </tr>
         }
