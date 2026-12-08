@@ -10,8 +10,18 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
-import { SpiderPaginationData } from '../../model';
-import { SpiderPaginationDataService, SpiderService } from '../../services';
+import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
+import {
+  SpiderJob,
+  SpiderJobStatus,
+  SpiderJobType,
+  SpiderPaginationData,
+} from '../../model';
+import {
+  SpiderJobService,
+  SpiderPaginationDataService,
+  SpiderService,
+} from '../../services';
 import { SpiderPaginationDataJsonComponent } from '../spider-pagination-data-json/spider-pagination-data-json.component';
 import { SpiderPaginationDataComponent } from './spider-pagination-data.component';
 
@@ -37,6 +47,34 @@ const records: SpiderPaginationData[] = [
   },
 ];
 
+function createJob(force = false, groupId?: string): SpiderJob {
+  return {
+    jobId: 'job-1',
+    jobType: SpiderJobType.PAGINATION,
+    description: '分頁爬蟲 anime',
+    lockKeys: ['PAGINATION:anime'],
+    databaseKey: 'db',
+    params: { spiderPaginationId: 'anime', force, groupId },
+    status: SpiderJobStatus.QUEUED,
+    message: null,
+    createTime: '2026-12-07T10:00:00',
+    startTime: null,
+    endTime: null,
+  };
+}
+
+// 模擬任務送出後經 SSE 出現在進行中清單，再結束消失
+function finishJob(
+  refresh: Subject<SpiderJob>,
+  jobStore: InstanceType<typeof SpiderJobStore>,
+  job = createJob()
+) {
+  refresh.next(job);
+  refresh.complete();
+  jobStore.setActiveJobs([job]);
+  jobStore.setActiveJobs([]);
+}
+
 async function setup(
   options: {
     pending?: Subject<SpiderPaginationData[]>;
@@ -44,7 +82,7 @@ async function setup(
     records?: SpiderPaginationData[];
   } = {}
 ) {
-  const refresh = new Subject<SpiderPaginationData[]>();
+  const refresh = new Subject<SpiderJob>();
   const dataService = {
     getBySpiderPaginationId: vi.fn((): Observable<SpiderPaginationData[]> => {
       if (options.pending) return options.pending;
@@ -53,7 +91,7 @@ async function setup(
     }),
   };
   const spiderService = {
-    executePagination: vi.fn((): Observable<SpiderPaginationData[]> => refresh),
+    executePagination: vi.fn((): Observable<SpiderJob> => refresh),
   };
   const dialog = { open: vi.fn() };
   const snackbar = { openI18N: vi.fn() };
@@ -70,6 +108,7 @@ async function setup(
       { provide: SpiderService, useValue: spiderService },
       { provide: SnackbarService, useValue: snackbar },
       { provide: MessageBoxService, useValue: messageBox },
+      { provide: SpiderJobService, useValue: { getActive: () => of([]) } },
     ],
   }).compileComponents();
   const fixture = TestBed.createComponent(SpiderPaginationDataComponent);
@@ -80,6 +119,7 @@ async function setup(
   }
   return {
     fixture,
+    jobStore: TestBed.inject(SpiderJobStore),
     component: fixture.componentInstance,
     dataService,
     spiderService,
@@ -162,7 +202,7 @@ describe('SpiderPaginationDataComponent', () => {
       ...records[0],
       dataId: `item-${index}`,
     }));
-    const { fixture, component, dataService, refresh } = await setup({
+    const { fixture, component, dataService, refresh, jobStore } = await setup({
       records: manyRecords,
     });
     const paginator =
@@ -172,8 +212,7 @@ describe('SpiderPaginationDataComponent', () => {
     await paginator.goToLastPage();
     dataService.getBySpiderPaginationId.mockReturnValue(of(records));
     component.onForceRefresh();
-    refresh.next([]);
-    refresh.complete();
+    finishJob(refresh, jobStore, createJob(true));
     await fixture.whenStable();
     expect(component.dataSource.paginator?.pageIndex).toBe(0);
     expect(fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(3);
@@ -190,7 +229,7 @@ describe('SpiderPaginationDataComponent', () => {
       { ...records[0], dataId: 'c', createdTime: new Date('2026-01-01') },
       { ...records[0], dataId: 'a', createdTime: new Date('2026-02-01') },
     ];
-    const { fixture, component, refresh } = await setup({
+    const { fixture, component, refresh, jobStore } = await setup({
       records: sortRecords,
     });
     const ids = () =>
@@ -212,8 +251,7 @@ describe('SpiderPaginationDataComponent', () => {
     expect(ids()).toEqual(['b', 'a', 'c']);
     component.pageSize.set(100);
     component.onRefresh();
-    refresh.next([]);
-    refresh.complete();
+    finishJob(refresh, jobStore);
     await fixture.whenStable();
     expect(component.sortState()).toEqual({
       active: 'createdTime',
@@ -298,6 +336,7 @@ describe('SpiderPaginationDataComponent', () => {
       refresh,
       snackbar,
       messageBox,
+      jobStore,
     } = await setup();
     component.filterModel.set({ groupId: '2026' });
     const pending = new Subject<SpiderPaginationData[]>();
@@ -321,11 +360,19 @@ describe('SpiderPaginationDataComponent', () => {
     expect(fixture.nativeElement.querySelector('select').disabled).toBe(true);
     component.onForceRefresh();
     expect(spiderService.executePagination).toHaveBeenCalledTimes(1);
-    refresh.next([records[1]]);
+    const job = createJob(true, '2026');
+    refresh.next(job);
     refresh.complete();
+    jobStore.setActiveJobs([job]);
+    TestBed.tick();
+    // 背景執行中只提示已送出，不重新查詢；按鈕依任務鎖維持停用
+    expect(snackbar.openI18N).toHaveBeenCalledWith('msg.jobSubmitted');
+    expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(1);
+    expect(button.textContent).toContain('spiderPagination.refreshing');
+    expect(button.disabled).toBe(true);
+    jobStore.setActiveJobs([]);
     TestBed.tick();
     expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(2);
-    expect(snackbar.openI18N).toHaveBeenCalledWith('msg.refreshSuccess');
     expect(button.disabled).toBe(true);
     const nextRecords = [...records, { ...records[2], dataId: 'new-id' }];
     pending.next(nextRecords);
@@ -374,8 +421,14 @@ describe('SpiderPaginationDataComponent', () => {
   });
 
   it('未選分組時一般刷新不需確認，傳送 force=false 且不指定分組', async () => {
-    const { fixture, spiderService, dataService, refresh, messageBox } =
-      await setup();
+    const {
+      fixture,
+      spiderService,
+      dataService,
+      refresh,
+      messageBox,
+      jobStore,
+    } = await setup();
     const [button, forceButton] = refreshButtons(fixture.nativeElement);
     button.click();
     await fixture.whenStable();
@@ -387,20 +440,30 @@ describe('SpiderPaginationDataComponent', () => {
     );
     expect(button.textContent).toContain('spiderPagination.refreshing');
     expect(forceButton.disabled).toBe(true);
-    refresh.next([]);
+    const job = createJob();
+    refresh.next(job);
     refresh.complete();
+    jobStore.setActiveJobs([job]);
+    await fixture.whenStable();
+    expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(1);
+    expect(button.disabled).toBe(true);
+    jobStore.setActiveJobs([]);
     await fixture.whenStable();
     expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(2);
     expect(button.disabled).toBe(false);
   });
 
   it('刷新後選取的分組已不存在時恢復全部資料', async () => {
-    const { fixture, component, dataService, refresh } = await setup();
+    const { fixture, component, dataService, refresh, jobStore } =
+      await setup();
     component.filterModel.set({ groupId: '2025' });
     dataService.getBySpiderPaginationId.mockReturnValue(of(records.slice(1)));
     component.onForceRefresh();
-    refresh.next([]);
+    const job = createJob(true);
+    refresh.next(job);
     refresh.complete();
+    jobStore.setActiveJobs([job]);
+    jobStore.setActiveJobs([]);
     await fixture.whenStable();
     expect(component.filterModel().groupId).toBe('');
     expect(component.dataSource.filteredData).toHaveLength(2);
@@ -426,11 +489,34 @@ describe('SpiderPaginationDataComponent', () => {
     expect(fixture.nativeElement.querySelector('button').disabled).toBe(false);
     expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(1);
     expect(snackbar.openI18N).not.toHaveBeenCalled();
-    spiderService.executePagination.mockReturnValue(of([]));
+    spiderService.executePagination.mockReturnValue(of(createJob(true)));
     component.onForceRefresh();
     await fixture.whenStable();
     expect(spiderService.executePagination).toHaveBeenCalledTimes(2);
+    expect(snackbar.openI18N).toHaveBeenCalledWith('msg.jobSubmitted');
+    // 任務尚未結束，不重新查詢
+    expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(1);
+  });
+
+  it('其他畫面送出的任務佔用同一分頁爬蟲時停用按鈕，結束後重新查詢', async () => {
+    const { fixture, dataService, spiderService, jobStore } = await setup();
+    const [button, forceButton] = refreshButtons(fixture.nativeElement);
+    jobStore.setActiveJobs([
+      { ...createJob(true), jobId: 'other', lockKeys: ['PAGINATION:other'] },
+    ]);
+    await fixture.whenStable();
+    expect(button.disabled).toBe(false);
+    jobStore.setActiveJobs([createJob(true)]);
+    await fixture.whenStable();
+    expect(button.disabled).toBe(true);
+    expect(forceButton.textContent).toContain('spiderPagination.refreshing');
+    expect(button.textContent).toContain('g.refresh');
+    button.click();
+    expect(spiderService.executePagination).not.toHaveBeenCalled();
+    jobStore.setActiveJobs([]);
+    await fixture.whenStable();
     expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(2);
+    expect(button.disabled).toBe(false);
   });
 
   it('載入期間顯示狀態並禁止強制刷新', async () => {
@@ -461,13 +547,12 @@ describe('SpiderPaginationDataComponent', () => {
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('關閉 dialog 後停止訂閱，不顯示刷新成功訊息', async () => {
-    const { fixture, component, refresh, snackbar, dataService } =
+  it('關閉 dialog 後停止訂閱，不顯示已送出訊息，任務結束也不重新查詢', async () => {
+    const { fixture, component, refresh, snackbar, dataService, jobStore } =
       await setup();
     component.onForceRefresh();
     fixture.destroy();
-    refresh.next(records);
-    refresh.complete();
+    finishJob(refresh, jobStore, createJob(true));
     expect(snackbar.openI18N).not.toHaveBeenCalled();
     expect(dataService.getBySpiderPaginationId).toHaveBeenCalledTimes(1);
   });

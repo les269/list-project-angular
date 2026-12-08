@@ -20,6 +20,7 @@ import { filter, switchMap, tap } from 'rxjs';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { LayoutStore } from '../../../../core/stores/layout.store';
+import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
 import {
   CURRENT_DYNAMIC_DB_SETTING_NAME,
   DEFAULT_DYNAMIC_DB_KEY,
@@ -54,6 +55,7 @@ export class SettingDatabaseComponent implements OnInit, AfterViewInit {
   readonly snackbarService = inject(SnackbarService);
   readonly themeService = inject(ThemeService);
   readonly layoutStore = inject(LayoutStore);
+  readonly spiderJobStore = inject(SpiderJobStore);
 
   currentSetting = signal<Setting>({} as Setting);
   dataSource = new MatTableDataSource<DatabaseConfig>([]);
@@ -176,6 +178,8 @@ export class SettingDatabaseComponent implements OnInit, AfterViewInit {
   }
 
   changeCurrent(element: DatabaseConfig) {
+    // 有任何進行中的爬蟲任務時後端拒絕切換資料庫（409）
+    if (this.spiderJobStore.hasActiveJobs()) return;
     var req = element;
     if (element.databaseType === DatabaseType.SQLITE) {
       req.sqliteFilePath = req.jdbcUrl

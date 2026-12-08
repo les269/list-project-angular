@@ -90,6 +90,7 @@
           <app-dataset-list-table
             [datasets]="datasets()"
             [refreshing]="isRefreshing()"
+            [lockedNames]="lockedDatasetNames()"
             (add)="onAddDataset()"
             (edit)="onEditDataset($event)"
             (copyDataset)="onCopyDataset($event)"

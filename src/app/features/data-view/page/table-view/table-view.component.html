@@ -54,6 +54,7 @@
         mat-icon-button
         [matTooltip]="'g.refresh' | translate"
         [attr.aria-label]="'g.refresh' | translate"
+        [disabled]="store.refreshLocked()"
         (click)="store.onRefresh()">
         <mat-icon>loop</mat-icon>
       </button>

@@ -20,9 +20,15 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
-import { AppNotification } from '../../features/setting/model';
+import {
+  AppNotification,
+  NotificationType,
+} from '../../features/setting/model';
+import { SpiderJobStatus } from '../../features/spider/model/spider-job.model';
+import { SnackbarService } from '../services/snackbar.service';
 import { NotificationState } from '../model/notification-state.model';
 import { NotificationService } from '../../features/setting/services/notification.service';
+import { SpiderJobStore } from './spider-job.store';
 
 /** 與後端 /notification/all 的上限一致 */
 const MAX_NOTIFICATIONS = 200;
@@ -57,6 +63,8 @@ export const NotificationStore = signalStore(
   withState(initialState),
   withProps(() => ({
     notificationService: inject(NotificationService),
+    spiderJobStore: inject(SpiderJobStore),
+    snackbarService: inject(SnackbarService),
   })),
   withComputed(({ unreadCount }) => ({
     badgeText: computed(() => {
@@ -64,88 +72,119 @@ export const NotificationStore = signalStore(
       return count > BADGE_MAX ? `${BADGE_MAX}+` : `${count}`;
     }),
   })),
-  withMethods(({ notificationService, ...store }) => {
-    // 錯誤訊息由 errorInterceptor 統一顯示，這裡只吞掉錯誤避免 rxMethod 中斷
-    const loadAll = rxMethod<void>(
-      pipe(
-        tap(() => patchState(store, { isLoading: true })),
-        switchMap(() =>
-          notificationService.getAll().pipe(
-            tap(list => patchState(store, { list })),
-            catchError(() => EMPTY),
-            finalize(() => patchState(store, { isLoading: false }))
+  withMethods(
+    ({ notificationService, spiderJobStore, snackbarService, ...store }) => {
+      // 錯誤訊息由 errorInterceptor 統一顯示，這裡只吞掉錯誤避免 rxMethod 中斷
+      const loadAll = rxMethod<void>(
+        pipe(
+          tap(() => patchState(store, { isLoading: true })),
+          switchMap(() =>
+            notificationService.getAll().pipe(
+              tap(list => patchState(store, { list })),
+              catchError(() => EMPTY),
+              finalize(() => patchState(store, { isLoading: false }))
+            )
           )
         )
-      )
-    );
-    // 未讀數以後端為準，不在前端自行累加
-    const loadUnreadCount = rxMethod<void>(
-      pipe(
-        switchMap(() =>
-          notificationService.getUnreadCount().pipe(
-            tap(unreadCount => patchState(store, { unreadCount })),
-            catchError(() => EMPTY)
-          )
-        )
-      )
-    );
-    const refresh = () => {
-      loadAll();
-      loadUnreadCount();
-    };
-
-    return {
-      refresh,
-      /**
-       * 先連 SSE，於 open（首次連線與每次重連成功）時重新取得資料，
-       * 補回斷線期間未收到的通知。
-       */
-      connect: rxMethod<void>(
+      );
+      // 未讀數以後端為準，不在前端自行累加
+      const loadUnreadCount = rxMethod<void>(
         pipe(
           switchMap(() =>
-            notificationService
-              .stream()
-              .pipe(retry({ delay: STREAM_RETRY_DELAY_MS }))
-          ),
-          tap(event => {
-            if (event.kind === 'open') {
-              refresh();
-              return;
-            }
-            patchState(store, state => ({
-              list: upsertNotifications(state.list, event.list),
-            }));
-            loadUnreadCount();
-          })
-        )
-      ),
-      markRead: rxMethod<string>(
-        pipe(
-          mergeMap(notificationId =>
-            notificationService.read([notificationId]).pipe(
-              tap(() => refresh()),
+            notificationService.getUnreadCount().pipe(
+              tap(unreadCount => patchState(store, { unreadCount })),
               catchError(() => EMPTY)
             )
           )
         )
-      ),
-      /** 以目前最新一筆的 updatedTime 為界，避免把尚未載入的新通知一起標成已讀 */
-      markAllRead: rxMethod<void>(
-        pipe(
-          exhaustMap(() => {
-            const before = store.list()[0]?.updatedTime;
-            if (!before) {
-              return EMPTY;
+      );
+      const refresh = () => {
+        loadAll();
+        loadUnreadCount();
+      };
+      // 同一則通知可能因更新再次推送，記錄已提示過的 id 避免重複顯示
+      const announcedJobNotifications = new Set<string>();
+      /**
+       * 爬蟲任務結束時以 snackbar 提示結果；params.status 為最終狀態，message 為後端組好的結果文字。
+       * 只處理 SSE 即時推送的未讀通知，重連時重新載入的清單不會重複提示。
+       */
+      const announceSpiderJobFinished = (list: AppNotification[]) => {
+        list
+          .filter(
+            n =>
+              n.type === NotificationType.SPIDER_JOB_FINISHED &&
+              !n.readTime &&
+              !announcedJobNotifications.has(n.notificationId)
+          )
+          .forEach(n => {
+            announcedJobNotifications.add(n.notificationId);
+            if (n.params?.['status'] === SpiderJobStatus.FAILED) {
+              snackbarService.openErrorSnackbar(n.message);
+            } else {
+              snackbarService.openSnackBar(n.message);
             }
-            return notificationService.readAll(before).pipe(
-              tap(() => refresh()),
-              catchError(() => EMPTY)
-            );
-          })
-        )
-      ),
-    };
-  }),
+          });
+      };
+
+      return {
+        refresh,
+        /**
+         * 先連 SSE，於 open（首次連線與每次重連成功）時重新取得資料，
+         * 補回斷線期間未收到的通知與進行中的爬蟲任務。
+         */
+        connect: rxMethod<void>(
+          pipe(
+            switchMap(() =>
+              notificationService
+                .stream()
+                .pipe(retry({ delay: STREAM_RETRY_DELAY_MS }))
+            ),
+            tap(event => {
+              if (event.kind === 'open') {
+                refresh();
+                spiderJobStore.loadActive();
+                return;
+              }
+              if (event.kind === 'spider-job') {
+                spiderJobStore.setActiveJobs(event.list);
+                return;
+              }
+              announceSpiderJobFinished(event.list);
+              patchState(store, state => ({
+                list: upsertNotifications(state.list, event.list),
+              }));
+              loadUnreadCount();
+            })
+          )
+        ),
+        markRead: rxMethod<string>(
+          pipe(
+            mergeMap(notificationId =>
+              notificationService.read([notificationId]).pipe(
+                tap(() => refresh()),
+                catchError(() => EMPTY)
+              )
+            )
+          )
+        ),
+        /** 以目前最新一筆的 updatedTime 為界，避免把尚未載入的新通知一起標成已讀 */
+        markAllRead: rxMethod<void>(
+          pipe(
+            exhaustMap(() => {
+              const before = store.list()[0]?.updatedTime;
+              if (!before) {
+                return EMPTY;
+              }
+              return notificationService.readAll(before).pipe(
+                tap(() => refresh()),
+                catchError(() => EMPTY)
+              );
+            })
+          )
+        ),
+      };
+    }
+  ),
   withHooks({
     onInit(store) {
       store.connect();

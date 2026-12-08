@@ -23,6 +23,8 @@ import { RESTORE_SCROLL_STATE } from '../../../../core/services/scroll-restorati
 import { EditMode } from '../../../../core/model/global.model';
 import { SignalFieldType } from '../../../../core/model/signal-field.model';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
+import { SPIDER_JOB_LOCK } from '../../../spider/model/spider-job.model';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { DatasetService } from '../../service/dataset.service';
 import { Dataset } from '../../model';
@@ -69,6 +71,7 @@ export class GroupDatasetEditComponent {
   readonly datasetService = inject(DatasetService);
   readonly messageBoxService = inject(MessageBoxService);
   readonly matDialog = inject(MatDialog);
+  readonly spiderJobStore = inject(SpiderJobStore);
   // enum
   readonly eGroupDatasetFieldType = GroupDatasetFieldType;
   readonly eGroupDatasetConfigType = GroupDatasetConfigType;
@@ -106,6 +109,17 @@ export class GroupDatasetEditComponent {
   });
   readonly datasets = computed<Dataset[]>(() =>
     this.datasetsResource.hasValue() ? this.datasetsResource.value() : []
+  );
+  // 群組刷新的任務也會佔用底下各 Dataset 的鎖
+  readonly lockedDatasetNames = computed<ReadonlySet<string>>(
+    () =>
+      new Set(
+        this.datasets()
+          .map(dataset => dataset.name)
+          .filter(name =>
+            this.spiderJobStore.isLocked([SPIDER_JOB_LOCK.dataset(name)])
+          )
+      )
   );
 
   // form
@@ -286,12 +300,14 @@ export class GroupDatasetEditComponent {
   }
 
   onRefreshDataset(dataset: Dataset) {
-    if (this.isRefreshing()) return;
+    if (this.isRefreshing() || this.lockedDatasetNames().has(dataset.name))
+      return;
     this.isRefreshing.set(true);
     this.datasetService
       .refreshData(dataset.name)
       .pipe(finalize(() => this.isRefreshing.set(false)))
-      .subscribe(() => this.snackbarService.openI18N('msg.refreshSuccess'));
+      // 背景執行，結束後由通知告知結果
+      .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
   }
 
   onDeleteDataset(dataset: Dataset) {

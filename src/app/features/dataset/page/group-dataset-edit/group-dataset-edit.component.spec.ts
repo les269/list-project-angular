@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { SpiderJobService } from '../../../spider/services/spider-job.service';
+import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
 import {
   ActivatedRoute,
   convertToParamMap,
@@ -428,6 +430,7 @@ it('以 dataset/group 列出群組資料集，新增與編輯帶入來源群組�
       { provide: SelectTableService, useValue: {} },
       { provide: ApiRequestConfigService, useValue: { getAll: () => of([]) } },
       { provide: SpiderConfigService, useValue: { getAll: () => of([]) } },
+      { provide: SpiderJobService, useValue: { getActive: () => of([]) } },
     ],
   }).compileComponents();
   const navigate = vi
@@ -456,6 +459,21 @@ it('以 dataset/group 列出群組資料集，新增與編輯帶入來源群組�
   component.onRefreshDataset(datasets[0] as any);
   expect(datasetService.refreshData).toHaveBeenCalledWith('dataset-a');
   expect(component.isRefreshing()).toBe(false);
+  // 群組任務佔用此 Dataset 時停用該列刷新按鈕且不送出
+  TestBed.inject(SpiderJobStore).setActiveJobs([
+    { jobId: 'j', lockKeys: ['GROUP:group', 'DATASET:dataset-a'] } as any,
+  ]);
+  await fixture.whenStable();
+  expect(component.lockedDatasetNames().has('dataset-a')).toBe(true);
+  expect(
+    page.querySelector<HTMLButtonElement>(
+      'app-dataset-list-table button[aria-label="g.refresh dataset-a"]'
+    )?.disabled
+  ).toBe(true);
+  component.onRefreshDataset(datasets[0] as any);
+  expect(datasetService.refreshData).toHaveBeenCalledTimes(1);
+  TestBed.inject(SpiderJobStore).setActiveJobs([]);
+  await fixture.whenStable();
   const open = vi.spyOn(component.matDialog, 'open').mockReturnValue({
     afterClosed: () => of('copied'),
   } as any);

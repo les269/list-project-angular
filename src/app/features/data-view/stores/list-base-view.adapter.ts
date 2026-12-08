@@ -1,5 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take, switchMap, map } from 'rxjs';
 import { RouteStore } from './route.store';
 import { HeaderStore } from './header.store';
@@ -11,6 +12,8 @@ import { DatasetService } from '../../dataset/service/dataset.service';
 import { GroupDatasetService } from '../../dataset/service/group-dataset.service';
 import { SelectTableService } from '../../../core/services/select-table.service';
 import { SnackbarService } from '../../../core/services/snackbar.service';
+import { SpiderJobStore } from '../../../core/stores/spider-job.store';
+import { SPIDER_JOB_LOCK } from '../../spider/model/spider-job.model';
 import { getRandomInt } from '../../../shared/util/helper';
 import { EditGroupDatasetDataComponent } from '../../dataset/components/edit-group-dataset-data/edit-group-dataset-data.component';
 import {
@@ -46,6 +49,33 @@ export class ListBaseViewStoreAdapter {
   readonly snackbarService = inject(SnackbarService);
   readonly shareTagService = inject(ShareTagService);
   readonly matDialog = inject(MatDialog);
+  readonly spiderJobStore = inject(SpiderJobStore);
+
+  /** 目前檢視使用的任一 Dataset 有進行中的任務時停用完整刷新 */
+  readonly refreshLocked = computed(() =>
+    this.spiderJobStore.isLocked(
+      this.dataStore.useDataset().datasetList.map(SPIDER_JOB_LOCK.dataset)
+    )
+  );
+
+  constructor() {
+    // 當有 Dataset 的任務結束後，刷新資料
+    this.spiderJobStore.jobEnded$.pipe(takeUntilDestroyed()).subscribe(job => {
+      const names = this.dataStore
+        .useDataset()
+        .datasetList.filter(name =>
+          job.lockKeys.includes(SPIDER_JOB_LOCK.dataset(name))
+        );
+      if (names.length === 0) return;
+      this.uiStateStore.clearQuickRefreshResults(names);
+      this.dataStore.datasetDataList.reload?.();
+      this.uiStateStore.refreshDate.set(new Date());
+    });
+  }
+
+  isDatasetLocked(datasetName: string): boolean {
+    return this.spiderJobStore.isLocked([SPIDER_JOB_LOCK.dataset(datasetName)]);
+  }
 
   // expose route store properties
   get router() {
@@ -306,13 +336,12 @@ export class ListBaseViewStoreAdapter {
   }
 
   onRefresh() {
+    if (this.refreshLocked()) return;
     const datasetNames = [...this.dataStore.useDataset().datasetList];
-    this.datasetService.refreshDataByNameList(datasetNames).subscribe(x => {
-      this.uiStateStore.clearQuickRefreshResults(datasetNames);
-      this.dataStore.datasetDataList.reload?.();
-      this.uiStateStore.refreshDate.set(new Date());
-      this.snackbarService.openI18N('msg.refreshSuccess');
-    });
+    // 每個 Dataset 各建立一個背景任務，結束後由 jobEnded$ 重新載入
+    this.datasetService
+      .refreshDataByNameList(datasetNames)
+      .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
   }
 
   selectMultipleValue() {

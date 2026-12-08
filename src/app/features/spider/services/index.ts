@@ -9,3 +9,4 @@ export * from './spider-pagination-data.service';
 export * from './spider-pagination.service';
 export * from './spider.service';
 export * from './value-pipeline-form.service';
+export * from './spider-job.service';

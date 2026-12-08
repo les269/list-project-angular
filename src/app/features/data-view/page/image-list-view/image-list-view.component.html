@@ -54,6 +54,7 @@
         mat-icon-button
         [matTooltip]="'g.refresh' | translate"
         [attr.aria-label]="'g.refresh' | translate"
+        [disabled]="store.refreshLocked()"
         (click)="store.onRefresh()">
         <mat-icon>loop</mat-icon>
       </button>
@@ -215,6 +216,7 @@
                 mat-icon-button
                 [matTooltip]="'themeDataset.quickRefresh' | translate"
                 [attr.aria-label]="'themeDataset.quickRefresh' | translate"
+                [disabled]="store.isDatasetLocked(data[store.DATASET_NAME_KEY])"
                 (click)="quickRefresh(data)">
                 <mat-icon>refresh</mat-icon>
               </button>

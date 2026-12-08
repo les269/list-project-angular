@@ -10,8 +10,15 @@ import {
   NotificationType,
 } from '../../features/setting/model';
 import { EVENT_SOURCE_FACTORY } from '../../features/setting/services/notification.service';
+import { SnackbarService } from '../services/snackbar.service';
 import { API_BASE_URL } from '../tokens/api-base-url.token';
+import {
+  SpiderJob,
+  SpiderJobStatus,
+  SpiderJobType,
+} from '../../features/spider/model/spider-job.model';
 import { NotificationStore } from './notification.store';
+import { SpiderJobStore } from './spider-job.store';
 
 /** 模擬 EventSource，手動觸發 open 與具名事件 */
 class FakeEventSource {
@@ -69,11 +76,17 @@ function createNotification(
 describe('NotificationStore', () => {
   let sources: FakeEventSource[];
   let http: HttpTestingController;
+  let snackbar: {
+    openSnackBar: ReturnType<typeof vi.fn>;
+    openErrorSnackbar: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     sources = [];
+    snackbar = { openSnackBar: vi.fn(), openErrorSnackbar: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
+        { provide: SnackbarService, useValue: snackbar },
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: BASE },
@@ -103,6 +116,118 @@ describe('NotificationStore', () => {
     http.expectOne(`/notification/unread-count`).flush(count);
   }
 
+  /** open 時除了通知，也會補查進行中的爬蟲任務 */
+  function flushOpen(
+    list: AppNotification[],
+    count: number,
+    jobs: SpiderJob[] = []
+  ) {
+    flushRefresh(list, count);
+    http.expectOne(`/spider-job/active`).flush(jobs);
+  }
+
+  function createJob(jobId: string, lockKeys: string[]): SpiderJob {
+    return {
+      jobId,
+      jobType: SpiderJobType.DATASET,
+      description: '',
+      lockKeys,
+      databaseKey: 'db',
+      params: {},
+      status: SpiderJobStatus.RUNNING,
+      message: null,
+      createTime: '2026-12-07T10:00:00',
+      startTime: null,
+      endTime: null,
+    };
+  }
+
+  it('爬蟲任務結束通知依 params.status 以 snackbar 提示成功或失敗，同一則只提示一次', () => {
+    const { source } = setup();
+    source.emitOpen();
+    flushOpen([], 0);
+    const finished = (
+      notificationId: string,
+      status: string,
+      message: string
+    ) =>
+      createNotification({
+        notificationId,
+        type: NotificationType.SPIDER_JOB_FINISHED,
+        severity:
+          status === 'FAILED'
+            ? NotificationSeverity.ERROR
+            : NotificationSeverity.INFO,
+        message,
+        params: { jobId: notificationId, status },
+      });
+
+    source.emit('notification', [
+      finished('ok', 'SUCCESS', '分頁爬蟲 anime 完成：共 12 筆資料'),
+      finished('ng', 'FAILED', '刷新資料集 xxx 失敗：timeout'),
+      // 其他類型與已讀的通知不提示
+      createNotification(),
+      { ...finished('read', 'SUCCESS', 'read'), readTime: '2026-12-08T00:00' },
+    ]);
+    http.expectOne(`/notification/unread-count`).flush(2);
+    expect(snackbar.openSnackBar).toHaveBeenCalledExactlyOnceWith(
+      '分頁爬蟲 anime 完成：共 12 筆資料'
+    );
+    expect(snackbar.openErrorSnackbar).toHaveBeenCalledExactlyOnceWith(
+      '刷新資料集 xxx 失敗：timeout'
+    );
+
+    // 同一則通知再次推送不重複提示
+    source.emit('notification', [
+      finished('ok', 'SUCCESS', '分頁爬蟲 anime 完成：共 12 筆資料'),
+    ]);
+    http.expectOne(`/notification/unread-count`).flush(2);
+    expect(snackbar.openSnackBar).toHaveBeenCalledTimes(1);
+  });
+
+  it('重連時重新載入的任務結束通知不提示', () => {
+    const { source } = setup();
+    source.emitOpen();
+    flushOpen(
+      [
+        createNotification({
+          type: NotificationType.SPIDER_JOB_FINISHED,
+          params: { status: 'SUCCESS' },
+        }),
+      ],
+      1
+    );
+    expect(snackbar.openSnackBar).not.toHaveBeenCalled();
+  });
+
+  it('open 時補查進行中任務；spider-job 事件整份取代，消失的任務經 jobEnded$ 發出', () => {
+    const { source } = setup();
+    const jobStore = TestBed.inject(SpiderJobStore);
+    const ended: string[] = [];
+    jobStore.jobEnded$.subscribe(job => ended.push(job.jobId));
+    const a = createJob('a', ['DATASET:a']);
+    const b = createJob('b', ['GROUP:g', 'DATASET:b']);
+
+    source.emitOpen();
+    flushOpen([], 0, [a]);
+    expect(jobStore.activeJobs()).toEqual([a]);
+    expect(jobStore.isLocked(['DATASET:a'])).toBe(true);
+
+    source.emit('spider-job', [b]);
+    expect(jobStore.activeJobs()).toEqual([b]);
+    expect(ended).toEqual(['a']);
+    expect(jobStore.isLocked(['DATASET:a'])).toBe(false);
+    expect(jobStore.isLocked(['GROUP:g'])).toBe(true);
+    expect(jobStore.findJob('DATASET:b')).toEqual(b);
+    expect(jobStore.hasActiveJobs()).toBe(true);
+    // spider-job 事件不影響通知清單與未讀數
+    http.expectNone(`/notification/unread-count`);
+
+    source.emit('spider-job', []);
+    expect(ended).toEqual(['a', 'b']);
+    expect(jobStore.hasActiveJobs()).toBe(false);
+  });
+
   it('初始化時以 API_BASE_URL 連線 SSE，open 後才取得清單與未讀數', () => {
     const { store, source } = setup();
 
@@ -110,7 +235,7 @@ describe('NotificationStore', () => {
     http.expectNone(`/notification/all`);
 
     source.emitOpen();
-    flushRefresh([createNotification()], 1);
+    flushOpen([createNotification()], 1);
 
     expect(store.list()).toHaveLength(1);
     expect(store.unreadCount()).toBe(1);
@@ -119,16 +244,16 @@ describe('NotificationStore', () => {
   it('每次重連成功（open）都重新取得資料', () => {
     const { source } = setup();
     source.emitOpen();
-    flushRefresh([], 0);
+    flushOpen([], 0);
 
     source.emitOpen();
-    flushRefresh([], 0);
+    flushOpen([], 0);
   });
 
   it('收到 notification 事件時以 notificationId 取代並移到最前面，未讀數以後端為準', () => {
     const { store, source } = setup();
     source.emitOpen();
-    flushRefresh(
+    flushOpen(
       [
         createNotification({
           notificationId: 'n2',
@@ -157,7 +282,7 @@ describe('NotificationStore', () => {
   it('徽章超過 9 顯示 9+', () => {
     const { store, source } = setup();
     source.emitOpen();
-    flushRefresh([], 9);
+    flushOpen([], 9);
     expect(store.badgeText()).toBe('9');
 
     store.refresh();
@@ -168,7 +293,7 @@ describe('NotificationStore', () => {
   it('單筆已讀呼叫 read 後重新取得資料', () => {
     const { store, source } = setup();
     source.emitOpen();
-    flushRefresh([createNotification()], 1);
+    flushOpen([createNotification()], 1);
 
     store.markRead('n1');
     const req = http.expectOne(`/notification/read`);
@@ -183,7 +308,7 @@ describe('NotificationStore', () => {
   it('全部已讀以最新一筆的原始 updatedTime 字串作為 before', () => {
     const { store, source } = setup();
     source.emitOpen();
-    flushRefresh(
+    flushOpen(
       [
         createNotification({ updatedTime: '2026-12-05T15:35:50.123456' }),
         createNotification({
@@ -204,7 +329,7 @@ describe('NotificationStore', () => {
   it('清單為空時全部已讀不送出請求', () => {
     const { store, source } = setup();
     source.emitOpen();
-    flushRefresh([], 0);
+    flushOpen([], 0);
 
     store.markAllRead();
     http.expectNone(r => r.url === `/notification/read-all`);

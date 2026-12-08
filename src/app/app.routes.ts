@@ -187,6 +187,14 @@ export const routes: Routes = [
         data: { title: 'title.setting', subtitle: 'title.notification' },
       },
       {
+        path: 'spider-job',
+        loadComponent: () =>
+          import('./features/setting/page/spider-job/spider-job.component').then(
+            mod => mod.SpiderJobComponent
+          ),
+        data: { title: 'title.setting', subtitle: 'title.spiderJob' },
+      },
+      {
         path: 'host-credential',
         loadComponent: () =>
           import('./features/setting/page/host-credential/host-credential.component').then(

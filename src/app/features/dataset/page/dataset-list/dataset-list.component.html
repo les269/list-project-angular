@@ -141,6 +141,10 @@
               class="row-action"
               [attr.aria-label]="('g.refresh' | translate) + ' ' + element.name"
               [matTooltip]="'g.refresh' | translate"
+              [disabled]="
+                isRefreshing() ||
+                spiderJobStore.isLocked([jobLock.dataset(element.name)])
+              "
               (click)="onRefresh(element)">
               <mat-icon>loop</mat-icon>
             </button>

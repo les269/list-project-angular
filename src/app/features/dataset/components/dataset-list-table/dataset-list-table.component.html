@@ -82,7 +82,7 @@
             type="button"
             mat-icon-button
             class="row-action"
-            [disabled]="refreshing()"
+            [disabled]="refreshing() || lockedNames().has(dataset.name)"
             [attr.aria-label]="('g.refresh' | translate) + ' ' + dataset.name"
             [matTooltip]="'g.refresh' | translate"
             (click)="refresh.emit(dataset)">

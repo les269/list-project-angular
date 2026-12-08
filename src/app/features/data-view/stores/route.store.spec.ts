@@ -129,6 +129,8 @@ async function setup(url = query(3)) {
               pageSize: filters.pageSize,
               visibleLabelList: inject(HeaderStore).visibleLabelList,
               checkVisibleByDataset: () => true,
+              refreshLocked: signal(false),
+              isDatasetLocked: () => false,
               setPage: (page: number) => filters.setPage(page),
               prePage: () => filters.prePage(),
               nextPage: () => filters.nextPage(),

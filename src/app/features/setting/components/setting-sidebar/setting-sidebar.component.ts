@@ -32,6 +32,10 @@ export class SettingSidebarComponent {
       text: 'title.notification',
     },
     {
+      link: '/setting/spider-job',
+      text: 'title.spiderJob',
+    },
+    {
       link: '/setting/host-credential',
       text: 'title.hostCredential',
     },

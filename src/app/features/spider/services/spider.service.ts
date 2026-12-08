@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import {
   SpiderItem,
   SpiderItemSetting,
-  SpiderPaginationData,
+  SpiderJob,
   SpiderReq,
   SpiderTestReq,
 } from '../model';
@@ -14,14 +14,15 @@ export class SpiderService {
   readonly prefix = '/spider';
   readonly http = inject(HttpClient);
 
-  // 回傳本次成功寫入的資料；force 可略過更新期限與間隔限制；指定 groupId 時只執行該分組。
+  // 改為背景執行，立即回傳任務；結果於任務結束後另行查詢。
+  // force 可略過更新期限與間隔限制；指定 groupId 時只執行該分組。
   executePagination(
     spiderPaginationId: string,
     force = false,
     groupId?: string
-  ): Observable<SpiderPaginationData[]> {
+  ): Observable<SpiderJob> {
     const group = groupId ? `&groupId=${encodeURIComponent(groupId)}` : '';
-    return this.http.post<SpiderPaginationData[]>(
+    return this.http.post<SpiderJob>(
       `${this.prefix}/execute-pagination?spiderPaginationId=${encodeURIComponent(spiderPaginationId)}&force=${force}${group}`,
       null
     );

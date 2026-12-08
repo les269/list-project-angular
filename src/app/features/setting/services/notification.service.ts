@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, InjectionToken, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url.token';
+import { SpiderJob } from '../../spider/model/spider-job.model';
 import { AppNotification, NotificationStreamEvent } from '../model';
 
 /** 建立 EventSource 的 factory，測試環境（jsdom 無 EventSource）可替換 */
@@ -14,6 +15,8 @@ export const EVENT_SOURCE_FACTORY = new InjectionToken<
 
 /** 後端推送通知時使用的 SSE 事件名稱 */
 const NOTIFICATION_EVENT = 'notification';
+/** 後端推送進行中爬蟲任務清單時使用的 SSE 事件名稱 */
+const SPIDER_JOB_EVENT = 'spider-job';
 
 @Service()
 export class NotificationService {
@@ -63,6 +66,17 @@ export class NotificationService {
           console.error('Failed to parse notification event', error);
         }
       };
+      const onSpiderJob = (event: Event) => {
+        const data = (event as MessageEvent<string>).data;
+        try {
+          subscriber.next({
+            kind: 'spider-job',
+            list: JSON.parse(data) as SpiderJob[],
+          });
+        } catch (error) {
+          console.error('Failed to parse spider-job event', error);
+        }
+      };
       source.onopen = () => subscriber.next({ kind: 'open' });
       source.onerror = () => {
         if (source.readyState === source.CLOSED) {
@@ -70,9 +84,11 @@ export class NotificationService {
         }
       };
       source.addEventListener(NOTIFICATION_EVENT, onNotification);
+      source.addEventListener(SPIDER_JOB_EVENT, onSpiderJob);
 
       return () => {
         source.removeEventListener(NOTIFICATION_EVENT, onNotification);
+        source.removeEventListener(SPIDER_JOB_EVENT, onSpiderJob);
         source.close();
       };
     });

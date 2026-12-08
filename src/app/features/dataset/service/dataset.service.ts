@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable, of, shareReplay } from 'rxjs';
+import { SpiderJob } from '../../spider/model/spider-job.model';
 import {
   Dataset,
   DatasetData,
@@ -50,12 +51,14 @@ export class DatasetService {
   deleteDataset(name: string): Observable<void> {
     return this.http.delete<void>(`/dataset/delete?name=${name}`);
   }
-  refreshData(name: string): Observable<void> {
-    return this.http.get<void>(`/dataset/refresh?name=${name}`);
+  /** 背景刷新，立即回傳任務；資料於任務結束後另行查詢 */
+  refreshData(name: string): Observable<SpiderJob> {
+    return this.http.get<SpiderJob>(`/dataset/refresh?name=${name}`);
   }
 
-  refreshDataByNameList(nameList: Partial<string[]>): Observable<void> {
-    return this.http.post<void>(`/dataset/name-list/refresh`, nameList);
+  /** 每個 Dataset 各建立一個背景任務 */
+  refreshDataByNameList(nameList: Partial<string[]>): Observable<SpiderJob[]> {
+    return this.http.post<SpiderJob[]>(`/dataset/name-list/refresh`, nameList);
   }
 
   quickRefreshDataset(req: DatasetQuickRefreshTO): Observable<any> {

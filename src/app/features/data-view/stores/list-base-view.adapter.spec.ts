@@ -1,7 +1,14 @@
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
+import { SpiderJobStore } from '../../../core/stores/spider-job.store';
+import {
+  SpiderJob,
+  SpiderJobStatus,
+  SpiderJobType,
+} from '../../spider/model/spider-job.model';
+import { SpiderJobService } from '../../spider/services/spider-job.service';
 import { DatasetService } from '../../dataset/service/dataset.service';
 import { GroupDatasetService } from '../../dataset/service/group-dataset.service';
 import { ShareTagService } from '../../theme/services/share-tag.service';
@@ -20,7 +27,7 @@ function setup() {
   const tag = signal({ seq: -1, shareTagId: '' });
   const tagValues = signal<Record<string, string[]>>({});
   const dataset = signal({ datasetList: ['a'] });
-  const pending = new Subject<void>();
+  const pending = new Subject<SpiderJob[]>();
   const route = { searchValue: signal('kept'), patchQuery: vi.fn() };
   const reload = vi.fn();
   const refreshDataByNameList = vi.fn(() => pending);
@@ -48,9 +55,11 @@ function setup() {
       { provide: SnackbarService, useValue: { openI18N: vi.fn() } },
       { provide: ShareTagService, useValue: {} },
       { provide: MatDialog, useValue: {} },
+      { provide: SpiderJobService, useValue: { getActive: () => of([]) } },
     ],
   });
   return {
+    jobStore: TestBed.inject(SpiderJobStore),
     adapter: TestBed.inject(ListBaseViewStoreAdapter),
     ui: TestBed.inject(UIStateStore),
     data,
@@ -85,23 +94,61 @@ it('快速刷新建立新 reference，衍生顯示值會立即更新，且 Datas
   });
 });
 
-it('完整刷新成功後只清除該次 Dataset 快取，操作途中切換 Dataset 不影響清除範圍', () => {
-  const { adapter, dataset, pending, reload, refreshDataByNameList } = setup();
+function createJob(lockKeys: string[]): SpiderJob {
+  return {
+    jobId: lockKeys.join(','),
+    jobType: SpiderJobType.DATASET,
+    description: '',
+    lockKeys,
+    databaseKey: 'db',
+    params: {},
+    status: SpiderJobStatus.RUNNING,
+    message: null,
+    createTime: '2026-12-07T10:00:00',
+    startTime: null,
+    endTime: null,
+  };
+}
+
+it('完整刷新只送出任務，任務結束後才清除對應 Dataset 快取並重新載入', () => {
+  const { adapter, jobStore, pending, reload, refreshDataByNameList } = setup();
   adapter.setQuickRefreshResult('a', 'id', 'same', { title: 'A' });
   adapter.setQuickRefreshResult('b', 'id', 'same', { title: 'B' });
   adapter.onRefresh();
-  dataset.set({ datasetList: ['b'] });
+  const job = createJob(['DATASET:a']);
+  pending.next([job]);
+  pending.complete();
+  expect(refreshDataByNameList).toHaveBeenCalledWith(['a']);
+  expect(adapter.snackbarService.openI18N).toHaveBeenCalledWith(
+    'msg.jobSubmitted'
+  );
+  jobStore.setActiveJobs([job]);
+  expect(adapter.refreshLocked()).toBe(true);
+  expect(reload).not.toHaveBeenCalled();
   expect(adapter.getQuickRefreshResult('a', 'id', 'same')).toEqual({
     title: 'A',
   });
-  pending.next();
-  pending.complete();
-  expect(refreshDataByNameList).toHaveBeenCalledWith(['a']);
+  jobStore.setActiveJobs([]);
+  expect(adapter.refreshLocked()).toBe(false);
   expect(reload).toHaveBeenCalledOnce();
   expect(adapter.getQuickRefreshResult('a', 'id', 'same')).toBeUndefined();
   expect(adapter.getQuickRefreshResult('b', 'id', 'same')).toEqual({
     title: 'B',
   });
+});
+
+it('與目前 Dataset 無關的任務結束時不重新載入；群組任務佔用 Dataset 時也停用刷新', () => {
+  const { adapter, jobStore, reload, refreshDataByNameList } = setup();
+  const other = createJob(['DATASET:other']);
+  jobStore.setActiveJobs([other]);
+  expect(adapter.refreshLocked()).toBe(false);
+  jobStore.setActiveJobs([]);
+  expect(reload).not.toHaveBeenCalled();
+  jobStore.setActiveJobs([createJob(['GROUP:g', 'DATASET:a'])]);
+  expect(adapter.refreshLocked()).toBe(true);
+  expect(adapter.isDatasetLocked('a')).toBe(true);
+  adapter.onRefresh();
+  expect(refreshDataByNameList).not.toHaveBeenCalled();
 });
 
 it.each<Record<string, string[]>>([{}, { tag: [] }, { tag: ['missing'] }])(

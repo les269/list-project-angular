@@ -32,6 +32,8 @@ export class DatasetListTableComponent {
   readonly datasets = input.required<Dataset[]>();
   /** 重新整理進行中時停用 refresh 按鈕，避免重複送出 */
   readonly refreshing = input(false);
+  /** 有進行中背景任務的 Dataset 名稱，對應的 refresh 按鈕停用 */
+  readonly lockedNames = input<ReadonlySet<string>>(new Set());
   readonly add = output<void>();
   readonly edit = output<Dataset>();
   // 不可命名為 copy：會與原生 copy 事件（Ctrl+C）衝突，在元件內複製文字時誤觸發

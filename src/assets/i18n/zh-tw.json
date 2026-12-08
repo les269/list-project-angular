@@ -37,6 +37,8 @@
     "copyText": "以複製至剪貼簿: {{text}}",
     "duplicateColumn": "{{text}} 不可以有重複欄位",
     "refreshSuccess": "刷新成功",
+    "jobSubmitted": "已送出背景任務，完成後會發出通知",
+    "spiderJobRunning": "有爬蟲任務進行中，請等待完成後再操作",
     "sureForceRefresh": "是否要強制刷新?將略過更新期限與間隔限制。",
     "sureForceRefreshGroup": "是否要強制刷新分組「{{groupId}}」?將略過更新期限與間隔限制。",
     "deleteImageFail": "圖片未刪除",
@@ -199,6 +201,7 @@
     "scheduledTask": "排程任務",
     "notification": "通知",
     "hostCredential": "網頁憑證",
+    "spiderJob": "爬蟲任務",
     "select": "請選擇{{text}}",
     "selectCookieList": "請選擇 Cookie 清單",
     "selectHeadersList": "請選擇 Header 清單",
@@ -954,6 +957,31 @@
       "json": "JSON",
       "html": "HTML",
       "xml": "XML"
+    }
+  },
+  "spiderJob": {
+    "activeCount": "進行中 {{count}} 個任務（後端同時最多執行 2 個，其餘排隊）",
+    "listLimitHint": "顯示最近 {{limit}} 筆，已結束的任務保留 7 天",
+    "status": "狀態",
+    "jobType": "類型",
+    "description": "任務",
+    "message": "結果",
+    "createTime": "建立時間",
+    "startTime": "開始時間",
+    "endTime": "結束時間",
+    "empty": "目前沒有任務紀錄",
+    "loadFailed": "載入任務失敗",
+    "statuses": {
+      "QUEUED": "排隊中",
+      "RUNNING": "執行中",
+      "SUCCESS": "成功",
+      "FAILED": "失敗"
+    },
+    "jobTypes": {
+      "PAGINATION": "分頁爬蟲",
+      "DATASET": "資料集",
+      "DATASET_GROUP": "資料集群組",
+      "GROUP_DATASET": "群組資料集"
     }
   },
   "notification": {

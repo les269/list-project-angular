@@ -100,7 +100,13 @@
                 [attr.aria-label]="
                   ('g.useThis' | translate) + ' ' + element.configName
                 "
-                [matTooltip]="'g.useThis' | translate"
+                [matTooltip]="
+                  (spiderJobStore.hasActiveJobs()
+                    ? 'msg.spiderJobRunning'
+                    : 'g.useThis'
+                  ) | translate
+                "
+                [disabled]="spiderJobStore.hasActiveJobs()"
                 (click)="changeCurrent(element)">
                 <mat-icon>done</mat-icon>
               </button>

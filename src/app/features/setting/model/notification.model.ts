@@ -1,6 +1,10 @@
+import { SpiderJob } from '../../spider/model/spider-job.model';
+
 /** 通知類型 */
 export enum NotificationType {
   CHALLENGE_REQUIRED = 'CHALLENGE_REQUIRED',
+  /** 爬蟲背景任務結束；params 含 jobId、jobType、status 與任務參數 */
+  SPIDER_JOB_FINISHED = 'SPIDER_JOB_FINISHED',
 }
 
 /** 通知嚴重程度 */
@@ -36,7 +40,11 @@ export interface AppNotification {
   updatedTime: string;
 }
 
-/** SSE 串流事件：open 於首次連線與每次重連成功時觸發 */
+/**
+ * SSE 串流事件：open 於首次連線與每次重連成功時觸發；
+ * spider-job 為目前所有進行中任務的完整清單，收到後整份取代本地狀態。
+ */
 export type NotificationStreamEvent =
   | { kind: 'open' }
-  | { kind: 'notification'; list: AppNotification[] };
+  | { kind: 'notification'; list: AppNotification[] }
+  | { kind: 'spider-job'; list: SpiderJob[] };

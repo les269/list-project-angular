@@ -7,6 +7,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
+import { SPIDER_JOB_LOCK } from '../../../spider/model/spider-job.model';
 import { isNotBlank } from '../../../../shared/util/helper';
 import { Dataset } from '../../model/dataset.model';
 import { DatasetService } from '../../service/dataset.service';
@@ -52,6 +54,8 @@ export class DatasetListComponent implements OnInit {
   datasetService = inject(DatasetService);
   messageBoxService = inject(MessageBoxService);
   route = inject(ActivatedRoute);
+  readonly spiderJobStore = inject(SpiderJobStore);
+  readonly jobLock = SPIDER_JOB_LOCK;
 
   // groupName 改由群組標題列顯示，資料列不再重複
   displayedColumns = [
@@ -206,13 +210,17 @@ export class DatasetListComponent implements OnInit {
       });
   }
   onRefresh(e: Dataset) {
-    if (this.isRefreshing()) {
+    if (
+      this.isRefreshing() ||
+      this.spiderJobStore.isLocked([SPIDER_JOB_LOCK.dataset(e.name)])
+    ) {
       return;
     }
     this.isRefreshing.set(true);
+    // 背景執行，結束後由通知告知結果
     this.datasetService.refreshData(e.name).subscribe(
       x => {
-        this.snackbarService.openI18N('msg.refreshSuccess');
+        this.snackbarService.openI18N('msg.jobSubmitted');
       },
       e => {
         this.isRefreshing.set(false);

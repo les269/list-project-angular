@@ -31,6 +31,7 @@ it('晚到與後續變更的配色會更新畫面，來源 row 與其他 consume
     ascFlag: signal(true),
     visibleLabelList: signal([]),
     checkVisibleByDataset: () => true,
+    refreshLocked: signal(false),
   };
   TestBed.configureTestingModule({
     providers: [provideRouter([]), provideTranslateService()],

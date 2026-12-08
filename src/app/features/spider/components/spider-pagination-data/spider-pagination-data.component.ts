@@ -33,9 +33,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, EMPTY, filter, finalize } from 'rxjs';
 import { CustomMatPaginatorIntl } from '../../../../core/components/custom-mat-paginatorIntl/custom-mat-paginatorIntl';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
+import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { isNotBlank } from '../../../../shared/util/helper';
-import { SpiderPaginationData } from '../../model';
+import { SPIDER_JOB_LOCK, SpiderPaginationData } from '../../model';
 import { SpiderPaginationDataService, SpiderService } from '../../services';
 import { SpiderPaginationDataJsonComponent } from '../spider-pagination-data-json/spider-pagination-data-json.component';
 
@@ -76,9 +77,24 @@ export class SpiderPaginationDataComponent {
   readonly messageBoxService = inject(MessageBoxService);
   readonly matDialog = inject(MatDialog);
   readonly destroyRef = inject(DestroyRef);
-  readonly refreshing = signal(false);
-  // 記錄目前刷新是否為強制模式，讓對應按鈕顯示進行中文字
-  readonly forceRefreshing = signal(false);
+  readonly spiderJobStore = inject(SpiderJobStore);
+  readonly lockKey = SPIDER_JOB_LOCK.pagination(this.data.spiderPaginationId);
+  // 送出請求到收到任務之間，避免重複送出
+  readonly submitting = signal(false);
+  readonly submittingForce = signal(false);
+  // 同一分頁爬蟲的任務不分 groupId 共用一個鎖，可能由其他畫面送出
+  readonly runningJob = computed(() =>
+    this.spiderJobStore.findJob(this.lockKey)
+  );
+  readonly refreshing = computed(
+    () => this.submitting() || !!this.runningJob()
+  );
+  // 送出中依本次模式，之後依進行中任務的 force 參數決定哪個按鈕顯示進行中文字
+  readonly forceRefreshing = computed(() =>
+    this.submitting()
+      ? this.submittingForce()
+      : this.runningJob()?.params['force'] === true
+  );
   readonly records = rxResource({
     stream: () =>
       this.dataService.getBySpiderPaginationId(this.data.spiderPaginationId),
@@ -136,6 +152,13 @@ export class SpiderPaginationDataComponent {
       this.dataSource.sort = this.sort() ?? null;
       this.dataSource.paginator = this.paginator() ?? null;
     });
+    // 任務結束（成功或失敗）後重新查詢，取得完整清單
+    this.spiderJobStore.jobEnded$
+      .pipe(
+        filter(job => job.lockKeys.includes(this.lockKey)),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => this.records.reload());
   }
 
   onPageChange(event: PageEvent) {
@@ -160,8 +183,8 @@ export class SpiderPaginationDataComponent {
 
   onRefresh(force = false) {
     if (this.refreshing() || this.records.isLoading()) return;
-    this.refreshing.set(true);
-    this.forceRefreshing.set(force);
+    this.submitting.set(true);
+    this.submittingForce.set(force);
     this.spiderService
       // 有選擇分組時只刷新該分組，否則刷新全部
       .executePagination(
@@ -171,15 +194,12 @@ export class SpiderPaginationDataComponent {
       )
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        // HTTP 錯誤由共用 interceptor 顯示，原有清單保留供再次刷新。
+        // HTTP 錯誤（含 409 任務衝突）由共用 interceptor 顯示，原有清單保留供再次刷新。
         catchError(() => EMPTY),
-        finalize(() => this.refreshing.set(false))
+        finalize(() => this.submitting.set(false))
       )
-      .subscribe(() => {
-        // 執行結果只有本次成功寫入的資料，須重新查詢才會取得完整清單。
-        this.records.reload();
-        this.snackbarService.openI18N('msg.refreshSuccess');
-      });
+      // 任務於背景執行，結束後由 jobEnded$ 觸發重新查詢
+      .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
   }
 
   onOpenData(row: SpiderPaginationData) {

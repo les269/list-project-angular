@@ -16,6 +16,8 @@ import { GroupDataset } from '../../model';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
+import { SPIDER_JOB_LOCK } from '../../../spider/model/spider-job.model';
 import { GroupDatasetService } from '../../service/group-dataset.service';
 import { isNotBlank } from '../../../../shared/util/helper';
 import { CopyGroupDatasetComponent } from '../../components/copy-group-dataset/copy-group-dataset.component';
@@ -54,6 +56,8 @@ export class GroupDatasetListComponent implements OnInit, AfterViewInit {
   readonly snackbarService = inject(SnackbarService);
   readonly groupDatasetService = inject(GroupDatasetService);
   readonly messageBoxService = inject(MessageBoxService);
+  readonly spiderJobStore = inject(SpiderJobStore);
+  readonly jobLock = SPIDER_JOB_LOCK;
 
   readonly sortViewChild = viewChild(MatSort);
 
@@ -171,9 +175,14 @@ export class GroupDatasetListComponent implements OnInit, AfterViewInit {
   }
 
   onRefresh(element: GroupDataset) {
+    // 前端只檢查群組鎖；底下 Dataset 正在單獨刷新時由後端回 409，訊息由 errorInterceptor 顯示
+    if (
+      this.spiderJobStore.isLocked([SPIDER_JOB_LOCK.group(element.groupName)])
+    )
+      return;
     this.groupDatasetService
       .refreshGroupDataset(element.groupName)
-      .subscribe(() => {});
+      .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
   }
 
   applyFilter(event: Event) {
