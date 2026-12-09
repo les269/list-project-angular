@@ -1,6 +1,8 @@
 import {
   ApplicationConfig,
   importProvidersFrom,
+  inject,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import {
@@ -20,6 +22,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { api } from '../environments/environment';
 import { API_BASE_URL } from './core/tokens/api-base-url.token';
 import { provideScrollRestoration } from './core/services/scroll-restoration.service';
+import { TranslationService } from './core/services/translation.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -41,6 +44,10 @@ export const appConfig: ApplicationConfig = {
         suffix: '.json',
         failOnError: true,
       }),
+    }),
+    // 啟動時建立 TranslationService，套用使用者保存的語系
+    provideAppInitializer(() => {
+      inject(TranslationService);
     }),
     importProvidersFrom(MatNativeDateModule, MatSnackBarModule),
   ],

@@ -38,6 +38,8 @@ describe('Translation configuration', () => {
 
   it('propagates loader errors when a translation file is missing', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    // app initializer 會建立 TranslationService 並載入預設語系
+    http.expectOne('./assets/i18n/zh-tw.json').flush({});
     const result = firstValueFrom(
       TestBed.inject(TranslateLoader).getTranslation('missing')
     );

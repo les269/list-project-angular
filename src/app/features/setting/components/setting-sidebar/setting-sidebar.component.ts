@@ -17,6 +17,10 @@ export class SettingSidebarComponent {
   readonly routes = [
     {
       link: '/setting',
+      text: 'title.generalSetting',
+    },
+    {
+      link: '/setting/database',
       text: 'title.database',
     },
     {

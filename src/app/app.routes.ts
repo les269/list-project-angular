@@ -157,10 +157,18 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () =>
+          import('./features/setting/page/setting-general/setting-general.component').then(
+            mod => mod.SettingGeneralComponent
+          ),
+        data: { title: 'title.setting', subtitle: 'title.generalSetting' },
+      },
+      {
+        path: 'database',
+        loadComponent: () =>
           import('./features/setting/page/setting-database/setting-database.component').then(
             mod => mod.SettingDatabaseComponent
           ),
-        data: { subtitle: 'title.database' },
+        data: { title: 'title.setting', subtitle: 'title.database' },
       },
       {
         path: 'disk',

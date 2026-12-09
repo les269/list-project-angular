@@ -1,0 +1,28 @@
+<section class="settings-page" aria-labelledby="setting-general-title">
+  <h2 id="setting-general-title" class="page-title">
+    {{ route.snapshot.data['subtitle'] | translate }}
+  </h2>
+
+  <div class="setting-item">
+    <label class="form-label" for="setting-language">
+      {{ 'settingGeneral.language' | translate }}
+    </label>
+    <select
+      id="setting-language"
+      class="form-select"
+      aria-describedby="setting-language-hint"
+      [value]="translationService.currentLang()"
+      (change)="changeLang($event)">
+      @for (option of translationService.languages; track option.value) {
+        <option
+          [value]="option.value"
+          [selected]="option.value === translationService.currentLang()">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+    <div id="setting-language-hint" class="form-text">
+      {{ 'settingGeneral.languageHint' | translate }}
+    </div>
+  </div>
+</section>

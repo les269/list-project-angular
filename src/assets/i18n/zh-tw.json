@@ -195,6 +195,7 @@
     "spiderList": "爬蟲設定清單",
     "spiderEdit": "編輯爬蟲設定",
     "setting": "設定",
+    "generalSetting": "基本設定",
     "database": "資料庫",
     "databaseEdit": "資料庫設定",
     "disk": "硬碟",
@@ -831,6 +832,10 @@
       "STARTUP": "啟動",
       "MANUAL": "手動"
     }
+  },
+  "settingGeneral": {
+    "language": "語言",
+    "languageHint": "切換後立即套用，並保存在此瀏覽器。"
   },
   "database": {
     "configId": "設定ID",

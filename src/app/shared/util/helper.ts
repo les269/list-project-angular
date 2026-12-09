@@ -235,3 +235,12 @@ export const replaceDatesWithLocal = (value: unknown): unknown => {
   }
   return value;
 };
+
+// 以該語言本身的原生名稱顯示語系代碼（如 zh-tw → 中文（台灣））；無法辨識時回傳原代碼
+export function getLanguageNativeName(lang: string): string {
+  try {
+    return new Intl.DisplayNames([lang], { type: 'language' }).of(lang) ?? lang;
+  } catch {
+    return lang;
+  }
+}

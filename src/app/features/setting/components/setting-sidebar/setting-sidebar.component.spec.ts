@@ -24,6 +24,7 @@ async function setup(url: string) {
           component: TestSettingsLayout,
           children: [
             { path: '', component: TestSettingsPage },
+            { path: 'database', component: TestSettingsPage },
             { path: 'disk', component: TestSettingsPage },
             { path: 'scheduled-task', component: TestSettingsPage },
           ],
@@ -38,7 +39,8 @@ async function setup(url: string) {
 
 describe('設定側欄', () => {
   it.each([
-    ['/setting?view=list#summary', 'title.database'],
+    ['/setting?view=list#summary', 'title.generalSetting'],
+    ['/setting/database', 'title.database'],
     ['/setting/disk?view=list#summary', 'title.disk'],
     ['/setting/scheduled-task', 'title.scheduledTask'],
   ])('網址為 %s 時只標示目前設定頁', async (url, label) => {
@@ -48,7 +50,7 @@ describe('設定側欄', () => {
     expect(current[0].textContent).toContain(label);
   });
 
-  it('點選資料庫入口會切換頁面並更新選取狀態', async () => {
+  it('點選基本設定入口會切換頁面並更新選取狀態', async () => {
     const { harness, element } = await setup('/setting/disk');
     element.querySelector<HTMLAnchorElement>('a[href="/setting"]')!.click();
     await harness.fixture.whenStable();
@@ -56,6 +58,6 @@ describe('設定側欄', () => {
     expect(element.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
     expect(
       element.querySelector('[aria-current="page"]')?.textContent
-    ).toContain('title.database');
+    ).toContain('title.generalSetting');
   });
 });

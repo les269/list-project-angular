@@ -1,0 +1,7 @@
+@use '../../styles/settings-list-page';
+
+@include settings-list-page.layout($table-min-width: 0);
+
+.setting-item {
+  max-width: 320px;
+}

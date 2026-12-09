@@ -8,3 +8,4 @@ export * from './global.model';
 export * from './signal-field.model';
 export * from './date.model';
 export * from './key-value.model';
+export * from './language.model';

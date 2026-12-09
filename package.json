@@ -3,10 +3,15 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "i18n:languages": "node scripts/generate-i18n-languages.js",
+    "prestart": "npm run i18n:languages",
     "start": "ng serve",
+    "prebuild": "npm run i18n:languages",
     "build": "ng build",
     "postbuild": "ng build --configuration=production && node move-files.js",
+    "prewatch": "npm run i18n:languages",
     "watch": "ng build --watch --configuration development",
+    "pretest": "npm run i18n:languages",
     "test": "ng test"
   },
   "private": true,
