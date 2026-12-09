@@ -1,4 +1,5 @@
-import { computed, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, inject, PLATFORM_ID } from '@angular/core';
 import {
   patchState,
   signalStore,
@@ -26,7 +27,10 @@ import {
 } from '../../features/setting/model';
 import { SpiderJobStatus } from '../../features/spider/model/spider-job.model';
 import { SnackbarService } from '../services/snackbar.service';
-import { NotificationState } from '../model/notification-state.model';
+import {
+  NOTIFICATION_SEEN_TIME_STORAGE_KEY,
+  NotificationState,
+} from '../model/notification-state.model';
 import { NotificationService } from '../../features/setting/services/notification.service';
 import { SpiderJobStore } from './spider-job.store';
 
@@ -40,6 +44,7 @@ const BADGE_MAX = 9;
 const initialState: NotificationState = {
   list: [],
   unreadCount: 0,
+  seenTime: null,
   isLoading: false,
 };
 
@@ -65,15 +70,33 @@ export const NotificationStore = signalStore(
     notificationService: inject(NotificationService),
     spiderJobStore: inject(SpiderJobStore),
     snackbarService: inject(SnackbarService),
+    isBrowser: isPlatformBrowser(inject(PLATFORM_ID)),
   })),
-  withComputed(({ unreadCount }) => ({
-    badgeText: computed(() => {
-      const count = unreadCount();
-      return count > BADGE_MAX ? `${BADGE_MAX}+` : `${count}`;
-    }),
-  })),
+  withComputed(({ list, unreadCount, seenTime }) => {
+    /** 徽章數：開啟過選單後只計算之後新增或更新的未讀通知，不影響後端已讀狀態 */
+    const badgeCount = computed(() => {
+      const seen = seenTime();
+      if (seen === null) {
+        return unreadCount();
+      }
+      return list().filter(n => !n.readTime && n.updatedTime > seen).length;
+    });
+    return {
+      badgeCount,
+      badgeText: computed(() => {
+        const count = badgeCount();
+        return count > BADGE_MAX ? `${BADGE_MAX}+` : `${count}`;
+      }),
+    };
+  }),
   withMethods(
-    ({ notificationService, spiderJobStore, snackbarService, ...store }) => {
+    ({
+      notificationService,
+      spiderJobStore,
+      snackbarService,
+      isBrowser,
+      ...store
+    }) => {
       // 錯誤訊息由 errorInterceptor 統一顯示，這裡只吞掉錯誤避免 rxMethod 中斷
       const loadAll = rxMethod<void>(
         pipe(
@@ -128,6 +151,14 @@ export const NotificationStore = signalStore(
 
       return {
         refresh,
+        /** 開啟通知選單時清除徽章，記錄於 localStorage，不標成已讀 */
+        markBadgeSeen: () => {
+          const seenTime = store.list()[0]?.updatedTime ?? '';
+          patchState(store, { seenTime });
+          if (isBrowser) {
+            localStorage.setItem(NOTIFICATION_SEEN_TIME_STORAGE_KEY, seenTime);
+          }
+        },
         /**
          * 先連 SSE，於 open（首次連線與每次重連成功）時重新取得資料，
          * 補回斷線期間未收到的通知與進行中的爬蟲任務。
@@ -187,6 +218,12 @@ export const NotificationStore = signalStore(
   ),
   withHooks({
     onInit(store) {
+      // 還原上次開啟選單的時間，重新整理後已看過的通知不再顯示徽章
+      if (store.isBrowser) {
+        patchState(store, {
+          seenTime: localStorage.getItem(NOTIFICATION_SEEN_TIME_STORAGE_KEY),
+        });
+      }
       store.connect();
     },
   })

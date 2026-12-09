@@ -17,6 +17,7 @@ import {
   SpiderJobStatus,
   SpiderJobType,
 } from '../../features/spider/model/spider-job.model';
+import { NOTIFICATION_SEEN_TIME_STORAGE_KEY } from '../model/notification-state.model';
 import { NotificationStore } from './notification.store';
 import { SpiderJobStore } from './spider-job.store';
 
@@ -82,6 +83,7 @@ describe('NotificationStore', () => {
   };
 
   beforeEach(() => {
+    localStorage.clear();
     sources = [];
     snackbar = { openSnackBar: vi.fn(), openErrorSnackbar: vi.fn() };
     TestBed.configureTestingModule({
@@ -288,6 +290,56 @@ describe('NotificationStore', () => {
     store.refresh();
     flushRefresh([], 10);
     expect(store.badgeText()).toBe('9+');
+  });
+
+  it('開啟選單後清除徽章但不標成已讀，之後的新通知重新計入', () => {
+    const { store, source } = setup();
+    source.emitOpen();
+    flushOpen([createNotification()], 1);
+    expect(store.badgeCount()).toBe(1);
+
+    store.markBadgeSeen();
+    expect(store.badgeCount()).toBe(0);
+    expect(store.unreadCount()).toBe(1);
+    expect(store.list()[0].readTime).toBeNull();
+    http.expectNone(`/notification/read`);
+    http.expectNone(`/notification/read-all`);
+
+    source.emit('notification', [
+      createNotification({
+        notificationId: 'n2',
+        updatedTime: '2026-12-05T11:00:00',
+      }),
+    ]);
+    http.expectOne(`/notification/unread-count`).flush(2);
+    expect(store.unreadCount()).toBe(2);
+    expect(store.badgeCount()).toBe(1);
+  });
+
+  it('已看過時間保存於 localStorage，重新建立 store 後沿用', () => {
+    localStorage.setItem(
+      NOTIFICATION_SEEN_TIME_STORAGE_KEY,
+      '2026-12-05T10:00:00.000001'
+    );
+    const { store, source } = setup();
+    source.emitOpen();
+    flushOpen(
+      [
+        createNotification({
+          notificationId: 'n2',
+          updatedTime: '2026-12-05T11:00:00',
+        }),
+        createNotification(),
+      ],
+      2
+    );
+    expect(store.badgeCount()).toBe(1);
+
+    store.markBadgeSeen();
+    expect(localStorage.getItem(NOTIFICATION_SEEN_TIME_STORAGE_KEY)).toBe(
+      '2026-12-05T11:00:00'
+    );
+    expect(store.badgeCount()).toBe(0);
   });
 
   it('單筆已讀呼叫 read 後重新取得資料', () => {

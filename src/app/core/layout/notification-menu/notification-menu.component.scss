@@ -1,9 +1,18 @@
+@use '@angular/material' as mat;
+
 :host {
   display: inline-flex;
 }
 
 .notification-trigger {
   color: var(--app-text-secondary);
+  // 徽章改為圓角方形，並往內貼近鈴鐺圖示（預設 overlap 為 -12px）
+  @include mat.badge-overrides(
+    (
+      container-shape: 4px,
+      container-overlap-offset: -16px,
+    )
+  );
 
   &:hover {
     color: var(--app-text-primary);

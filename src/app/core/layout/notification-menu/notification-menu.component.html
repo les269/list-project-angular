@@ -4,16 +4,17 @@
   class="notification-trigger"
   #trigger="matMenuTrigger"
   [matMenuTriggerFor]="menu"
+  (menuOpened)="store.markBadgeSeen()"
   [attr.aria-label]="
     'notification.openPanel' | translate: { count: store.unreadCount() }
   "
   [matBadge]="store.badgeText()"
-  [matBadgeHidden]="store.unreadCount() === 0"
-  matBadgePosition="below after"
-  matBadgeSize="small"
+  [matBadgeHidden]="store.badgeCount() === 0"
+  matBadgePosition="above before"
+  matBadgeSize="medium"
   matBadgeColor="warn"
   aria-hidden="false">
-  <mat-icon>notifications</mat-icon>
+  <mat-icon>volume_up</mat-icon>
 </button>
 
 <mat-menu #menu="matMenu" xPosition="before" class="notification-menu-panel">
