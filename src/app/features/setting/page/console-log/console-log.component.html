@@ -1,0 +1,95 @@
+<section class="settings-page" aria-labelledby="console-log-title">
+  <h2 id="console-log-title" class="page-title">
+    {{ route.snapshot.data['subtitle'] | translate }}
+  </h2>
+  <div class="page-actions">
+    <div class="console-actions">
+      <button
+        type="button"
+        class="page-button"
+        [class.page-button-primary]="!follow()"
+        [attr.aria-pressed]="!follow()"
+        (click)="toggleFollow()">
+        {{ (follow() ? 'consoleLog.pause' : 'consoleLog.resume') | translate }}
+      </button>
+      <button type="button" class="page-button" (click)="store.clear()">
+        {{ 'consoleLog.clear' | translate }}
+      </button>
+      <span class="list-hint" role="status">
+        {{
+          'consoleLog.lineCount'
+            | translate
+              : { shown: visibleLogCount(), total: logCount(), max: maxLines }
+        }}
+      </span>
+    </div>
+    <div class="filter-controls">
+      <input
+        type="search"
+        class="filter-input"
+        [attr.aria-label]="'consoleLog.keyword' | translate"
+        [placeholder]="'consoleLog.keyword' | translate"
+        [value]="keyword()"
+        (input)="keyword.set($any($event.target).value)" />
+      <input
+        type="search"
+        class="filter-input"
+        [attr.aria-label]="'consoleLog.loggerPrefix' | translate"
+        [placeholder]="'consoleLog.loggerPrefix' | translate"
+        [value]="loggerPrefix()"
+        (input)="loggerPrefix.set($any($event.target).value)" />
+    </div>
+  </div>
+  <mat-button-toggle-group
+    class="level-filter"
+    multiple
+    hideMultipleSelectionIndicator
+    [attr.aria-label]="'consoleLog.levels' | translate"
+    [value]="levels()"
+    (change)="onLevelsChange($event)">
+    @for (level of levelOptions; track level) {
+      <mat-button-toggle [value]="level" [attr.data-level]="level">{{
+        level
+      }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+  <div
+    #viewport
+    class="console-viewport scrollbar-primary"
+    role="log"
+    tabindex="0"
+    [attr.aria-label]="'title.consoleLog' | translate"
+    [attr.aria-busy]="store.syncing()"
+    (scroll)="onScroll()">
+    @for (line of visibleLines(); track line.key) {
+      @if (line.kind === 'gap') {
+        <div class="console-gap">
+          {{
+            'consoleLog.gap' | translate: { from: line.fromSeq, to: line.toSeq }
+          }}
+        </div>
+      } @else {
+        @let log = line.log;
+        <div class="console-line" [attr.data-level]="log.level">
+          <span class="log-time" [title]="log.time">{{
+            log.time | slice: 11 : 23
+          }}</span>
+          <span class="log-level">{{ log.level }}</span>
+          <span class="log-thread" [title]="log.thread">{{ log.thread }}</span>
+          <span class="log-logger" [title]="log.logger">{{ log.logger }}</span>
+          <span class="log-message">{{ log.message }}</span>
+          @if (log.stackTrace) {
+            <details class="log-stack">
+              <summary>{{ 'consoleLog.stackTrace' | translate }}</summary>
+              <pre>{{ log.stackTrace }}</pre>
+            </details>
+          }
+        </div>
+      }
+    } @empty {
+      <div class="console-empty">
+        {{ (store.syncing() ? 'g.loading' : 'consoleLog.empty') | translate }}
+      </div>
+    }
+  </div>
+</section>

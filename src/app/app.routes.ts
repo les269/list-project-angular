@@ -202,6 +202,14 @@ export const routes: Routes = [
           ),
         data: { title: 'title.setting', subtitle: 'title.hostCredential' },
       },
+      {
+        path: 'console-log',
+        loadComponent: () =>
+          import('./features/setting/page/console-log/console-log.component').then(
+            mod => mod.ConsoleLogComponent
+          ),
+        data: { title: 'title.setting', subtitle: 'title.consoleLog' },
+      },
     ],
   },
   { path: '**', redirectTo: '' },

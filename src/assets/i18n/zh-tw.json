@@ -202,6 +202,7 @@
     "notification": "通知",
     "hostCredential": "網頁憑證",
     "spiderJob": "爬蟲任務",
+    "consoleLog": "主控台",
     "select": "請選擇{{text}}",
     "selectCookieList": "請選擇 Cookie 清單",
     "selectHeadersList": "請選擇 Header 清單",
@@ -983,6 +984,18 @@
       "DATASET_GROUP": "資料集群組",
       "GROUP_DATASET": "群組資料集"
     }
+  },
+  "consoleLog": {
+    "pause": "暫停捲動",
+    "resume": "繼續捲動",
+    "clear": "清空畫面",
+    "keyword": "搜尋訊息或 logger",
+    "loggerPrefix": "logger 開頭，例如 org.hibernate",
+    "levels": "等級",
+    "lineCount": "顯示 {{shown}} / {{total}} 行，畫面最多保留 {{max}} 行",
+    "gap": "seq {{from}}–{{to}} 已不在後端緩衝中，無法補回",
+    "stackTrace": "Stack trace",
+    "empty": "目前沒有 log"
   },
   "notification": {
     "openPanel": "開啟通知（{{count}} 則未讀）",

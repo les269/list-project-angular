@@ -1,17 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, InjectionToken, Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url.token';
+import { EVENT_SOURCE_FACTORY } from '../../../core/tokens/event-source-factory.token';
 import { SpiderJob } from '../../spider/model/spider-job.model';
 import { AppNotification, NotificationStreamEvent } from '../model';
-
-/** 建立 EventSource 的 factory，測試環境（jsdom 無 EventSource）可替換 */
-export const EVENT_SOURCE_FACTORY = new InjectionToken<
-  (url: string) => EventSource
->('EVENT_SOURCE_FACTORY', {
-  providedIn: 'root',
-  factory: () => (url: string) => new EventSource(url),
-});
 
 /** 後端推送通知時使用的 SSE 事件名稱 */
 const NOTIFICATION_EVENT = 'notification';

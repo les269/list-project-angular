@@ -1,0 +1,169 @@
+@use '../../styles/settings-list-page';
+
+@include settings-list-page.layout($table-min-width: 0);
+
+.console-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-2);
+}
+
+.list-hint {
+  color: var(--app-text-secondary);
+  font-size: var(--app-font-size-caption);
+}
+
+.filter-controls {
+  flex-basis: 560px;
+}
+
+.level-filter {
+  margin-bottom: var(--app-space-3);
+}
+
+// 等級顏色：ERROR 紅、WARN 橘、INFO 藍、DEBUG/TRACE 灰
+[data-level] {
+  --level-color: #1a56b8;
+  &[data-level='TRACE'],
+  &[data-level='DEBUG'] {
+    --level-color: #6b7280;
+  }
+  &[data-level='WARN'] {
+    --level-color: #b25e09;
+  }
+  &[data-level='ERROR'] {
+    --level-color: #b42318;
+  }
+}
+
+.console-viewport {
+  height: 70vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-radius-lg);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 8%);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+// 行數最多數千行，畫面外的行略過排版與繪製
+.console-line,
+.console-gap {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 20px;
+}
+
+.console-line {
+  display: grid;
+  grid-template-columns: 96px 48px 140px minmax(0, 220px) minmax(0, 1fr);
+  column-gap: var(--app-space-3);
+  padding: 1px var(--app-space-3);
+  border-left: 3px solid transparent;
+
+  &:hover {
+    background-color: var(--app-hover-bg);
+  }
+
+  &[data-level='WARN'] {
+    border-left-color: var(--level-color);
+    background-color: color-mix(in srgb, var(--level-color) 8%, transparent);
+  }
+
+  &[data-level='ERROR'] {
+    border-left-color: var(--level-color);
+    background-color: color-mix(in srgb, var(--level-color) 10%, transparent);
+
+    .log-message {
+      color: var(--level-color);
+    }
+  }
+}
+
+.log-time {
+  color: var(--app-text-secondary);
+}
+
+.log-level {
+  color: var(--level-color);
+  font-weight: 600;
+}
+
+.log-thread,
+.log-logger {
+  overflow: hidden;
+  color: var(--app-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.log-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log-stack {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--app-space-1);
+
+  summary {
+    color: var(--level-color);
+    cursor: pointer;
+  }
+
+  pre {
+    margin: var(--app-space-1) 0 0;
+    padding: var(--app-space-2);
+    overflow-x: auto;
+    background-color: var(--app-surface-muted);
+    border-radius: var(--app-radius-sm);
+    font: inherit;
+  }
+}
+
+.console-gap {
+  padding: var(--app-space-1) var(--app-space-3);
+  color: #b25e09;
+  background-color: #fff7e6;
+  font-style: italic;
+}
+
+.console-empty {
+  padding: var(--app-space-6);
+  color: var(--app-text-secondary);
+  text-align: center;
+}
+
+// 窄螢幕（平板、手機）隱藏 thread 與 logger，訊息自動換行
+@media (max-width: 900px) {
+  .console-line {
+    grid-template-columns: 88px 44px minmax(0, 1fr);
+  }
+
+  .log-thread,
+  .log-logger {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .console-viewport {
+    height: 65vh;
+  }
+
+  .console-line {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    .log-message {
+      grid-column: 1 / -1;
+    }
+  }
+}

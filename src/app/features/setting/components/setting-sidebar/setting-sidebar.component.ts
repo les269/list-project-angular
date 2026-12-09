@@ -39,6 +39,10 @@ export class SettingSidebarComponent {
       link: '/setting/host-credential',
       text: 'title.hostCredential',
     },
+    {
+      link: '/setting/console-log',
+      text: 'title.consoleLog',
+    },
   ];
   readonly matchOptions: IsActiveMatchOptions = {
     paths: 'exact',

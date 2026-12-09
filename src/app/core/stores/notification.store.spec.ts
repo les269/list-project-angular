@@ -9,7 +9,7 @@ import {
   NotificationSeverity,
   NotificationType,
 } from '../../features/setting/model';
-import { EVENT_SOURCE_FACTORY } from '../../features/setting/services/notification.service';
+import { EVENT_SOURCE_FACTORY } from '../tokens/event-source-factory.token';
 import { SnackbarService } from '../services/snackbar.service';
 import { API_BASE_URL } from '../tokens/api-base-url.token';
 import {
