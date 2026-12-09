@@ -9,3 +9,4 @@ export * from './signal-field.model';
 export * from './date.model';
 export * from './key-value.model';
 export * from './language.model';
+export * from './error-response.model';
