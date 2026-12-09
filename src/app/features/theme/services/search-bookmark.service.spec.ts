@@ -4,6 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { apiInterceptor } from '../../../core/interceptors/api.interceptor';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url.token';
@@ -19,6 +20,7 @@ describe('SearchBookmarkService', () => {
         provideHttpClient(withInterceptors([apiInterceptor])),
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: '/api' },
+        provideTranslateService(),
       ],
     });
     service = TestBed.inject(SearchBookmarkService);
