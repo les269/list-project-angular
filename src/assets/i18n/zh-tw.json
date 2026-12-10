@@ -658,7 +658,7 @@
     "basicSettings": "基本設定",
     "sourceSettings": "來源設定",
     "advancedSettings": "進階選項",
-    "selectPagination": "選擇分頁設定",
+    "paginationGroupId": "分頁分組",
     "openFullEdit": "開啟完整編輯",
     "createDataset": "創建資料集",
     "groupName": "資料集群組名稱",

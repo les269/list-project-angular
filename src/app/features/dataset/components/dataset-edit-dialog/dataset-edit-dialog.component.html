@@ -29,38 +29,29 @@
           [inline]="true" />
       }
       @if (configType === eDatasetConfigType.pagination) {
-        <div>
-          <div class="input-group flex-nowrap">
-            <span class="input-group-text require">{{
-              'dataset.pagination' | translate
-            }}</span>
-            <div class="form-control selection-row">
-              @if (spiderPaginationControl().value()) {
-                <mat-chip>
-                  {{ spiderPaginationControl().value() }}
-                  <button
-                    type="button"
-                    matChipRemove
-                    [attr.aria-label]="
-                      ('g.clear' | translate) +
-                      ' ' +
-                      spiderPaginationControl().value()
-                    "
-                    (click)="spiderPaginationControl().value.set('')">
-                    <mat-icon>cancel</mat-icon>
-                  </button>
-                </mat-chip>
-              }
-            </div>
-            <button
-              type="button"
-              class="dialog-button"
-              (click)="selectSpiderPagination()">
-              {{ 'dataset.selectPagination' | translate }}
-            </button>
-          </div>
-          <app-form-invalids [control]="form.config.spiderPaginationId" />
-        </div>
+        <app-signal-field
+          [field]="form.config.spiderPaginationId"
+          label="dataset.pagination"
+          [type]="fieldType.CHIP_SELECT"
+          [chipSelect]="{
+            selectTable: selectSpiderPagination,
+            valueKey: 'spiderPaginationId',
+            labelKey: 'spiderPaginationId',
+          }"
+          [inline]="true"
+          (chipSelectChange)="onSpiderPaginationChange()" />
+        @if (spiderPaginationControl().value()) {
+          <app-signal-field
+            [field]="form.config.spiderPaginationGroupId"
+            label="dataset.paginationGroupId"
+            [type]="fieldType.CHIP_SELECT"
+            [chipSelect]="{
+              selectTable: selectPaginationGroup,
+              valueKey: 'groupId',
+              labelKey: 'groupId',
+            }"
+            [inline]="true" />
+        }
       }
       @if (
         configType === eDatasetConfigType.file ||

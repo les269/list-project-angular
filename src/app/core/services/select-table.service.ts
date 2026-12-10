@@ -252,6 +252,18 @@ export class SelectTableService {
     return this.openSelectDialog(data);
   }
 
+  selectSinglePaginationGroup(groupIds: string[]) {
+    const data: BaseSelectTableData<{ groupId: string }> = {
+      displayedColumns: ['groupId'],
+      labels: ['spiderPagination.groupId'],
+      dataSource: groupIds.map(groupId => ({ groupId })),
+      selectType: 'single',
+      columnSorts: { groupId: true },
+      enableFilter: true,
+    };
+    return this.openSelectDialog(data);
+  }
+
   selectSingleCookieList(dataSource: CookieListTO[]) {
     const data: BaseSelectTableData<CookieListTO> = {
       displayedColumns: ['cookieId', 'description', 'updatedTime'],

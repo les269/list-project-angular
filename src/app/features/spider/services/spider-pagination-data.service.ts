@@ -20,6 +20,12 @@ export class SpiderPaginationDataService {
     );
   }
 
+  getGroupIds(spiderPaginationId: string): Observable<string[]> {
+    return this.http.get<string[]>(
+      `${this.prefix}/group-ids?spiderPaginationId=${encodeURIComponent(spiderPaginationId)}`
+    );
+  }
+
   getById(
     spiderPaginationId: string,
     groupId: string,

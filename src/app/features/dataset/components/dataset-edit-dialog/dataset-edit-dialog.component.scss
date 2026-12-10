@@ -54,13 +54,6 @@ app-signal-field {
   min-width: 0;
 }
 
-.selection-row {
-  display: flex;
-  align-items: center;
-  min-height: 38px;
-  padding-block: 0;
-}
-
 .sub-section {
   display: grid;
   gap: var(--app-space-2);

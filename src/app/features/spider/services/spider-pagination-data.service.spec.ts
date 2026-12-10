@@ -48,6 +48,16 @@ describe('SpiderPaginationDataService 分組識別', () => {
     ]);
   });
 
+  it('依分頁設定取得 groupId 清單', async () => {
+    const pending = firstValueFrom(service.getGroupIds('anime 2026'));
+    http
+      .expectOne(
+        '/spider-pagination-data/group-ids?spiderPaginationId=anime%202026'
+      )
+      .flush(['anime-2025', 'anime-2026']);
+    expect(await pending).toEqual(['anime-2025', 'anime-2026']);
+  });
+
   it('刪除與存在檢查都包含分組，避免作用到其他年度', async () => {
     const deleting = firstValueFrom(
       service.delete('anime', 'anime-2026', 'anime-A')

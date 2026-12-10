@@ -1,7 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { disabled, form, FormField, readonly } from '@angular/forms/signals';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatChipsModule } from '@angular/material/chips';
 import {
   MAT_DIALOG_DATA,
   MatDialogActions,
@@ -9,15 +8,14 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import { finalize, switchMap } from 'rxjs';
+import { filter, finalize, switchMap } from 'rxjs';
 import { SignalCodeEditorComponent } from '../../../../core/components/signal-code-editor/signal-code-editor.component';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
-import { FormInvalidsComponent } from '../../../../core/components/form-invalids/form-invalids.component';
 import { SignalFieldType } from '../../../../core/model/signal-field.model';
 import { SelectTableService } from '../../../../core/services/select-table.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { SpiderPaginationDataService } from '../../../spider/services/spider-pagination-data.service';
 import { SpiderPaginationService } from '../../../spider/services/spider-pagination.service';
 import { Dataset, DatasetConfigType } from '../../model';
 import { DatasetService } from '../../service/dataset.service';
@@ -49,11 +47,8 @@ export type DatasetEditDialogResult = 'saved' | 'openFull' | undefined;
     MatDialogContent,
     MatDialogActions,
     MatCheckboxModule,
-    MatChipsModule,
-    MatIconModule,
     SignalFieldComponent,
     SignalCodeEditorComponent,
-    FormInvalidsComponent,
     DatasetFieldTableComponent,
     ExtractionConditionTableComponent,
   ],
@@ -71,6 +66,7 @@ export class DatasetEditDialogComponent {
   readonly snackbarService = inject(SnackbarService);
   readonly selectTableService = inject(SelectTableService);
   readonly spiderPaginationService = inject(SpiderPaginationService);
+  readonly spiderPaginationDataService = inject(SpiderPaginationDataService);
   // enum and constant
   readonly eDatasetConfigType = DatasetConfigType;
   readonly fieldType = SignalFieldType;
@@ -101,19 +97,27 @@ export class DatasetEditDialogComponent {
     }
   }
 
-  selectSpiderPagination() {
-    this.spiderPaginationService
-      .getAll()
+  readonly selectSpiderPagination = () =>
+    this.spiderPaginationService.getAll().pipe(
+      switchMap(res =>
+        this.selectTableService.selectSingleSpiderPagination(res)
+      ),
+      filter(res => !!res)
+    );
+
+  readonly selectPaginationGroup = () =>
+    this.spiderPaginationDataService
+      .getGroupIds(this.spiderPaginationControl().value())
       .pipe(
         switchMap(res =>
-          this.selectTableService.selectSingleSpiderPagination(res)
-        )
-      )
-      .subscribe(res => {
-        if (res) {
-          this.spiderPaginationControl().value.set(res.spiderPaginationId);
-        }
-      });
+          this.selectTableService.selectSinglePaginationGroup(res)
+        ),
+        filter(res => !!res)
+      );
+
+  /** 分頁設定由使用者更換或清除時，原 groupId 不再適用 */
+  onSpiderPaginationChange() {
+    this.form.config.spiderPaginationGroupId().value.set('');
   }
 
   close(result?: DatasetEditDialogResult) {

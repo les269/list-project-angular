@@ -18,6 +18,8 @@ export interface DatasetConfig {
   fieldList: DatasetField[];
   spiderText: string;
   spiderPaginationId: string;
+  // 指定分頁資料的 groupId；空白表示使用該分頁設定的全部分組
+  spiderPaginationGroupId: string;
   urlKey: string;
   extractionConditions: ExtractionCondition[];
 }

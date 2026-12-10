@@ -69,7 +69,19 @@
               selectTable: selectSpiderPagination,
               valueKey: 'spiderPaginationId',
               labelKey: 'spiderPaginationId',
-            }" />
+            }"
+            (chipSelectChange)="onSpiderPaginationChange()" />
+          @if (spiderPaginationControl().value()) {
+            <app-signal-field
+              [field]="form.config.spiderPaginationGroupId"
+              label="dataset.paginationGroupId"
+              [type]="fieldType.CHIP_SELECT"
+              [chipSelect]="{
+                selectTable: selectPaginationGroup,
+                valueKey: 'groupId',
+                labelKey: 'groupId',
+              }" />
+          }
         }
         @if (configType === eDatasetConfigType.file) {
           <div class="form-grid">

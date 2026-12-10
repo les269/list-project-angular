@@ -91,7 +91,8 @@
             [options]="chipSelectConfig.options ?? []"
             [valueKey]="chipSelectConfig.valueKey"
             [labelKey]="chipSelectConfig.labelKey"
-            [selectTable]="chipSelectConfig.selectTable" />
+            [selectTable]="chipSelectConfig.selectTable"
+            (valueChange)="chipSelectChange.emit($event)" />
         </div>
       }
     }

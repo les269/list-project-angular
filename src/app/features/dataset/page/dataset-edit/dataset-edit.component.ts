@@ -20,6 +20,7 @@ import { SignalFieldType } from '../../../../core/model/signal-field.model';
 import { SelectTableService } from '../../../../core/services/select-table.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { isNotBlank } from '../../../../shared/util/helper';
+import { SpiderPaginationDataService } from '../../../spider/services/spider-pagination-data.service';
 import { SpiderPaginationService } from '../../../spider/services/spider-pagination.service';
 import { DatasetFieldTableComponent } from '../../components/dataset-field-table/dataset-field-table.component';
 import { ExtractionConditionTableComponent } from '../../components/extraction-condition-table/extraction-condition-table.component';
@@ -57,6 +58,7 @@ export class DatasetEditComponent {
   readonly selectTableService = inject(SelectTableService);
   readonly groupDatasetService = inject(GroupDatasetService);
   readonly spiderPaginationService = inject(SpiderPaginationService);
+  readonly spiderPaginationDataService = inject(SpiderPaginationDataService);
   // enum and constant
   readonly eDatasetConfigType = DatasetConfigType;
   readonly fieldType = SignalFieldType;
@@ -258,6 +260,21 @@ export class DatasetEditComponent {
       ),
       filter(res => !!res)
     );
+
+  readonly selectPaginationGroup = () =>
+    this.spiderPaginationDataService
+      .getGroupIds(this.spiderPaginationControl().value())
+      .pipe(
+        switchMap(res =>
+          this.selectTableService.selectSinglePaginationGroup(res)
+        ),
+        filter(res => !!res)
+      );
+
+  /** 分頁設定由使用者更換或清除時，原 groupId 不再適用 */
+  onSpiderPaginationChange() {
+    this.configForm.spiderPaginationGroupId().value.set('');
+  }
 
   importCsvTxt(event: Event) {
     const input = event.target as HTMLInputElement;

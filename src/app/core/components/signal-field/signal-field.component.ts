@@ -57,6 +57,8 @@ export class SignalFieldComponent<T> {
   readonly ariaLabel = input('');
   readonly inputEvent = output<Event>();
   readonly changeEvent = output<Event>();
+  /** CHIP_SELECT 由使用者選取或清除時發出新值；表單 reset 等程式設值不會發出。 */
+  readonly chipSelectChange = output<string>();
   readonly trim = input(false);
   readonly type = input<SignalFieldType>(SignalFieldType.TEXT);
   readonly fieldType = SignalFieldType;
