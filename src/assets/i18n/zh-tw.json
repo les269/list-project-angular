@@ -489,6 +489,8 @@
     "fromIndex": "選定字元位置(從1開始)",
     "toIndex": "移動到的位置(從1開始)",
     "skipTimezoneConversion": "不使用時區轉換",
+    "sourceTimezones": "來源時區（僅用於沒有時區偏移的來源字串）",
+    "targetTimezones": "轉換成的時區",
     "TIME_FORMAT": "時間格式化",
     "formatTo": "轉換成的時間格式樣式",
     "formatParsed": "解析當前時間格式未符合會無法轉換",
@@ -898,7 +900,16 @@
     "GMT_P09": "東京/首爾 (UTC+9)",
     "GMT_P10": "雪梨/關島 (UTC+10)",
     "GMT_P11": "索羅門群島 (UTC+11)",
-    "GMT_P12": "紐西蘭/斐濟 (UTC+12)"
+    "GMT_P12": "紐西蘭/斐濟 (UTC+12)",
+    "UTC": "UTC",
+    "ASIA_TAIPEI": "Asia/Taipei 台北",
+    "ASIA_TOKYO": "Asia/Tokyo 東京",
+    "ASIA_SHANGHAI": "Asia/Shanghai 上海",
+    "ASIA_HONG_KONG": "Asia/Hong_Kong 香港",
+    "AMERICA_NEW_YORK": "America/New_York 紐約（含日光節約）",
+    "AMERICA_CHICAGO": "America/Chicago 芝加哥（含日光節約）",
+    "AMERICA_LOS_ANGELES": "America/Los_Angeles 洛杉磯（含日光節約）",
+    "EUROPE_LONDON": "Europe/London 倫敦（含日光節約）"
   },
   "apiRequestConfig": {
     "callApi": {

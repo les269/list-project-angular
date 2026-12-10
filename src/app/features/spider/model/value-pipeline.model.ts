@@ -81,6 +81,7 @@ export interface ExtractObjectField {
 export interface TimeFormatOption {
   format: string;
   timezones: Timezones;
+  sourceTimezones: Timezones; // 來源時區：只用於沒有 offset 的來源字串，後端為空時視為 UTC
   skipTimezoneConversion: boolean; // 是否跳過時區轉換，直接使用當前時間的字串進行格式化
   formatParsed: string; // 解析當前時間格式未符合會無法轉換，提供給使用者參考當前時間格式是否正確
 }

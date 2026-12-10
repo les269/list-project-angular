@@ -265,7 +265,18 @@
               </div>
               @if (!pipeline.timeFormat.skipTimezoneConversion().value()) {
                 <select
+                  [formField]="pipeline.timeFormat.sourceTimezones"
+                  [matTooltip]="'pipeline.sourceTimezones' | translate"
+                  class="form-select">
+                  @for (type of eTimezones | keyvalue; track type.key) {
+                    <option [value]="type.key">
+                      {{ 'timezones.' + type.key | translate }}
+                    </option>
+                  }
+                </select>
+                <select
                   [formField]="pipeline.timeFormat.timezones"
+                  [matTooltip]="'pipeline.targetTimezones' | translate"
                   class="form-select">
                   @for (type of eTimezones | keyvalue; track type.key) {
                     <option [value]="type.key">

@@ -1,4 +1,4 @@
-/** 整點 GMT 偏移時區，標籤使用 i18n 的 `timezones.<key>` */
+/** 對應後端 Global.Timezones：整點 GMT 偏移時區與 IANA 時區（含日光節約），標籤使用 i18n 的 `timezones.<key>` */
 export enum Timezones {
   GMT_M12 = 'GMT_M12',
   GMT_M11 = 'GMT_M11',
@@ -25,6 +25,15 @@ export enum Timezones {
   GMT_P10 = 'GMT_P10',
   GMT_P11 = 'GMT_P11',
   GMT_P12 = 'GMT_P12',
+  UTC = 'UTC',
+  ASIA_TAIPEI = 'ASIA_TAIPEI',
+  ASIA_TOKYO = 'ASIA_TOKYO',
+  ASIA_SHANGHAI = 'ASIA_SHANGHAI',
+  ASIA_HONG_KONG = 'ASIA_HONG_KONG',
+  AMERICA_NEW_YORK = 'AMERICA_NEW_YORK',
+  AMERICA_CHICAGO = 'AMERICA_CHICAGO',
+  AMERICA_LOS_ANGELES = 'AMERICA_LOS_ANGELES',
+  EUROPE_LONDON = 'EUROPE_LONDON',
 }
 
 /** 依瀏覽器目前的 UTC 偏移取得對應時區；非整點偏移時回傳 GMT_P00 */

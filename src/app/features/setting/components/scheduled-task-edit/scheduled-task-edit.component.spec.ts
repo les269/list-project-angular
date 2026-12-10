@@ -88,7 +88,7 @@ describe('排程任務編輯', () => {
 
   it('時區選項與送出值皆為 Timezones enum 名稱', async () => {
     const { component, service } = await setup({ mode: EditMode.CREATE });
-    expect(component.timeZoneOptions).toHaveLength(25);
+    expect(component.timeZoneOptions).toHaveLength(Object.values(Timezones).length);
     expect(component.timeZoneOptions).toContainEqual({
       value: Timezones.GMT_P08,
       label: 'timezones.GMT_P08',
