@@ -35,6 +35,23 @@ body {
 }
 
 @include mat.core();
+
+// icon button 繼承 body 行高（1.6）時，mat-icon 以 baseline 對齊會偏離 hover 圓心；
+// <a> 也不會像 <button> 自動垂直置中，統一改以 flex 置中。加上元素選擇器以蓋過 Material 元件樣式的 display。
+button.mat-mdc-icon-button,
+a.mat-mdc-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Firefox 排版 Material Icons 時採用的字型垂直度量與 Chrome 不同，字形約上移 1/12 em，
+// 上緣會被 mat-icon 的 overflow: hidden 裁切；僅在 Firefox 加大行高，把字形推回中心
+@supports (-moz-appearance: none) {
+  .material-icons {
+    line-height: calc(7 / 6);
+  }
+}
 @include mat.color-variants-backwards-compatibility($theme);
 
 .NgxEditor__MenuBar {
