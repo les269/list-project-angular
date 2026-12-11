@@ -252,16 +252,21 @@ export class SelectTableService {
     return this.openSelectDialog(data);
   }
 
-  selectSinglePaginationGroup(groupIds: string[]) {
+  /** 多選分頁分組；已選但不在 groupIds 中的值仍列入選項，避免確認後被移除 */
+  selectMultiplePaginationGroup(groupIds: string[], selectedIds: string[]) {
+    const dataSource = [...new Set([...groupIds, ...selectedIds])].map(
+      groupId => ({ groupId })
+    );
     const data: BaseSelectTableData<{ groupId: string }> = {
       displayedColumns: ['groupId'],
       labels: ['spiderPagination.groupId'],
-      dataSource: groupIds.map(groupId => ({ groupId })),
-      selectType: 'single',
+      dataSource,
+      selectType: 'multiple',
+      selected: dataSource.filter(x => selectedIds.includes(x.groupId)),
       columnSorts: { groupId: true },
       enableFilter: true,
     };
-    return this.openSelectDialog(data);
+    return this.openMultipleSelectDialog(data);
   }
 
   selectSingleCookieList(dataSource: CookieListTO[]) {

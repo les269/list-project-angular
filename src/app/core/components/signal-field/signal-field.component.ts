@@ -4,10 +4,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChipInputComponent } from '../chip-input/chip-input.component';
 import { ChipSelectButtonComponent } from '../chip-select-button/chip-select-button.component';
+import { ChipSelectMultipleButtonComponent } from '../chip-select-multiple-button/chip-select-multiple-button.component';
 import { SignalDateInputComponent } from '../signal-date-input/signal-date-input.component';
 
 import {
   SignalFieldChipSelect,
+  SignalFieldChipSelectMultiple,
   SignalFieldOption,
   SignalFieldType,
 } from '../../model/signal-field.model';
@@ -25,6 +27,7 @@ let nextControlId = 0;
     ChipInputComponent,
     SignalDateInputComponent,
     ChipSelectButtonComponent,
+    ChipSelectMultipleButtonComponent,
   ],
   templateUrl: './signal-field.component.html',
   styleUrl: './signal-field.component.scss',
@@ -44,6 +47,9 @@ export class SignalFieldComponent<T> {
   );
   readonly chipsField = computed(
     () => this.field() as unknown as FieldTree<string[]>
+  );
+  readonly listField = computed(
+    () => this.field() as unknown as FieldTree<any[]>
   );
   readonly dateField = computed(
     () => this.field() as unknown as FieldTree<Date>
@@ -69,9 +75,16 @@ export class SignalFieldComponent<T> {
   readonly emptyOption = input('');
   /** type 為 CHIP_SELECT 時必填。 */
   readonly chipSelect = input<SignalFieldChipSelect>();
+  /** type 為 CHIP_SELECT_MULTIPLE 時必填。 */
+  readonly chipSelectMultiple = input<SignalFieldChipSelectMultiple>();
   readonly controlId = `signal-field-${++nextControlId}`;
-  // CHIP_SELECT 沒有可供 label[for] 指向的原生控制項，改以 aria-labelledby 關聯。
+  // CHIP_SELECT／CHIP_SELECT_MULTIPLE 沒有可供 label[for] 指向的原生控制項，改以 aria-labelledby 關聯。
   readonly labelId = `${this.controlId}-label`;
+  readonly usesGroupLabel = computed(
+    () =>
+      this.type() === SignalFieldType.CHIP_SELECT ||
+      this.type() === SignalFieldType.CHIP_SELECT_MULTIPLE
+  );
   readonly invalid = computed(
     () => this.field()().invalid() && this.field()().touched()
   );

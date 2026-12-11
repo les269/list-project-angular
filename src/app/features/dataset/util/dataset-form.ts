@@ -26,7 +26,7 @@ export const createDatasetFormModel = (): Dataset => ({
     fieldList: [],
     spiderText: '',
     spiderPaginationId: '',
-    spiderPaginationGroupId: '',
+    spiderPaginationGroupIds: [],
     urlKey: '',
     extractionConditions: [],
   },
@@ -44,8 +44,8 @@ export const toDatasetFormModel = (dataset: Dataset): Dataset => {
     config: {
       ...initial.config,
       ...config,
-      // 後端可能回傳 null，補空字串以對應「全部分組」選項
-      spiderPaginationGroupId: config.spiderPaginationGroupId ?? '',
+      // 後端可能回傳 null，補空陣列以對應「全部分組」
+      spiderPaginationGroupIds: [...(config.spiderPaginationGroupIds ?? [])],
       fieldList: (dataset.config.fieldList ?? []).map(createDatasetField),
       extractionConditions: (dataset.config.extractionConditions ?? []).map(
         createExtractionCondition

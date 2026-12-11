@@ -6,7 +6,8 @@
 ) {
   <label
     class="field-label"
-    [for]="controlId"
+    [id]="labelId"
+    [attr.for]="usesGroupLabel() ? null : controlId"
     [class.require]="requiredIndicator() || field()().required()"
     >{{ label() | translate }}</label
   >
@@ -18,7 +19,8 @@
   @if (label() && inline() && type() !== fieldType.CHECKBOX) {
     <label
       class="input-group-text inline-label"
-      [for]="controlId"
+      [id]="labelId"
+      [attr.for]="usesGroupLabel() ? null : controlId"
       [class.require]="requiredIndicator() || field()().required()"
       >{{ label() | translate }}</label
     >
@@ -93,6 +95,26 @@
             [labelKey]="chipSelectConfig.labelKey"
             [selectTable]="chipSelectConfig.selectTable"
             (valueChange)="chipSelectChange.emit($event)" />
+        </div>
+      }
+    }
+    @case (fieldType.CHIP_SELECT_MULTIPLE) {
+      @let chipSelectMultipleConfig = chipSelectMultiple();
+      @if (chipSelectMultipleConfig) {
+        <div
+          class="form-control chip-select-control"
+          role="group"
+          [attr.aria-labelledby]="label() ? labelId : null"
+          [attr.aria-label]="
+            !label() && ariaLabel() ? (ariaLabel() | translate) : null
+          "
+          [class.border-danger]="invalid()">
+          <app-chip-select-multiple-button
+            [formField]="listField()"
+            [options]="chipSelectMultipleConfig.options ?? []"
+            [valueKey]="chipSelectMultipleConfig.valueKey"
+            [labelKey]="chipSelectMultipleConfig.labelKey"
+            [selectTable]="chipSelectMultipleConfig.selectTable" />
         </div>
       }
     }

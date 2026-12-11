@@ -105,19 +105,21 @@ export class DatasetEditDialogComponent {
       filter(res => !!res)
     );
 
-  readonly selectPaginationGroup = () =>
+  readonly selectPaginationGroups = (selected: { groupId: string }[]) =>
     this.spiderPaginationDataService
       .getGroupIds(this.spiderPaginationControl().value())
       .pipe(
         switchMap(res =>
-          this.selectTableService.selectSinglePaginationGroup(res)
-        ),
-        filter(res => !!res)
+          this.selectTableService.selectMultiplePaginationGroup(
+            res,
+            selected.map(x => x.groupId)
+          )
+        )
       );
 
-  /** 分頁設定由使用者更換或清除時，原 groupId 不再適用 */
+  /** 分頁設定由使用者更換或清除時，原 groupId 清單不再適用 */
   onSpiderPaginationChange() {
-    this.form.config.spiderPaginationGroupId().value.set('');
+    this.form.config.spiderPaginationGroupIds().value.set([]);
   }
 
   close(result?: DatasetEditDialogResult) {
