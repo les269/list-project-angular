@@ -306,6 +306,7 @@ export class DatasetEditComponent {
     if (!isFilingSupported(this.configType)) {
       this.filingControl().value.set(false);
       this.configForm.filingRegular().value.set('');
+      this.configForm.filingTrashEmptyFolder().value.set(false);
     }
   }
 }

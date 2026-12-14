@@ -228,6 +228,7 @@ it('透過共用選單切換來源時保留條件欄位與歸檔清除行為', a
   component.form.config.type().value.set(DatasetConfigType.file);
   component.form.config.filing().value.set(true);
   component.form.config.filingRegular().value.set('old-pattern');
+  component.form.config.filingTrashEmptyFolder().value.set(true);
   await fixture.whenStable();
   const page: HTMLElement = fixture.nativeElement;
   const select = page.querySelector<HTMLSelectElement>(
@@ -243,6 +244,7 @@ it('透過共用選單切換來源時保留條件欄位與歸檔清除行為', a
   expect(component.configType).toBe(DatasetConfigType.all);
   expect(component.filingControl().value()).toBe(false);
   expect(component.filingRegularControl().value()).toBe('');
+  expect(component.form.config.filingTrashEmptyFolder().value()).toBe(false);
   expect(
     page.querySelector('app-signal-field[label="dataset.filePath"]')
   ).toBeNull();

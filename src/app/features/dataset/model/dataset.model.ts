@@ -15,6 +15,8 @@ export interface DatasetConfig {
   folderPath: string;
   filing: boolean;
   filingRegular: string;
+  // 歸檔後是否把來源目錄第一層的空資料夾移到垃圾桶；只在 filing 為 true 時有效
+  filingTrashEmptyFolder: boolean;
   fieldList: DatasetField[];
   spiderText: string;
   spiderPaginationId: string;

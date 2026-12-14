@@ -66,6 +66,9 @@
               [field]="form.config.filingRegular"
               label="dataset.filingRegular"
               [inline]="true" />
+            <mat-checkbox [formField]="form.config.filingTrashEmptyFolder">{{
+              'dataset.filingTrashEmptyFolder' | translate
+            }}</mat-checkbox>
           }
         </div>
       }

@@ -165,6 +165,9 @@
               <app-signal-field
                 [field]="form.config.filingRegular"
                 label="dataset.filingRegular" />
+              <mat-checkbox [formField]="form.config.filingTrashEmptyFolder">{{
+                'dataset.filingTrashEmptyFolder' | translate
+              }}</mat-checkbox>
             }
           </div>
         </div>

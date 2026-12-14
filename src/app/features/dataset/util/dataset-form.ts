@@ -23,6 +23,7 @@ export const createDatasetFormModel = (): Dataset => ({
     folderPath: '',
     filing: false,
     filingRegular: '',
+    filingTrashEmptyFolder: false,
     fieldList: [],
     spiderText: '',
     spiderPaginationId: '',

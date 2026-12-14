@@ -677,6 +677,7 @@
     "filing": "是否進行歸檔",
     "filingDesc": "會根據輸入的正則進行把檔案放入正則第一結果的資料夾裡面, 例如:電影-01 使用正則:^[^-]+(?=-) 會把檔案放入電影的資料夾, 而不符合的資料則放在原本的資料夾不會變動。 ",
     "filingRegular": "歸檔用正則表達式",
+    "filingTrashEmptyFolder": "歸檔後將來源目錄第一層的空資料夾移到垃圾桶",
     "autoImageDownload": "是否自動下載圖片",
     "autoImageDownloadDesc": "下載檔案的名稱會用'資料對應的必要鍵'的值進行命名, 且不會給副檔名。",
     "imageByKey": "圖片網址的鍵值",

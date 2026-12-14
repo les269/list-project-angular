@@ -94,6 +94,7 @@ export class DatasetEditDialogComponent {
     if (!isFilingSupported(this.configType)) {
       this.form.config.filing().value.set(false);
       this.form.config.filingRegular().value.set('');
+      this.form.config.filingTrashEmptyFolder().value.set(false);
     }
   }
 
