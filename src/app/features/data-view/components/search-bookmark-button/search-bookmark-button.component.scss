@@ -6,9 +6,10 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 46px;
-  padding: 0;
+  width: 32px;
+  height: 42px;
+  // icon 視覺上偏左上，以 padding 微調讓它看起來置中
+  padding: 2px 0 0 2px;
   color: var(--app-text-primary);
   background: var(--app-surface);
   border: 1px solid var(--app-border-strong);

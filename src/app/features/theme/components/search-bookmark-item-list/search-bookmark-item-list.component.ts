@@ -12,6 +12,7 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   MAT_DIALOG_DATA,
+  MatDialog,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
@@ -25,15 +26,19 @@ import {
   CdkDropList,
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, finalize, switchMap, take } from 'rxjs';
+import { EditMode } from '../../../../core/model/global.model';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import {
   SearchBookmark,
   SearchBookmarkItem,
+  SearchBookmarkItemDialogData,
 } from '../../models/search-bookmark.model';
 import { SearchBookmarkService } from '../../services/search-bookmark.service';
+import { SearchBookmarkItemCreateComponent } from '../search-bookmark-item-create/search-bookmark-item-create.component';
 import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
@@ -47,6 +52,8 @@ import { DateTimePipe } from '../../../../shared/util/util.pipe';
     CdkDrag,
     CdkDragHandle,
     CdkDropList,
+    // 讓 cdkDropList 追蹤表格容器的捲動，拖曳中以滾輪捲動時才會更新排序位置
+    CdkScrollable,
   ],
   selector: 'app-search-bookmark-item-list',
   styleUrl: './search-bookmark-item-list.component.scss',
@@ -61,6 +68,7 @@ export class SearchBookmarkItemListComponent {
   private readonly service = inject(SearchBookmarkService);
   private readonly messageBox = inject(MessageBoxService);
   private readonly snackbar = inject(SnackbarService);
+  private readonly dialog = inject(MatDialog);
 
   readonly dataSource = new MatTableDataSource<SearchBookmarkItem>();
   readonly displayedColumns = [
@@ -71,9 +79,12 @@ export class SearchBookmarkItemListComponent {
     'updatedTime',
     'actions',
   ];
+  readonly isAdding = signal(false);
   readonly isDeleting = signal(false);
   readonly isSavingOrder = signal(false);
-  readonly isBusy = computed(() => this.isDeleting() || this.isSavingOrder());
+  readonly isBusy = computed(
+    () => this.isAdding() || this.isDeleting() || this.isSavingOrder()
+  );
   readonly filterValue = signal('');
   readonly sort = signal<Sort>({ active: 'seq', direction: 'asc' });
   readonly tableSort = viewChild(MatSort);
@@ -134,6 +145,59 @@ export class SearchBookmarkItemListComponent {
   changeSort(sort: Sort) {
     if (this.isBusy() || this.hasOrderChanges()) return;
     this.sort.set(sort);
+  }
+
+  createItem() {
+    this.openItemDialog(EditMode.CREATE, '');
+  }
+
+  editItem(item: SearchBookmarkItem) {
+    this.openItemDialog(EditMode.EDIT, item.value);
+  }
+
+  private openItemDialog(mode: EditMode, value: string) {
+    if (
+      this.isBusy() ||
+      this.hasOrderChanges() ||
+      this.items.isLoading() ||
+      !this.items.hasValue()
+    )
+      return;
+    this.isAdding.set(true);
+    this.dialog
+      .open<
+        SearchBookmarkItemCreateComponent,
+        SearchBookmarkItemDialogData,
+        SearchBookmarkItem
+      >(SearchBookmarkItemCreateComponent, {
+        width: '360px',
+        maxWidth: 'calc(100vw - 32px)',
+        data: { id: this.bookmark.id, value, mode },
+      })
+      .afterClosed()
+      .pipe(take(1))
+      .subscribe(result => {
+        this.isAdding.set(false);
+        if (!result) return;
+        if (mode === EditMode.EDIT) {
+          // 直接套用 API 回傳的資料，避免重新載入使表格重建、捲動位置回到頂端
+          this.replaceItem(value, result);
+        } else {
+          this.items.reload();
+        }
+      });
+  }
+
+  private replaceItem(oldValue: string, updated: SearchBookmarkItem) {
+    const list = this.items.value();
+    const index = list.findIndex(
+      item => item.id === updated.id && item.value === oldValue
+    );
+    if (index < 0) {
+      this.items.reload();
+      return;
+    }
+    this.items.value.set(list.map((item, i) => (i === index ? updated : item)));
   }
 
   deleteItem(item: SearchBookmarkItem) {

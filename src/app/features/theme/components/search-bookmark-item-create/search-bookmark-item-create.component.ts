@@ -11,9 +11,10 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
-import { finalize } from 'rxjs';
+import { finalize, Observable } from 'rxjs';
+import { EditMode } from '../../../../core/model/global.model';
 import { SignalFieldComponent } from '../../../../core/components/signal-field/signal-field.component';
-import { SearchBookmarkItem } from '../../models';
+import { SearchBookmarkItem, SearchBookmarkItemDialogData } from '../../models';
 import { SearchBookmarkService } from '../../services/search-bookmark.service';
 
 @Component({
@@ -24,12 +25,17 @@ import { SearchBookmarkService } from '../../services/search-bookmark.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchBookmarkItemCreateComponent {
-  private readonly data =
-    inject<Pick<SearchBookmarkItem, 'id' | 'value'>>(MAT_DIALOG_DATA);
+  private readonly data = inject<SearchBookmarkItemDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(
     MatDialogRef<SearchBookmarkItemCreateComponent, SearchBookmarkItem>
   );
   private readonly service = inject(SearchBookmarkService);
+
+  readonly mode = this.data.mode ?? EditMode.CREATE;
+  readonly title =
+    this.mode === EditMode.EDIT
+      ? 'searchBookmark.editItem'
+      : 'searchBookmark.createItem';
 
   readonly isSaving = signal(false);
   readonly model = signal({ value: this.data.value });
@@ -45,10 +51,15 @@ export class SearchBookmarkItemCreateComponent {
     if (this.isSaving()) return;
     this.itemForm().markAsTouched();
     if (this.itemForm().invalid()) return;
+    const { value } = this.model();
+    // 編輯時值未變更不需送出請求
+    if (this.mode === EditMode.EDIT && value === this.data.value) {
+      this.dialogRef.close();
+      return;
+    }
     this.isSaving.set(true);
     this.dialogRef.disableClose = true;
-    this.service
-      .updateItem({ id: this.data.id, ...this.model() })
+    this.request(value)
       .pipe(
         finalize(() => {
           this.isSaving.set(false);
@@ -59,6 +70,16 @@ export class SearchBookmarkItemCreateComponent {
         next: item => this.dialogRef.close(item),
         error: () => {},
       });
+  }
+
+  private request(value: string): Observable<SearchBookmarkItem> {
+    return this.mode === EditMode.EDIT
+      ? this.service.updateItemValue({
+          id: this.data.id,
+          oldValue: this.data.value,
+          newValue: value,
+        })
+      : this.service.updateItem({ id: this.data.id, value });
   }
 
   close() {

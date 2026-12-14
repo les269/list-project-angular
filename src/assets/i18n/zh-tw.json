@@ -608,10 +608,11 @@
   "searchBookmark": {
     "saveOrder": "更新順序",
     "resetOrder": "還原順序",
-    "orderUnsaved": "順序尚未儲存；請先更新或還原順序，再刪除資料",
+    "orderUnsaved": "順序尚未儲存；請先更新或還原順序，再新增、編輯或刪除資料",
     "dragOrder": "拖曳調整順序",
     "config": "管理搜尋書籤資料",
     "createItem": "新增搜尋資料",
+    "editItem": "編輯搜尋資料",
     "itemList": "搜尋資料清單",
     "itemId": "資料 ID",
     "value": "搜尋值",

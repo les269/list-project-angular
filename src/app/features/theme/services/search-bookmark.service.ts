@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import {
   SearchBookmark,
   SearchBookmarkItem,
+  SearchBookmarkItemValue,
   SearchBookmarkOrder,
 } from '../models/search-bookmark.model';
 
@@ -44,6 +45,15 @@ export class SearchBookmarkService {
   updateItem(req: Partial<SearchBookmarkItem>): Observable<SearchBookmarkItem> {
     return this.http.post<SearchBookmarkItem>(
       '/search-bookmark/item/update',
+      req
+    );
+  }
+
+  updateItemValue(
+    req: SearchBookmarkItemValue
+  ): Observable<SearchBookmarkItem> {
+    return this.http.put<SearchBookmarkItem>(
+      '/search-bookmark/item/value',
       req
     );
   }

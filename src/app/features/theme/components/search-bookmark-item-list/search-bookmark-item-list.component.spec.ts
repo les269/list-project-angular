@@ -1,10 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatSort } from '@angular/material/sort';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
+import { EditMode } from '../../../../core/model/global.model';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { SearchBookmarkService } from '../../services/search-bookmark.service';
@@ -36,6 +41,10 @@ describe('搜尋書籤資料清單', () => {
     };
     const snackbar = { openI18N: vi.fn() };
     const dialog = { close: vi.fn(), disableClose: false };
+    const createResult = new Subject<SearchBookmarkItem | undefined>();
+    const matDialog = {
+      open: vi.fn(() => ({ afterClosed: () => createResult })),
+    };
     TestBed.configureTestingModule({
       imports: [SearchBookmarkItemListComponent],
       providers: [
@@ -53,6 +62,7 @@ describe('搜尋書籤資料清單', () => {
         { provide: SnackbarService, useValue: snackbar },
       ],
     });
+    TestBed.overrideProvider(MatDialog, { useValue: matDialog });
     const fixture = TestBed.createComponent(SearchBookmarkItemListComponent);
     await fixture.whenStable();
     return {
@@ -66,6 +76,8 @@ describe('搜尋書籤資料清單', () => {
       orderUpdate,
       snackbar,
       dialog,
+      matDialog,
+      createResult,
     };
   }
 
@@ -80,6 +92,56 @@ describe('搜尋書籤資料清單', () => {
     component.filterValue.set(' 搜尋 ');
     await fixture.whenStable();
     expect(page.querySelector('tbody')!.textContent).toContain('搜尋內容');
+  });
+
+  it('新增資料使用目前書籤 id 開啟對話框，完成後重新載入', async () => {
+    const { fixture, page, service, matDialog, createResult } = await setup();
+    const button = page.querySelector<HTMLButtonElement>('.create-item')!;
+    button.click();
+    await fixture.whenStable();
+    expect(matDialog.open).toHaveBeenCalledOnce();
+    expect(matDialog.open.mock.calls[0]).toEqual([
+      expect.anything(),
+      expect.objectContaining({
+        data: { id: 'bookmark & 1', value: '', mode: EditMode.CREATE },
+      }),
+    ]);
+    expect(button.disabled).toBe(true);
+    createResult.next({ id: 'bookmark & 1', value: '新資料', seq: 1 });
+    await fixture.whenStable();
+    expect(service.getItemById).toHaveBeenCalledTimes(2);
+    expect(button.disabled).toBe(false);
+  });
+
+  it('編輯資料帶入該列舊值開啟編輯對話框，完成後套用回傳資料不重新載入', async () => {
+    const { fixture, page, service, matDialog, createResult } = await setup();
+    const table = page.querySelector('table');
+    page.querySelector<HTMLButtonElement>('.edit-item')!.click();
+    await fixture.whenStable();
+    expect(matDialog.open.mock.calls[0]).toEqual([
+      expect.anything(),
+      expect.objectContaining({
+        data: { id: 'bookmark & 1', value: '搜尋內容', mode: EditMode.EDIT },
+      }),
+    ]);
+    createResult.next({ id: 'bookmark & 1', value: '新內容', seq: 0 });
+    await fixture.whenStable();
+    // 套用回傳資料，不重新載入，表格不重建以保留捲動位置
+    expect(service.getItemById).toHaveBeenCalledOnce();
+    expect(page.querySelector('table')).toBe(table);
+    expect(page.querySelector('tbody')!.textContent).toContain('新內容');
+    expect(page.querySelector('tbody')!.textContent).not.toContain('搜尋內容');
+  });
+
+  it('有順序草稿時不可新增資料', async () => {
+    const { fixture, component, page, matDialog } = await setup();
+    component.orderedItems.set([]);
+    await fixture.whenStable();
+    expect(
+      page.querySelector<HTMLButtonElement>('.create-item')!.disabled
+    ).toBe(true);
+    component.createItem();
+    expect(matDialog.open).not.toHaveBeenCalled();
   });
 
   it('確認後刪除該筆 id，阻止重複刪除並更新空清單', async () => {
