@@ -43,3 +43,41 @@ export function currentTimezone(date = new Date()): Timezones {
     `GMT_${hours >= 0 ? 'P' : 'M'}${Math.abs(hours).toString().padStart(2, '0')}` as keyof typeof Timezones;
   return Timezones[key] ?? Timezones.GMT_P00;
 }
+
+/** setting 表中系統時區的設定名稱，值為 Timezones enum 名稱 */
+export const SYSTEM_TIME_ZONE_SETTING_NAME = 'system_time_zone';
+
+/** 地區時區對應的 IANA 名稱；GMT_* 與 UTC 由 toIntlTimeZone 依規則換算 */
+const REGION_TIME_ZONES: Partial<Record<Timezones, string>> = {
+  [Timezones.ASIA_TAIPEI]: 'Asia/Taipei',
+  [Timezones.ASIA_TOKYO]: 'Asia/Tokyo',
+  [Timezones.ASIA_SHANGHAI]: 'Asia/Shanghai',
+  [Timezones.ASIA_HONG_KONG]: 'Asia/Hong_Kong',
+  [Timezones.AMERICA_NEW_YORK]: 'America/New_York',
+  [Timezones.AMERICA_CHICAGO]: 'America/Chicago',
+  [Timezones.AMERICA_LOS_ANGELES]: 'America/Los_Angeles',
+  [Timezones.EUROPE_LONDON]: 'Europe/London',
+};
+
+/**
+ * 將 Timezones 轉成 Intl.DateTimeFormat 可接受的 timeZone。
+ * Intl 不接受 GMT+08:00，整點偏移改用 Etc/GMT±N；注意 Etc/GMT 的正負號與一般寫法相反（Etc/GMT-8 為 UTC+8）。
+ * 無法辨識的值回傳 UTC。
+ */
+export function toIntlTimeZone(
+  value: Timezones | string | null | undefined
+): string {
+  if (value === Timezones.UTC) return 'UTC';
+  const region = REGION_TIME_ZONES[value as Timezones];
+  if (region) return region;
+  const match = /^GMT_([PM])(\d{2})$/.exec(value ?? '');
+  if (!match) return 'UTC';
+  const hours = Number(match[2]);
+  if (hours === 0) return 'Etc/GMT';
+  return `Etc/GMT${match[1] === 'P' ? '-' : '+'}${hours}`;
+}
+
+/** 判斷字串是否為 Timezones enum 名稱 */
+export function isTimezone(value: unknown): value is Timezones {
+  return Object.values(Timezones).includes(value as Timezones);
+}

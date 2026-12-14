@@ -52,7 +52,7 @@
               {{ text === key ? item.message : text }}
             </div>
             <div class="notification-meta">
-              {{ item.updatedTime | date: 'yyyy-MM-dd HH:mm' }}
+              {{ item.updatedTime | dateTime: 'yyyy-MM-dd HH:mm' }}
               @if (item.occurrenceCount > 1) {
                 ·
                 {{

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,10 +27,11 @@ import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { SearchBookmark } from '../../models/search-bookmark.model';
 import { SearchBookmarkService } from '../../services/search-bookmark.service';
 import { SearchBookmarkItemListComponent } from '../search-bookmark-item-list/search-bookmark-item-list.component';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   imports: [
-    DatePipe,
+    DateTimePipe,
     TranslatePipe,
     MatDialogModule,
     MatIconModule,

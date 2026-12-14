@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,11 +13,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationStore } from '../../../../core/stores/notification.store';
 import { AppNotification, NOTIFICATION_SEVERITY_ICON } from '../../model';
 import { HostCredentialDialogService } from '../../services/host-credential-dialog.service';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-notification',
   imports: [
-    DatePipe,
+    DateTimePipe,
     MatButtonModule,
     MatIconModule,
     MatTableModule,

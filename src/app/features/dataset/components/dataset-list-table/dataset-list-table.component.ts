@@ -1,5 +1,4 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
@@ -7,6 +6,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Dataset } from '../../model';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 type SortColumn = 'name' | 'filterType' | 'updatedTime';
 
@@ -15,7 +15,7 @@ type SortColumn = 'name' | 'filterType' | 'updatedTime';
   selector: 'app-dataset-list-table',
   imports: [
     TranslatePipe,
-    DatePipe,
+    DateTimePipe,
     MatTableModule,
     MatSortModule,
     MatButtonModule,

@@ -24,11 +24,13 @@ import { AddDiskDialogComponent } from '../../components/add-disk-dialog/add-dis
 import { ActivatedRoute } from '@angular/router';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { filter, switchMap } from 'rxjs';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-disk-management',
 
   imports: [
+    DateTimePipe,
     CommonModule,
     MatTableModule,
     MatButtonModule,

@@ -34,12 +34,14 @@ import { CustomMatPaginatorIntl } from '../../../../core/components/custom-mat-p
 import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { ShareTag, ShareTagValue } from '../../models';
 import { ShareTagService } from '../../services/share-tag.service';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-share-tag-value-list',
   providers: [{ provide: MatPaginatorIntl, useClass: CustomMatPaginatorIntl }],
 
   imports: [
+    DateTimePipe,
     SignalFieldComponent,
     CommonModule,
     MatDialogModule,

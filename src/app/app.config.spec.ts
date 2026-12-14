@@ -15,6 +15,10 @@ describe('Translation configuration', () => {
       providers: [...appConfig.providers, provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
+    // 啟動時讀取系統時區的請求與翻譯設定無關，直接回應
+    http
+      .match(req => req.url.endsWith('/setting/get-by-name'))
+      .forEach(req => req.flush(null));
   });
 
   afterEach(() => {

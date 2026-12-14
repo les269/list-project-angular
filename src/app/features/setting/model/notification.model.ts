@@ -23,8 +23,8 @@ export const NOTIFICATION_SEVERITY_ICON: Readonly<Record<string, string>> = {
 
 /**
  * 後端 NotificationTO。
- * 時間欄位為後端回傳的不帶時區 ISO 字串（例如 2026-12-05T15:35:50.123456），
- * 呼叫 read-all 的 before 參數時需直接帶原始字串，不可轉成 Date 再 toISOString()。
+ * 時間欄位為後端回傳帶 Z 的 UTC 時間點（例如 2026-12-05T07:35:50.123456Z），顯示時以系統時區換算；
+ * 呼叫 read-all 的 before 參數時需直接帶原始字串，不可轉成 Date 再 toISOString()（會遺失微秒）。
  */
 export interface AppNotification {
   notificationId: string;

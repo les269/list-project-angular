@@ -30,10 +30,12 @@ import { DatabaseEditComponent } from '../../components/database-edit/database-e
 import { DatabaseConfig, DatabaseType, Setting } from '../../model';
 import { DatabaseConfigService } from '../../services/database-config.service';
 import { SettingService } from '../../services/setting.service';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-setting-database',
   imports: [
+    DateTimePipe,
     TranslatePipe,
     CommonModule,
     MatButtonModule,

@@ -1,4 +1,4 @@
-import { DatePipe, KeyValuePipe } from '@angular/common';
+import { KeyValuePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -10,10 +10,11 @@ import {
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SpiderPaginationParamPreview } from '../../model';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   imports: [
-    DatePipe,
+    DateTimePipe,
     KeyValuePipe,
     MatButtonModule,
     MatDialogActions,

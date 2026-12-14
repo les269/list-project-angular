@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,13 +13,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
 import { SpiderJob } from '../../../spider/model/spider-job.model';
 import { SpiderJobService } from '../../../spider/services/spider-job.service';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 /** 一次查詢的筆數上限，後端最多 200 筆 */
 const LATEST_LIMIT = 200;
 
 @Component({
   selector: 'app-spider-job',
-  imports: [DatePipe, MatTableModule, TranslatePipe],
+  imports: [DateTimePipe, MatTableModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './spider-job.component.html',
   styleUrl: './spider-job.component.scss',

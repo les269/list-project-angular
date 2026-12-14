@@ -9,7 +9,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { rxResource } from '@angular/core/rxjs-interop';
 import {
   disabled,
@@ -33,6 +32,7 @@ import {
   SignalFieldType,
 } from '../../../../core/model/signal-field.model';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { SystemTimeZoneService } from '../../../../core/services/system-time-zone.service';
 import { patchField } from '../../../../shared/util/signal-form';
 import {
   DatabaseConfig,
@@ -48,6 +48,7 @@ import {
 import { DatabaseConfigService } from '../../services/database-config.service';
 import { LocalScheduledTaskService } from '../../services/local-scheduled-task.service';
 import { createOperationRunner } from '../../../../shared/util/operation';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 export interface ScheduledTaskEditData {
   mode: EditMode;
@@ -114,7 +115,7 @@ export function buildBackupConfigOptions(
 @Component({
   selector: 'app-scheduled-task-edit',
   imports: [
-    DatePipe,
+    DateTimePipe,
     FormField,
     SignalFieldComponent,
     TranslatePipe,
@@ -128,6 +129,7 @@ export class ScheduledTaskEditComponent implements OnInit {
   private readonly taskService = inject(LocalScheduledTaskService);
   private readonly snackbarService = inject(SnackbarService);
   private readonly databaseConfigService = inject(DatabaseConfigService);
+  readonly systemTimeZone = inject(SystemTimeZoneService);
   readonly dialogRef = inject(MatDialogRef<ScheduledTaskEditComponent>);
   readonly data = inject<ScheduledTaskEditData>(MAT_DIALOG_DATA);
 
@@ -143,7 +145,7 @@ export class ScheduledTaskEditComponent implements OnInit {
   readonly intervalUnitOptions = Object.values(LocalScheduleIntervalUnit).map(
     value => ({ value, label: `scheduledTask.intervalUnits.${value}` })
   );
-  /** 後端 timeZone 為 Timezones enum，直接送出 enum 名稱，標籤沿用 timezones 的 i18n */
+  /** 後端 timeZone 為 Timezones enum，直接送出 enum 名稱，標籤沿用 timezones 的 i18n；留空時後端使用系統時區 */
   readonly timeZoneOptions = Object.values(Timezones).map(value => ({
     value,
     label: `timezones.${value}`,
@@ -197,7 +199,6 @@ export class ScheduledTaskEditComponent implements OnInit {
     disabled(p.targetId, { when: () => this.isEdit });
     required(p.taskType, { message: 'scheduledTask.taskTypeRequired' });
     required(p.scheduleType, { message: 'scheduledTask.scheduleTypeRequired' });
-    required(p.timeZone, { message: 'scheduledTask.timeZoneRequired' });
     required(p.backupConfigId, {
       message: 'scheduledTask.backupConfigIdRequired',
       when: ({ valueOf }) =>
@@ -239,6 +240,8 @@ export class ScheduledTaskEditComponent implements OnInit {
       patchField(this.form, {
         ...task,
         startTime: toDateTimeInput(task.startTime),
+        // 未設定時區的任務以空值顯示「系統時區」，patchField 會略過 null，需明確轉成空字串
+        timeZone: task.timeZone ?? '',
         backupConfigId: backupConfigIdOf(task),
         backupIsFixed: task.params?.['isFixed'] === true,
       });
@@ -313,7 +316,8 @@ export class ScheduledTaskEditComponent implements OnInit {
           ? toBackendDateTime(value.startTime)
           : undefined,
       forceRunOnStartup: value.forceRunOnStartup,
-      timeZone: value.timeZone as Timezones,
+      // 空值代表使用系統時區，不送出 timeZone
+      timeZone: (value.timeZone || undefined) as Timezones | undefined,
     };
   }
 

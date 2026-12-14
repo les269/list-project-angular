@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideTranslateService } from '@ngx-translate/core';
 import { EMPTY, of, Subject } from 'rxjs';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { SystemTimeZoneService } from '../../../../core/services/system-time-zone.service';
 import { CallApiDialogComponent } from '../../components/call-api-dialog.component';
 import { CopyApiRequestConfigDialog } from '../../components/copy-api-request-config.dialog';
 import {
@@ -19,8 +21,9 @@ const items: ApiRequestConfig[] = [
     apiId: 'first',
     description: '更新項目',
     config: createApiRequestSettings(),
-    createdTime: new Date('2026-11-01T10:00:00'),
-    updatedTime: new Date('2026-11-10T12:00:00'),
+    // 後端時間點為 UTC，畫面以系統時區（Asia/Taipei）顯示
+    createdTime: new Date('2026-11-01T02:00:00Z'),
+    updatedTime: new Date('2026-11-10T04:00:00Z'),
   },
   {
     apiId: 'second',
@@ -53,6 +56,10 @@ async function setup() {
         useValue: messageBox,
       },
       { provide: SnackbarService, useValue: { openI18N: vi.fn() } },
+      {
+        provide: SystemTimeZoneService,
+        useValue: { intlTimeZone: signal('Asia/Taipei') },
+      },
     ],
   }).compileComponents();
   const fixture = TestBed.createComponent(ApiRequestConfigListComponent);

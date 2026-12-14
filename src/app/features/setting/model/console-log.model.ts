@@ -10,7 +10,7 @@ export enum ConsoleLogLevel {
 /**
  * 後端 ConsoleLogTO：終端機輸出的一行 log。
  * seq 從 1 開始遞增，後端重啟後重新從 1 開始；
- * time 為後端本地時間的不帶時區 ISO 字串（例如 2026-12-09T01:42:43.5157037）。
+ * time 為帶 Z 的 UTC 時間點（例如 2026-12-09T01:42:43.5157037Z），顯示時以系統時區換算。
  */
 export interface ConsoleLogTO {
   seq: number;

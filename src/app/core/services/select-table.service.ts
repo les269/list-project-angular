@@ -9,7 +9,6 @@ import {
   SpiderItem,
   SpiderPagination,
 } from '../../features/spider/model';
-import { formatDate } from '@angular/common';
 import {
   Dataset,
   GroupDataset,
@@ -23,6 +22,8 @@ import {
 import { ReplaceValueMap } from '../../features/replace-value-map/model';
 import { TranslateService } from '@ngx-translate/core';
 import { isNotBlank } from '../../shared/util/helper';
+import { formatDateTime } from '../../shared/util/date-time';
+import { SystemTimeZoneService } from './system-time-zone.service';
 import { filter } from 'rxjs';
 import { BaseSelectTableData } from '../model';
 
@@ -30,6 +31,7 @@ import { BaseSelectTableData } from '../model';
 export class SelectTableService {
   matDialog = inject(MatDialog);
   translateService = inject(TranslateService);
+  private readonly systemTimeZone = inject(SystemTimeZoneService);
 
   selectSingleSearchBookmark(dataSource: SearchBookmark[]) {
     const data: BaseSelectTableData<SearchBookmark> = {
@@ -314,9 +316,9 @@ export class SelectTableService {
     return this.openSelectDialog(data);
   }
 
-  private dateTransform(value: any): string {
-    return formatDate(value, 'yyyy-MM-dd HH:mm:ss', 'en-US') || '';
-  }
+  /** 以系統時區顯示後端時間點；作為 columnFormats 回呼傳出，需用箭頭函式保留 this */
+  private readonly dateTransform = (value: any): string =>
+    formatDateTime(value, this.systemTimeZone.intlTimeZone()) ?? '';
 
   private openSelectDialog<T>(config: BaseSelectTableData<T>) {
     return this.matDialog

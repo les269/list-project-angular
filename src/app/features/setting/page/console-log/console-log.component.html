@@ -72,7 +72,7 @@
         @let log = line.log;
         <div class="console-line" [attr.data-level]="log.level">
           <span class="log-time" [title]="log.time">{{
-            log.time | slice: 11 : 23
+            log.time | dateTime: 'HH:mm:ss.SSS'
           }}</span>
           <span class="log-level">{{ log.level }}</span>
           <span class="log-thread" [title]="log.thread">{{ log.thread }}</span>

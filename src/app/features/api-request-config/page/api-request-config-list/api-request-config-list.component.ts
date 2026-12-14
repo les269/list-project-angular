@@ -1,5 +1,4 @@
 import { EditMode } from '../../../../core/model/global.model';
-import { DatePipe } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -28,13 +27,14 @@ import {
   createApiRequestSettings,
 } from '../../model';
 import { ApiRequestConfigService } from '../../service/api-request-config.service';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-api-request-config-list',
   templateUrl: './api-request-config-list.component.html',
   styleUrl: './api-request-config-list.component.scss',
   imports: [
-    DatePipe,
+    DateTimePipe,
     MatTableModule,
     MatSortModule,
     MatIconModule,

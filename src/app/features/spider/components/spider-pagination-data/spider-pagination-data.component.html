@@ -91,7 +91,7 @@
             {{ 'g.createdTime' | translate }}
           </th>
           <td mat-cell *matCellDef="let row">
-            {{ (row.createdTime | date: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
+            {{ (row.createdTime | dateTime: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
           </td>
         </ng-container>
         <ng-container matColumnDef="updatedTime">
@@ -99,7 +99,7 @@
             {{ 'g.updatedTime' | translate }}
           </th>
           <td mat-cell *matCellDef="let row">
-            {{ (row.updatedTime | date: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
+            {{ (row.updatedTime | dateTime: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
           </td>
         </ng-container>
         <ng-container matColumnDef="lastSuccessTime">
@@ -107,7 +107,7 @@
             {{ 'spiderPagination.lastSuccessTime' | translate }}
           </th>
           <td mat-cell *matCellDef="let row">
-            {{ (row.lastSuccessTime | date: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
+            {{ (row.lastSuccessTime | dateTime: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

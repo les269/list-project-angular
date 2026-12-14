@@ -19,6 +19,7 @@ import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 /** 群組標題列，資料列則直接使用 Dataset */
 interface DatasetGroupRow {
@@ -34,6 +35,7 @@ type DatasetListRow = Dataset | DatasetGroupRow;
   selector: 'app-dataset-list',
 
   imports: [
+    DateTimePipe,
     TranslatePipe,
     CommonModule,
     MatTableModule,

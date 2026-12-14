@@ -1,5 +1,7 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { inject, Pipe, PipeTransform } from '@angular/core';
 import { SignalFieldOption } from '../../core/model/signal-field.model';
+import { SystemTimeZoneService } from '../../core/services/system-time-zone.service';
+import { DEFAULT_DATE_TIME_FORMAT, formatDateTime } from './date-time';
 
 @Pipe({
   name: 'fileSize',
@@ -59,5 +61,32 @@ export class EnumOptionsPipe implements PipeTransform {
           ? value.toUpperCase()
           : value,
     }));
+  }
+}
+
+/**
+ * 以系統時區顯示後端時間點（帶 Z 或 ±hh:mm 的字串）；不帶 offset 的值照原樣依格式輸出。
+ * 系統時區修改後需重新顯示，因此設為 impure，並快取上次結果避免重複格式化。
+ */
+@Pipe({
+  name: 'dateTime',
+  pure: false,
+})
+export class DateTimePipe implements PipeTransform {
+  private readonly systemTimeZone = inject(SystemTimeZoneService);
+  private lastArgs: unknown[] = [];
+  private lastResult: string | null = null;
+
+  transform(
+    value: string | number | Date | null | undefined,
+    pattern = DEFAULT_DATE_TIME_FORMAT
+  ): string | null {
+    const timeZone = this.systemTimeZone.intlTimeZone();
+    const args = [value, pattern, timeZone];
+    if (args.some((arg, i) => arg !== this.lastArgs[i])) {
+      this.lastArgs = args;
+      this.lastResult = formatDateTime(value, timeZone, pattern);
+    }
+    return this.lastResult;
   }
 }

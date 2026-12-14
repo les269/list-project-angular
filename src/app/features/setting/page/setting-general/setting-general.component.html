@@ -25,4 +25,28 @@
       {{ 'settingGeneral.languageHint' | translate }}
     </div>
   </div>
+
+  <div class="setting-item">
+    <label class="form-label" for="setting-system-time-zone">
+      {{ 'settingGeneral.systemTimeZone' | translate }}
+    </label>
+    <select
+      id="setting-system-time-zone"
+      class="form-select"
+      aria-describedby="setting-system-time-zone-hint"
+      [disabled]="isSavingTimeZone()"
+      [attr.aria-busy]="isSavingTimeZone()"
+      (change)="changeSystemTimeZone($event)">
+      @for (option of timeZoneOptions; track option) {
+        <option
+          [value]="option"
+          [selected]="option === systemTimeZoneService.timeZone()">
+          {{ 'timezones.' + option | translate }}
+        </option>
+      }
+    </select>
+    <div id="setting-system-time-zone-hint" class="form-text">
+      {{ 'settingGeneral.systemTimeZoneHint' | translate }}
+    </div>
+  </div>
 </section>

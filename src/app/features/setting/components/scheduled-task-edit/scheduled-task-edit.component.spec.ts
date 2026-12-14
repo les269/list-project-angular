@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -5,6 +6,7 @@ import { of } from 'rxjs';
 import { Timezones } from '../../../../core/model/date.model';
 import { EditMode } from '../../../../core/model/global.model';
 import { SnackbarService } from '../../../../core/services/snackbar.service';
+import { SystemTimeZoneService } from '../../../../core/services/system-time-zone.service';
 import {
   DatabaseConfig,
   DatabaseType,
@@ -52,6 +54,13 @@ async function setup(data: ScheduledTaskEditData) {
       { provide: LocalScheduledTaskService, useValue: service },
       { provide: SnackbarService, useValue: { openI18N: vi.fn() } },
       {
+        provide: SystemTimeZoneService,
+        useValue: {
+          timeZone: signal(Timezones.ASIA_TAIPEI),
+          intlTimeZone: signal('Asia/Taipei'),
+        },
+      },
+      {
         provide: DatabaseConfigService,
         useValue: { getAll: () => of(databaseConfigs) },
       },
@@ -88,7 +97,9 @@ describe('排程任務編輯', () => {
 
   it('時區選項與送出值皆為 Timezones enum 名稱', async () => {
     const { component, service } = await setup({ mode: EditMode.CREATE });
-    expect(component.timeZoneOptions).toHaveLength(Object.values(Timezones).length);
+    expect(component.timeZoneOptions).toHaveLength(
+      Object.values(Timezones).length
+    );
     expect(component.timeZoneOptions).toContainEqual({
       value: Timezones.GMT_P08,
       label: 'timezones.GMT_P08',
@@ -98,6 +109,20 @@ describe('排程任務編輯', () => {
     expect(service.previewSchedule).toHaveBeenCalledWith(
       expect.objectContaining({ timeZone: Timezones.GMT_M05 })
     );
+  });
+
+  it('未設定時區的任務以空值（系統時區）顯示，送出時不帶 timeZone', async () => {
+    const { component, service } = await setup({
+      mode: EditMode.EDIT,
+      task: {
+        ...existingTask,
+        timeZone: null,
+      } as unknown as LocalScheduledTask,
+    });
+    expect(component.form.timeZone().value()).toBe('');
+    expect(component.form().valid()).toBe(true);
+    component.onSubmit();
+    expect(service.update.mock.calls[0][0].timeZone).toBeUndefined();
   });
 
   it('新增單次排程時不帶 taskId，送出延遲數值與單位但不送開始時間', async () => {

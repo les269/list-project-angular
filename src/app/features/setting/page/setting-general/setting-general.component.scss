@@ -5,3 +5,7 @@
 .setting-item {
   max-width: 320px;
 }
+
+.setting-item + .setting-item {
+  margin-top: var(--app-space-6);
+}

@@ -27,11 +27,13 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-group-dataset-list',
 
   imports: [
+    DateTimePipe,
     TranslatePipe,
     CommonModule,
     MatTableModule,

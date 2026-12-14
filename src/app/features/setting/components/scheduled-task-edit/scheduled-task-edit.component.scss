@@ -67,10 +67,12 @@ textarea.form-control {
 }
 
 .preview-description,
+.preview-time-zone,
 .preview-empty {
   margin: 0 0 var(--app-space-2);
 }
 
+.preview-time-zone,
 .preview-empty {
   color: var(--app-text-secondary);
 }

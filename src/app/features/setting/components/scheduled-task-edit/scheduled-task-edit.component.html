@@ -73,6 +73,7 @@
       [field]="form.timeZone"
       label="scheduledTask.timeZone"
       [type]="fieldType.SELECT"
+      emptyOption="scheduledTask.systemTimeZone"
       [options]="timeZoneOptions" />
     <div class="checkbox-row">
       <app-signal-field
@@ -104,10 +105,15 @@
       aria-live="polite"
       [attr.aria-label]="'scheduledTask.preview' | translate">
       <p class="preview-description">{{ result.description }}</p>
+      <!-- nextRunTimes 為 UTC 時間點，以系統時區顯示 -->
+      <p class="preview-time-zone">
+        {{ 'scheduledTask.previewTimeZone' | translate
+        }}{{ 'timezones.' + systemTimeZone.timeZone() | translate }}
+      </p>
       @if (result.nextRunTimes.length) {
         <ol class="preview-times">
           @for (time of result.nextRunTimes; track $index) {
-            <li>{{ time | date: 'yyyy-MM-dd HH:mm:ss' }}</li>
+            <li>{{ time | dateTime: 'yyyy-MM-dd HH:mm:ss' }}</li>
           }
         </ol>
       } @else {

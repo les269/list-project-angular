@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -39,6 +38,7 @@ import { isNotBlank } from '../../../../shared/util/helper';
 import { SPIDER_JOB_LOCK, SpiderPaginationData } from '../../model';
 import { SpiderPaginationDataService, SpiderService } from '../../services';
 import { SpiderPaginationDataJsonComponent } from '../spider-pagination-data-json/spider-pagination-data-json.component';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 export interface SpiderPaginationDataDialogData {
   spiderPaginationId: string;
@@ -46,7 +46,7 @@ export interface SpiderPaginationDataDialogData {
 
 @Component({
   imports: [
-    DatePipe,
+    DateTimePipe,
     FormField,
     MatButtonModule,
     MatDialogActions,

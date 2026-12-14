@@ -27,10 +27,12 @@ import {
 import { ScheduledTaskLogComponent } from '../../components/scheduled-task-log/scheduled-task-log.component';
 import { LocalScheduledTask, LocalScheduleType } from '../../model';
 import { LocalScheduledTaskService } from '../../services/local-scheduled-task.service';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-scheduled-task',
   imports: [
+    DateTimePipe,
     DatePipe,
     MatButtonModule,
     MatIconModule,

@@ -17,10 +17,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { map } from 'rxjs';
 import { CopySpiderPaginationComponent } from '../../components/copy-spider-pagination/copy-spider-pagination.component';
 import { SpiderPaginationDataComponent } from '../../components/spider-pagination-data/spider-pagination-data.component';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-spider-pagination-list',
   imports: [
+    DateTimePipe,
     TranslatePipe,
     CommonModule,
     MatTableModule,

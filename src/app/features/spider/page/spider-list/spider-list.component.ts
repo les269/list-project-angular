@@ -13,12 +13,14 @@ import { isNotBlank } from '../../../../shared/util/helper';
 import { SpiderConfig } from '../../model';
 import { SpiderConfigService } from '../../services/spider-config.service';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-spider-list',
   templateUrl: './spider-list.component.html',
   styleUrl: './spider-list.component.scss',
   imports: [
+    DateTimePipe,
     TranslatePipe,
     CommonModule,
     MatTableModule,

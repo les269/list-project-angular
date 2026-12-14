@@ -1,4 +1,3 @@
-import { SlicePipe } from '@angular/common';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -21,13 +20,14 @@ import {
   MAX_CONSOLE_LOG_LINES,
 } from '../../../../core/stores/console-log.store';
 import { ConsoleLogLevel } from '../../model';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 /** 距離底部在此範圍內視為已捲到底 */
 const BOTTOM_THRESHOLD_PX = 24;
 
 @Component({
   selector: 'app-console-log',
-  imports: [MatButtonToggleModule, SlicePipe, TranslatePipe],
+  imports: [MatButtonToggleModule, DateTimePipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './console-log.component.html',
   styleUrl: './console-log.component.scss',

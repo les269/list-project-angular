@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,11 +19,12 @@ import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { HostCredential } from '../../model';
 import { HostCredentialDialogService } from '../../services/host-credential-dialog.service';
 import { HostCredentialService } from '../../services/host-credential.service';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-host-credential',
   imports: [
-    DatePipe,
+    DateTimePipe,
     MatButtonModule,
     MatIconModule,
     MatTableModule,

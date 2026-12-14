@@ -30,11 +30,13 @@ import { isBlank } from '../../../../shared/util/helper';
 import { ShareTag } from '../../models';
 import { ShareTagService } from '../../services/share-tag.service';
 import { ShareTagValueListComponent } from '../share-tag-value-list/share-tag-value-list.component';
+import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-share-tag-list',
 
   imports: [
+    DateTimePipe,
     SignalFieldComponent,
     CommonModule,
     TranslatePipe,

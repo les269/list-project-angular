@@ -31,7 +31,7 @@
             {{ 'scheduledTask.logStartTime' | translate }}
           </th>
           <td mat-cell *matCellDef="let log">
-            {{ log.startTime | date: 'yyyy-MM-dd HH:mm:ss' }}
+            {{ log.startTime | dateTime: 'yyyy-MM-dd HH:mm:ss' }}
           </td>
         </ng-container>
         <ng-container matColumnDef="endTime">
@@ -39,7 +39,7 @@
             {{ 'scheduledTask.logEndTime' | translate }}
           </th>
           <td mat-cell *matCellDef="let log">
-            {{ (log.endTime | date: 'yyyy-MM-dd HH:mm:ss') || '—' }}
+            {{ (log.endTime | dateTime: 'yyyy-MM-dd HH:mm:ss') || '—' }}
           </td>
         </ng-container>
         <ng-container matColumnDef="triggerType">

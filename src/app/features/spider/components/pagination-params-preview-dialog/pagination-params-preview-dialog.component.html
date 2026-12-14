@@ -42,10 +42,14 @@
               }}
             </td>
             <td class="text-nowrap">
-              {{ (item.lastSuccessTime | date: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
+              {{
+                (item.lastSuccessTime | dateTime: 'yyyy-MM-dd HH:mm:ss') ?? '—'
+              }}
             </td>
             <td class="text-nowrap">
-              {{ (item.nextUpdateTime | date: 'yyyy-MM-dd HH:mm:ss') ?? '—' }}
+              {{
+                (item.nextUpdateTime | dateTime: 'yyyy-MM-dd HH:mm:ss') ?? '—'
+              }}
             </td>
           </tr>
         }

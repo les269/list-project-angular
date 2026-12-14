@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,6 +16,7 @@ import {
 } from '../../../features/setting/model';
 import { HostCredentialDialogService } from '../../../features/setting/services/host-credential-dialog.service';
 import { NotificationStore } from '../../stores/notification.store';
+import { DateTimePipe } from '../../../shared/util/util.pipe';
 
 @Component({
   selector: 'app-notification-menu',
@@ -24,7 +24,7 @@ import { NotificationStore } from '../../stores/notification.store';
   templateUrl: './notification-menu.component.html',
   styleUrl: './notification-menu.component.scss',
   imports: [
-    DatePipe,
+    DateTimePipe,
     MatBadgeModule,
     MatButtonModule,
     MatIconModule,

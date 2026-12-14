@@ -787,6 +787,7 @@
     "startTime": "開始時間",
     "startTimeHint": "選填，未填寫時從現在開始計算",
     "timeZone": "時區",
+    "systemTimeZone": "系統時區",
     "forceRunOnStartup": "啟動時執行",
     "nextRunTime": "下次執行",
     "lastRunTime": "上次執行",
@@ -794,13 +795,13 @@
     "runNow": "立即執行",
     "preview": "預覽排程",
     "noNextRunTime": "沒有後續執行時間",
+    "previewTimeZone": "顯示時區：",
     "triggerType": "觸發方式",
     "message": "訊息",
     "logStartTime": "開始時間",
     "logEndTime": "結束時間",
     "taskTypeRequired": "請選擇任務類型",
     "scheduleTypeRequired": "請選擇排程方式",
-    "timeZoneRequired": "請輸入時區",
     "intervalUnitRequired": "請選擇間隔單位",
     "intervalValueMin": "間隔需為大於 0 的整數",
     "delayValueMin": "延遲需為 0 以上的整數",
@@ -837,7 +838,9 @@
   },
   "settingGeneral": {
     "language": "語言",
-    "languageHint": "切換後立即套用，並保存在此瀏覽器。"
+    "languageHint": "切換後立即套用，並保存在此瀏覽器。",
+    "systemTimeZone": "系統時區",
+    "systemTimeZoneHint": "畫面上的時間以此時區顯示。修改後，沒有設定時區的排程，實際執行時間會改變。"
   },
   "database": {
     "configId": "設定ID",
@@ -1098,6 +1101,7 @@
     "SQLITE_BACKUP_FIXED_TARGET_INVALID": "isFixed 時 configId 只能是 {{allowed}}: {{configId}}",
     "SQLITE_BACKUP_NOT_SQLITE": "只支援備份 SQLite 資料庫: {{configId}}",
     "SQLITE_BACKUP_JDBC_URL_INVALID": "SQLite JDBC URL 不正確: {{jdbcUrl}}",
+    "SYSTEM_TIME_ZONE_INVALID": "系統時區的值不正確: {{value}}",
     "DATABASE_CONFIG_NOT_FOUND": "找不到資料庫設定: {{configId}}",
     "HOST_REQUIRED": "host 不可為空",
     "URL_INVALID": "url 格式錯誤: {{url}}",
