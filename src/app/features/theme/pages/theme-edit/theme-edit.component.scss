@@ -125,7 +125,125 @@
   }
 }
 
+// 區塊導覽：寬螢幕顯示於內容左緣外側；寬度不足時收合為左上方固定的 list icon，點擊後展開於其下方
+.section-nav {
+  position: fixed;
+  top: calc(
+    var(--header-height) + var(--app-space-2) + 40px + var(--app-space-1)
+  );
+  left: var(--app-space-2);
+  // 低於 sidenav 遮罩（z-index 980）
+  z-index: 900;
+  display: none;
+  flex-direction: column;
+  gap: var(--app-space-1);
+  max-width: 180px;
+  max-height: calc(
+    100vh - var(--header-height) - 40px - var(--app-space-2) *
+      2 - var(--app-space-1)
+  );
+  padding: var(--app-space-2);
+  overflow-y: auto;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-sm);
+
+  &.open {
+    display: flex;
+  }
+}
+
+.section-nav-toggle {
+  position: fixed;
+  top: calc(var(--header-height) + var(--app-space-2));
+  left: var(--app-space-2);
+  // 低於 sidenav 遮罩（z-index 980），開啟側邊欄時不會浮在上方
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--app-text-primary);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-radius-sm);
+  box-shadow: var(--app-shadow-sm);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--app-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+// 預留左上方按鈕空間（left space-2 + 寬 40px + 間距 space-2，扣除頁面 padding 24px），避免蓋住返回按鈕
+.page-heading {
+  padding-left: calc(40px + var(--app-space-2) * 2 - var(--app-space-6));
+}
+
+// 左側需容納導覽寬度（內容 max-width 1280px，兩側各留約 160px）
+@media (min-width: 1600px) {
+  .section-nav-toggle {
+    display: none;
+  }
+
+  .page-heading {
+    padding-left: 0;
+  }
+
+  .section-nav {
+    top: calc(var(--header-height) + var(--app-space-6));
+    // fixed 的 50% 為視窗寬度中心，推到內容左緣外 space-3
+    right: calc(50% + 640px - var(--app-space-6) + var(--app-space-3));
+    left: auto;
+    display: flex;
+    max-height: calc(100vh - var(--header-height) - var(--app-space-6) * 2);
+  }
+}
+
+.section-nav-link {
+  padding: var(--app-space-1) var(--app-space-3);
+  color: var(--app-text-secondary);
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--app-radius-sm) var(--app-radius-sm) 0;
+  font: inherit;
+  font-size: var(--app-font-size-sm);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--app-text-primary);
+    background: var(--app-hover-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    color: var(--app-primary);
+    font-weight: 500;
+    border-left-color: var(--app-primary);
+  }
+}
+
 @media (max-width: 600px) {
+  // 頁面 padding 縮為 16px，預留空間同步調整
+  .page-heading {
+    padding-left: calc(40px + var(--app-space-2) * 2 - var(--app-space-4));
+  }
+
   .theme-edit-page,
   .form-panel {
     padding: var(--app-space-4);

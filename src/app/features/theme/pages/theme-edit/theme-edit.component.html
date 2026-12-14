@@ -6,6 +6,35 @@
     <h2 id="theme-header-title">{{ 'themeHeader.headline' | translate }}</h2>
   </div>
 
+  <!-- 窄螢幕：左上方固定的 list icon，點擊展開區塊導覽 -->
+  <button
+    type="button"
+    class="section-nav-toggle"
+    [attr.aria-label]="'themeHeader.sectionNav' | translate"
+    [attr.aria-expanded]="isSectionNavOpen()"
+    aria-controls="theme-section-nav"
+    (click)="toggleSectionNav()">
+    <mat-icon>format_list_bulleted</mat-icon>
+  </button>
+
+  <!-- 區塊導覽：寬螢幕固定在內容左緣外側；窄螢幕由 list icon 展開 -->
+  <nav
+    id="theme-section-nav"
+    class="section-nav"
+    [class.open]="isSectionNavOpen()"
+    [attr.aria-label]="'themeHeader.sectionNav' | translate">
+    @for (item of sectionNavItems(); track item.id) {
+      <button
+        type="button"
+        class="section-nav-link"
+        [class.active]="activeSectionId() === item.id"
+        [attr.aria-current]="activeSectionId() === item.id ? 'location' : null"
+        (click)="scrollToSection(item.id)">
+        {{ item.label | translate }}
+      </button>
+    }
+  </nav>
+
   <section class="form-panel" aria-labelledby="theme-header-title">
     <div class="form-grid">
       <app-signal-field

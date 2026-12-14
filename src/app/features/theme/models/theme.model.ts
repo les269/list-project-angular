@@ -217,3 +217,8 @@ export interface ThemeHiddenTO {
   headerId: string;
   updatedTime?: string;
 }
+/** 主題編輯頁的區塊導覽項目，id 對應各區塊標題元素 */
+export interface ThemeSectionNavItem {
+  id: string;
+  label: string;
+}

@@ -219,6 +219,7 @@
   },
   "themeHeader": {
     "headline": "主題設定",
+    "sectionNav": "設定區塊導覽",
     "name": "主題名稱",
     "version": "版本",
     "title": "標題",
