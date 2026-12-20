@@ -125,12 +125,12 @@ export class ValuePipelineFormService {
 
   createTimeFormatOption(data?: Partial<TimeFormatOption>) {
     return {
-      format: data?.format ?? 'YYYY-MM-dd HH:mm:ss',
+      format: data?.format ?? 'yyyy-MM-dd HH:mm:ss',
       timezones: data?.timezones ?? this.currentTimezones(),
       // 後端為空時視為 UTC，前端明確帶 UTC，避免送出空字串 enum
       sourceTimezones: data?.sourceTimezones ?? Timezones.UTC,
       skipTimezoneConversion: data?.skipTimezoneConversion ?? false,
-      formatParsed: data?.formatParsed ?? 'YYYY-MM-dd HH:mm:ss',
+      formatParsed: data?.formatParsed ?? 'yyyy-MM-dd HH:mm:ss',
     };
   }
 

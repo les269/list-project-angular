@@ -202,11 +202,11 @@ URL 執行與主鍵執行的規則不同：
 
 ## 時間參數與目前限制
 
-`CURRENT_TIME` 使用 Java `DateTimeFormatter` 產生指定時區的時間字串；一般日期時間可使用 `uuuu-MM-dd HH:mm:ss`。前端目前預設的 `YYYY-MM-dd HH:mm:ss` 中，`Y` 是週曆年，跨年附近可能與一般年份不同，需手動檢查。
+`CURRENT_TIME` 使用 Java `DateTimeFormatter` 產生指定時區的時間字串；一般日期時間可使用 `uuuu-MM-dd HH:mm:ss`。前端新增步驟的預設值為 `yyyy-MM-dd HH:mm:ss`；較早儲存的設定可能仍是 `YYYY-MM-dd HH:mm:ss`，其中 `Y` 是週曆年，跨年附近會輸出錯誤年份，也無法用來解析日期，需手動改為小寫 `yyyy`。
 
 `n` 是秒內奈秒，`N` 是當天奈秒，`A` 是當天毫秒；都不是 `1795550130713` 這類 Unix 毫秒時間戳記。依後端最新補充，`CALCULATE` 支援 `#nowMillis()`；初次核對的 GitHub 版本與舊計算指南沒有這個函式，使用前需確認部署版本。
 
-`INITIAL_KEYS` 的前端名稱是「獲得初始主鍵陣列」，屬於 pipeline 類型。初次核對的 GitHub 版本只有 enum；後端最新回覆已補上實作，讀取最初主鍵清單，可跨步驟及在 `EXTRACT_OBJECTS` 子欄位使用。URL 執行與離線預覽未提供主鍵，輸出為 `[]`。使用時需先確認部署版本已包含這次變更。
+`INITIAL_KEYS` 的前端名稱是「讀取初始主鍵」，屬於 pipeline 類型。初次核對的 GitHub 版本只有 enum；後端最新回覆已補上實作，讀取最初主鍵清單，可跨步驟及在 `EXTRACT_OBJECTS` 子欄位使用。URL 執行與離線預覽未提供主鍵，輸出為 `[]`。使用時需先確認部署版本已包含這次變更。
 
 ### 在第一個 HTTP 請求前產生 time
 

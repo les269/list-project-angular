@@ -1,10 +1,19 @@
-<button
-  type="button"
-  class="btn btn-outline-primary btn-sm mb-2"
-  [disabled]="fields()().disabled()"
-  (click)="onAdd()">
-  + {{ 'pipeline.addPipeline' | translate }}
-</button>
+<div class="d-flex align-items-center gap-3 mb-2">
+  <button
+    type="button"
+    class="btn btn-outline-primary btn-sm"
+    [disabled]="fields()().disabled()"
+    (click)="onAdd()">
+    + {{ 'pipeline.addPipeline' | translate }}
+  </button>
+  <a
+    class="small"
+    href="https://github.com/les269/listProjectBackend/blob/master/docs/value-pipeline-manual.md"
+    target="_blank"
+    rel="noopener noreferrer">
+    {{ 'pipeline.manual' | translate }}
+  </a>
+</div>
 <div
   cdkDropList
   [cdkDropListData]="rows()"
@@ -32,7 +41,7 @@
         <div class="d-flex gap-2">
           <select
             [formField]="pipeline.type"
-            class="form-select"
+            class="form-select w-auto flex-shrink-0"
             [class.is-invalid]="!isPipelineCompatible(pipelineType, mode())"
             [attr.aria-invalid]="!isPipelineCompatible(pipelineType, mode())">
             @if (!isPipelineCompatible(pipelineType, mode())) {
@@ -40,10 +49,14 @@
                 {{ 'pipeline.' + pipelineType | translate }}
               </option>
             }
-            @for (type of typeOptions(); track type) {
-              <option [value]="type">
-                {{ 'pipeline.' + type | translate }}
-              </option>
+            @for (group of typeGroups(); track group.key) {
+              <optgroup [label]="'pipeline.group.' + group.key | translate">
+                @for (type of group.types; track type) {
+                  <option [value]="type">
+                    {{ 'pipeline.' + type | translate }}
+                  </option>
+                }
+              </optgroup>
             }
           </select>
           @if (!isPipelineCompatible(pipelineType, mode())) {
@@ -288,11 +301,13 @@
               <input
                 class="form-control"
                 [formField]="pipeline.timeFormat.formatParsed"
+                [placeholder]="'pipeline.formatParsed' | translate"
                 [matTooltip]="'pipeline.formatParsed' | translate"
                 trimOnBlur />
               <input
                 class="form-control"
                 [formField]="pipeline.timeFormat.format"
+                [placeholder]="'pipeline.formatTo' | translate"
                 [matTooltip]="'pipeline.formatTo' | translate"
                 trimOnBlur />
             </div>
@@ -425,11 +440,13 @@
                 <input
                   class="form-control"
                   [formField]="pipeline.calculateConfig.expression"
+                  [placeholder]="'pipeline.expressionPH' | translate"
                   [matTooltip]="'pipeline.expressionPH' | translate"
                   trimOnBlur />
                 <input
                   class="form-control"
                   [formField]="pipeline.calculateConfig.defaultValue"
+                  [placeholder]="'pipeline.defaultValuePH' | translate"
                   [matTooltip]="'pipeline.defaultValuePH' | translate"
                   trimOnBlur />
                 <a
@@ -447,6 +464,7 @@
               <input
                 class="form-control"
                 [formField]="pipeline.fetchCookieName"
+                [placeholder]="'pipeline.fetchCookieTip' | translate"
                 [matTooltip]="'pipeline.fetchCookieTip' | translate"
                 trimOnBlur />
             </div>
@@ -457,6 +475,7 @@
               <input
                 class="form-control"
                 [formField]="pipeline.fetchHeaderName"
+                [placeholder]="'pipeline.fetchHeaderTip' | translate"
                 [matTooltip]="'pipeline.fetchHeaderTip' | translate"
                 trimOnBlur />
             </div>
@@ -467,6 +486,7 @@
               <input
                 class="form-control"
                 [formField]="pipeline.fetchCurrentDataKey"
+                [placeholder]="'pipeline.fetchCurrentDataKeyTip' | translate"
                 [matTooltip]="'pipeline.fetchCurrentDataKeyTip' | translate"
                 trimOnBlur />
             </div>
@@ -481,6 +501,9 @@
           (click)="onDelete($index)">
           <mat-icon>delete</mat-icon>
         </button>
+      </div>
+      <div class="form-text pipeline-desc">
+        {{ 'pipeline.desc.' + pipelineType | translate }}
       </div>
     </div>
   }

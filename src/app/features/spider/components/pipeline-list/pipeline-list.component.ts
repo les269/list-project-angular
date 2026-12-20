@@ -31,7 +31,10 @@ import {
   ZhConverterUtilType,
 } from '../../model';
 import { ValuePipelineFormService } from '../../services';
-import { isPipelineCompatible } from '../../model/pipeline-mode';
+import {
+  isPipelineCompatible,
+  pipelineTypeGroups,
+} from '../../model/pipeline-mode';
 import { GenericTableComponent } from '../../../../core/components/generic-table/generic-table.component';
 import {
   GenericColumnType,
@@ -94,10 +97,13 @@ export class PipelineListComponent {
 
   readonly fields = input.required<FieldTree<ValuePipeline[]>>();
   readonly mode = input<ExtractionRuleMode>();
-  readonly typeOptions = computed(() =>
-    Object.values(ValuePipelineType).filter(type =>
-      isPipelineCompatible(type, this.mode())
-    )
+  readonly typeGroups = computed(() =>
+    pipelineTypeGroups.map(group => ({
+      ...group,
+      types: group.types.filter(type =>
+        isPipelineCompatible(type, this.mode())
+      ),
+    }))
   );
   readonly isPipelineCompatible = isPipelineCompatible;
   readonly replaceValueMapList = input<ReplaceValueMap[]>([]);
