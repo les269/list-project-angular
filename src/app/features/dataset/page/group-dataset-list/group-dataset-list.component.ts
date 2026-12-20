@@ -28,6 +28,8 @@ import { MessageBoxService } from '../../../../core/services/message-box.service
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { DateTimePipe } from '../../../../shared/util/util.pipe';
+import { DeleteGroupDatasetDataListComponent } from '../../components/delete-group-dataset-data-list/delete-group-dataset-data-list.component';
+import { filter, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-group-dataset-list',
@@ -185,6 +187,30 @@ export class GroupDatasetListComponent implements OnInit, AfterViewInit {
     this.groupDatasetService
       .refreshGroupDataset(element.groupName)
       .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
+  }
+
+  /** API 須全部成功，並會刪除 API 已不回傳的資料，送出前先確認 */
+  onForceRefresh(element: GroupDataset) {
+    this.messageBoxService
+      .openI18N('msg.sureForceRefreshGroupData', {
+        params: { name: element.groupName },
+      })
+      .pipe(
+        filter(result => isNotBlank(result)),
+        switchMap(() =>
+          this.groupDatasetService.refreshGroupDataset(element.groupName, true)
+        )
+      )
+      .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
+  }
+
+  onDeleteDataList(e: GroupDataset) {
+    this.matDialog.open(DeleteGroupDatasetDataListComponent, {
+      data: { groupName: e.groupName },
+      width: '560px',
+      maxWidth: 'calc(100vw - 32px)',
+      autoFocus: 'textarea',
+    });
   }
 
   applyFilter(event: Event) {

@@ -51,14 +51,35 @@ export class DatasetService {
   deleteDataset(name: string): Observable<void> {
     return this.http.delete<void>(`/dataset/delete?name=${name}`);
   }
-  /** 背景刷新，立即回傳任務；資料於任務結束後另行查詢 */
-  refreshData(name: string): Observable<SpiderJob> {
-    return this.http.get<SpiderJob>(`/dataset/refresh?name=${name}`);
+  /**
+   * 背景刷新，立即回傳任務；資料於任務結束後另行查詢。
+   * force=false 只爬群組資料中尚未存在的主鍵；force=true 重爬此 Dataset 的所有主鍵。
+   */
+  refreshData(name: string, force = false): Observable<SpiderJob> {
+    return this.http.get<SpiderJob>(
+      `/dataset/refresh?name=${encodeURIComponent(name)}&force=${force}`
+    );
   }
 
-  /** 每個 Dataset 各建立一個背景任務 */
-  refreshDataByNameList(nameList: Partial<string[]>): Observable<SpiderJob[]> {
-    return this.http.post<SpiderJob[]>(`/dataset/name-list/refresh`, nameList);
+  /** 每個 Dataset 各建立一個背景任務；force 規則同 refreshData */
+  refreshDataByNameList(
+    nameList: Partial<string[]>,
+    force = false
+  ): Observable<SpiderJob[]> {
+    return this.http.post<SpiderJob[]>(
+      `/dataset/name-list/refresh?force=${force}`,
+      nameList
+    );
+  }
+
+  /**
+   * 刷新群組內的 Dataset，單一背景任務。
+   * force=false 只重組 all 類型且不爬取；force=true 群組內所有類型都重爬並重建清單，但不會先更新分頁清單。
+   */
+  refreshDataByGroup(groupName: string, force = false): Observable<SpiderJob> {
+    return this.http.get<SpiderJob>(
+      `/dataset/group/refresh?groupName=${encodeURIComponent(groupName)}&force=${force}`
+    );
   }
 
   quickRefreshDataset(req: DatasetQuickRefreshTO): Observable<any> {

@@ -153,6 +153,21 @@
               mat-icon-button
               class="row-action"
               [attr.aria-label]="
+                ('g.forceRefresh' | translate) + ' ' + element.name
+              "
+              [matTooltip]="'g.forceRefresh' | translate"
+              [disabled]="
+                isRefreshing() ||
+                spiderJobStore.isLocked([jobLock.dataset(element.name)])
+              "
+              (click)="onForceRefresh(element)">
+              <mat-icon>restart_alt</mat-icon>
+            </button>
+            <button
+              type="button"
+              mat-icon-button
+              class="row-action"
+              [attr.aria-label]="
                 ('dataset.editGroupData' | translate) + ' ' + element.name
               "
               [matTooltip]="'dataset.editGroupData' | translate"

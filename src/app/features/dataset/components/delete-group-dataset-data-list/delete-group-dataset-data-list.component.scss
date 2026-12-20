@@ -1,0 +1,29 @@
+@use '../../../../../styles/editor-dialog' as dialog;
+
+@include dialog.layout;
+
+.field-label {
+  display: block;
+  margin-bottom: var(--app-space-2);
+  color: var(--app-text-secondary);
+}
+
+.prime-key-input {
+  font-family: var(--app-font-family-mono, monospace);
+  resize: vertical;
+}
+
+.parse-summary {
+  margin: var(--app-space-2) 0 0;
+  color: var(--app-text-secondary);
+}
+
+.dialog-button-danger {
+  color: #b42318;
+  border-color: #f1b4ae;
+
+  &:hover:not(:disabled) {
+    background: #fee2e2;
+    border-color: #dc8279;
+  }
+}

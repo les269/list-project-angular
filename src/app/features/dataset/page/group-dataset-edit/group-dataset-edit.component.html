@@ -87,6 +87,18 @@
           {{ 'dataset.groupDatasets' | translate }}
         </h3>
         <div class="section-body">
+          <div class="group-refresh-actions">
+            <button
+              type="button"
+              class="page-button"
+              [disabled]="groupRefreshLocked() || datasets().length === 0"
+              (click)="onForceRefreshGroupDatasets()">
+              {{ 'dataset.forceRefreshGroupDatasets' | translate }}
+            </button>
+            <p class="helper-text">
+              {{ 'dataset.forceRefreshGroupDatasetsDesc' | translate }}
+            </p>
+          </div>
           <app-dataset-list-table
             [datasets]="datasets()"
             [refreshing]="isRefreshing()"
@@ -95,6 +107,7 @@
             (edit)="onEditDataset($event)"
             (copyDataset)="onCopyDataset($event)"
             (refresh)="onRefreshDataset($event)"
+            (forceRefresh)="onForceRefreshDataset($event)"
             (delete)="onDeleteDataset($event)" />
         </div>
       </section>

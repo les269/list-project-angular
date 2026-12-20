@@ -121,6 +121,15 @@ export class GroupDatasetEditComponent {
           )
       )
   );
+  // 群組刷新會佔用群組鎖與底下所有 Dataset 的鎖，任一被佔用即停用
+  readonly groupRefreshLocked = computed(
+    () =>
+      this.isRefreshing() ||
+      this.lockedDatasetNames().size > 0 ||
+      this.spiderJobStore.isLocked([
+        SPIDER_JOB_LOCK.group(this.groupDatasetName() ?? ''),
+      ])
+  );
 
   // form
   readonly formModel = signal({
@@ -307,6 +316,34 @@ export class GroupDatasetEditComponent {
       .refreshData(dataset.name)
       .pipe(finalize(() => this.isRefreshing.set(false)))
       // 背景執行，結束後由通知告知結果
+      .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
+  }
+
+  /** 重爬此 Dataset 的所有主鍵，可能耗時較久，送出前先確認 */
+  onForceRefreshDataset(dataset: Dataset) {
+    this.messageBoxService
+      .openI18N('msg.sureForceRefreshDataset', {
+        params: { name: dataset.name },
+      })
+      .pipe(
+        filter(result => isNotBlank(result)),
+        switchMap(() => this.datasetService.refreshData(dataset.name, true))
+      )
+      .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
+  }
+
+  /** 群組內所有類型的 Dataset 都重爬並重建清單；不會先更新分頁清單 */
+  onForceRefreshGroupDatasets() {
+    const groupName = this.groupDatasetName();
+    if (!groupName) return;
+    this.messageBoxService
+      .openI18N('msg.sureForceRefreshGroupDatasets', {
+        params: { name: groupName },
+      })
+      .pipe(
+        filter(result => isNotBlank(result)),
+        switchMap(() => this.datasetService.refreshDataByGroup(groupName, true))
+      )
       .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
   }
 

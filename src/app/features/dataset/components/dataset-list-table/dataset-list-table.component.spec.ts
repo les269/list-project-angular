@@ -81,17 +81,19 @@ it('依欄位排序，取消排序時回到原始順序', async () => {
   expect(rowNames()).toEqual(['beta', 'alpha', 'gamma']);
 });
 
-it('新增、編輯、複製、重新整理、刪除只送出事件，重新整理中停用按鈕', async () => {
+it('新增、編輯、複製、重新整理、強制刷新、刪除只送出事件，重新整理中停用按鈕', async () => {
   const { fixture, component, host } = await setup();
   const add = vi.fn();
   const edit = vi.fn();
   const copy = vi.fn();
   const refresh = vi.fn();
+  const forceRefresh = vi.fn();
   const remove = vi.fn();
   component.add.subscribe(add);
   component.edit.subscribe(edit);
   component.copyDataset.subscribe(copy);
   component.refresh.subscribe(refresh);
+  component.forceRefresh.subscribe(forceRefresh);
   component.delete.subscribe(remove);
 
   host
@@ -101,19 +103,23 @@ it('新增、編輯、複製、重新整理、刪除只送出事件，重新整�
     host.querySelectorAll<HTMLButtonElement>(
       'tr[mat-row]:first-of-type .row-action'
     );
-  const [editButton, copyButton, refreshButton, deleteButton] = buttons();
+  const [editButton, copyButton, refreshButton, forceButton, deleteButton] =
+    buttons();
   editButton.click();
   copyButton.click();
   refreshButton.click();
+  forceButton.click();
   deleteButton.click();
 
   expect(add).toHaveBeenCalledTimes(1);
   expect(edit).toHaveBeenCalledWith(datasets[0]);
   expect(copy).toHaveBeenCalledWith(datasets[0]);
   expect(refresh).toHaveBeenCalledWith(datasets[0]);
+  expect(forceRefresh).toHaveBeenCalledWith(datasets[0]);
   expect(remove).toHaveBeenCalledWith(datasets[0]);
 
   fixture.componentRef.setInput('refreshing', true);
   await fixture.whenStable();
   expect(buttons()[2].disabled).toBe(true);
+  expect(buttons()[3].disabled).toBe(true);
 });

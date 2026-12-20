@@ -20,6 +20,7 @@ import { MessageBoxService } from '../../../../core/services/message-box.service
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { DateTimePipe } from '../../../../shared/util/util.pipe';
+import { filter, switchMap } from 'rxjs';
 
 /** 群組標題列，資料列則直接使用 Dataset */
 interface DatasetGroupRow {
@@ -231,6 +232,16 @@ export class DatasetListComponent implements OnInit {
         this.isRefreshing.set(false);
       }
     );
+  }
+  /** 重爬此 Dataset 的所有主鍵，可能耗時較久，送出前先確認 */
+  onForceRefresh(e: Dataset) {
+    this.messageBoxService
+      .openI18N('msg.sureForceRefreshDataset', { params: { name: e.name } })
+      .pipe(
+        filter(result => isNotBlank(result)),
+        switchMap(() => this.datasetService.refreshData(e.name, true))
+      )
+      .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
   }
   onEditDatasetData(e: Dataset) {
     this.matDialog.open(EditGroupDatasetDataComponent, {

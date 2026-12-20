@@ -91,6 +91,18 @@
           <button
             type="button"
             mat-icon-button
+            class="row-action"
+            [disabled]="refreshing() || lockedNames().has(dataset.name)"
+            [attr.aria-label]="
+              ('g.forceRefresh' | translate) + ' ' + dataset.name
+            "
+            [matTooltip]="'g.forceRefresh' | translate"
+            (click)="forceRefresh.emit(dataset)">
+            <mat-icon>restart_alt</mat-icon>
+          </button>
+          <button
+            type="button"
+            mat-icon-button
             class="row-action row-action-danger"
             [attr.aria-label]="('g.delete' | translate) + ' ' + dataset.name"
             [matTooltip]="'g.delete' | translate"

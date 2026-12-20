@@ -58,6 +58,17 @@ export class GroupDatasetDataService {
     );
   }
 
+  /** 批次刪除群組資料，回傳實際刪除筆數；後端會去除重複主鍵，空陣列回傳 0 */
+  deleteGroupDatasetDataList(
+    groupName: string,
+    primeValueList: string[]
+  ): Observable<number> {
+    return this.http.post<number>(
+      `${this.prefix}/delete-list?groupName=${encodeURIComponent(groupName)}`,
+      primeValueList
+    );
+  }
+
   deleteGroupDatasetDataForImage(
     groupName: string,
     primeValue: string

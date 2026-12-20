@@ -10,7 +10,7 @@ import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 type SortColumn = 'name' | 'filterType' | 'updatedTime';
 
-/** dataset 清單，提供過濾與排序；新增／編輯／複製／重新整理／刪除交由父層處理 */
+/** dataset 清單，提供過濾與排序；新增／編輯／複製／重新整理／強制刷新／刪除交由父層處理 */
 @Component({
   selector: 'app-dataset-list-table',
   imports: [
@@ -39,6 +39,8 @@ export class DatasetListTableComponent {
   // 不可命名為 copy：會與原生 copy 事件（Ctrl+C）衝突，在元件內複製文字時誤觸發
   readonly copyDataset = output<Dataset>();
   readonly refresh = output<Dataset>();
+  /** 強制刷新（重爬所有主鍵），確認框由父層處理 */
+  readonly forceRefresh = output<Dataset>();
   readonly delete = output<Dataset>();
 
   readonly filterValue = signal('');

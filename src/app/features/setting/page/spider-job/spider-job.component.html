@@ -67,6 +67,11 @@
           <span [class.message-error]="element.status === 'FAILED'">{{
             element.message ?? '—'
           }}</span>
+          @if (isPartialSavedFailure(element)) {
+            <div class="cell-sub">
+              {{ 'spiderJob.partialSavedHint' | translate }}
+            </div>
+          }
         </td>
       </ng-container>
 

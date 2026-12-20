@@ -1,0 +1,41 @@
+<h2 mat-dialog-title class="dialog-title">
+  {{ 'title.deleteGroupDatasetDataList' | translate }}
+</h2>
+<mat-dialog-content class="dialog-content">
+  <p class="form-hint">
+    {{ 'dataset.deleteGroupDatasetDataListDesc' | translate }}
+  </p>
+  <label class="field-label" for="prime-key-list-input">
+    {{ 'dataset.primeKeyList' | translate }}
+  </label>
+  <textarea
+    id="prime-key-list-input"
+    class="form-control prime-key-input"
+    rows="10"
+    placeholder='["key1", "key2"]'
+    [disabled]="isProcessing()"
+    [value]="text()"
+    (input)="onInput($event)"></textarea>
+  <p class="parse-summary" role="status">
+    {{
+      'dataset.primeKeyListCount'
+        | translate: { groupName: data.groupName, count: primeKeyList().length }
+    }}
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions class="dialog-actions" [attr.aria-busy]="isProcessing()">
+  <button
+    type="button"
+    class="dialog-button"
+    mat-dialog-close
+    [disabled]="isProcessing()">
+    {{ 'g.cancel' | translate }}
+  </button>
+  <button
+    type="button"
+    class="dialog-button dialog-button-danger"
+    [disabled]="primeKeyList().length === 0 || isProcessing()"
+    (click)="ok()">
+    {{ 'g.delete' | translate }}
+  </button>
+</mat-dialog-actions>

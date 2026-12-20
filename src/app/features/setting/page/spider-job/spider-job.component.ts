@@ -11,12 +11,21 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
-import { SpiderJob } from '../../../spider/model/spider-job.model';
+import {
+  SpiderJob,
+  SpiderJobStatus,
+  SpiderJobType,
+} from '../../../spider/model/spider-job.model';
 import { SpiderJobService } from '../../../spider/services/spider-job.service';
 import { DateTimePipe } from '../../../../shared/util/util.pipe';
 
 /** 一次查詢的筆數上限，後端最多 200 筆 */
 const LATEST_LIMIT = 200;
+/** 中途失敗時已爬取的部分仍會保存的任務類型；GROUP_DATASET 強制刷新失敗時資料不變更，不在此列 */
+const PARTIAL_SAVED_JOB_TYPES: ReadonlySet<SpiderJobType> = new Set([
+  SpiderJobType.DATASET,
+  SpiderJobType.DATASET_GROUP,
+]);
 
 @Component({
   selector: 'app-spider-job',
@@ -60,5 +69,12 @@ export class SpiderJobComponent {
     effect(() => {
       this.dataSource.data = this.rows();
     });
+  }
+
+  isPartialSavedFailure(job: SpiderJob): boolean {
+    return (
+      job.status === SpiderJobStatus.FAILED &&
+      PARTIAL_SAVED_JOB_TYPES.has(job.jobType)
+    );
   }
 }

@@ -102,6 +102,20 @@
                 (click)="onRefresh(element)">
                 <mat-icon>loop</mat-icon>
               </button>
+              <button
+                type="button"
+                mat-icon-button
+                class="row-action"
+                [attr.aria-label]="
+                  ('g.forceRefresh' | translate) + ' ' + element.groupName
+                "
+                [matTooltip]="'g.forceRefresh' | translate"
+                [disabled]="
+                  spiderJobStore.isLocked([jobLock.group(element.groupName)])
+                "
+                (click)="onForceRefresh(element)">
+                <mat-icon>restart_alt</mat-icon>
+              </button>
             }
             <button
               type="button"
@@ -128,6 +142,19 @@
               [matTooltip]="'dataset.editGroupData' | translate"
               (click)="onEditDatasetData(element)">
               <mat-icon>design_services</mat-icon>
+            </button>
+            <button
+              type="button"
+              mat-icon-button
+              class="row-action row-action-danger"
+              [attr.aria-label]="
+                ('title.deleteGroupDatasetDataList' | translate) +
+                ' ' +
+                element.groupName
+              "
+              [matTooltip]="'title.deleteGroupDatasetDataList' | translate"
+              (click)="onDeleteDataList(element)">
+              <mat-icon>delete_sweep</mat-icon>
             </button>
             <button
               type="button"
