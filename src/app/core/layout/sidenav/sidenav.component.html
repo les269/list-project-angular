@@ -3,7 +3,8 @@
   [class.sidenav-display]="openSidenav()"
   [inert]="!openSidenav()"
   [attr.aria-label]="'sidenav.label' | translate"
-  (keydown.escape)="close()">
+  (keydown.escape)="onEscape()"
+  (scroll)="closeDatasetMenu()">
   <div class="menu-section">
     @for (route of routes; track route.path) {
       <a
@@ -29,16 +30,76 @@
           {{ 'themeHeader.' + type.key | translate }}
         </h2>
         @for (item of list()[type.value]; track $index) {
-          <a
-            class="menu-item"
-            [routerLink]="navigateList(item)"
-            [queryParams]="layoutStore.getQueryParamsByHeader(item)"
-            routerLinkActive="menu-item-active"
-            [routerLinkActiveOptions]="pageMatchOptions"
-            ariaCurrentWhenActive="page"
-            (click)="close()">
-            <span class="menu-label">{{ item.title | translate }}</span>
-          </a>
+          @let datasets = layoutStore.getDatasetsByHeader(item);
+          @let isMenuOpen = datasetMenu()?.origin === origin;
+          <div
+            class="theme-row"
+            cdkOverlayOrigin
+            #origin="cdkOverlayOrigin"
+            (pointerenter)="onThemeEnter($event, item, origin)"
+            (pointerleave)="onHoverLeave($event)">
+            <a
+              class="menu-item"
+              [class.menu-item-with-toggle]="datasets.length > 1"
+              [class.menu-item-open]="isMenuOpen"
+              [routerLink]="navigateList(item)"
+              [queryParams]="layoutStore.getQueryParamsByHeader(item)"
+              routerLinkActive="menu-item-active"
+              [routerLinkActiveOptions]="pageMatchOptions"
+              ariaCurrentWhenActive="page"
+              (click)="close()">
+              <span class="menu-label">{{ item.title | translate }}</span>
+            </a>
+            @if (datasets.length > 1) {
+              <button
+                type="button"
+                class="dataset-toggle"
+                [attr.aria-label]="
+                  'sidenav.selectDataset'
+                    | translate: { title: item.title | translate }
+                "
+                [attr.aria-expanded]="isMenuOpen"
+                (click)="toggleDatasetMenu($event, item, origin)">
+                <mat-icon aria-hidden="true">chevron_right</mat-icon>
+              </button>
+              <ng-template
+                cdkConnectedOverlay
+                #overlay="cdkConnectedOverlay"
+                [cdkConnectedOverlayOpen]="isMenuOpen"
+                [cdkConnectedOverlayOrigin]="origin"
+                [cdkConnectedOverlayPositions]="datasetMenuPositions"
+                [cdkConnectedOverlayPush]="true"
+                [cdkConnectedOverlayViewportMargin]="8"
+                [cdkConnectedOverlayDisableClose]="true"
+                (attach)="onMenuAttach(overlay)"
+                (overlayKeydown)="onMenuKeydown($event)"
+                (overlayOutsideClick)="closeDatasetMenu()">
+                <nav
+                  class="dataset-menu"
+                  [attr.aria-label]="
+                    'sidenav.selectDataset'
+                      | translate: { title: item.title | translate }
+                  "
+                  (pointerenter)="onMenuEnter()"
+                  (pointerleave)="onHoverLeave($event)">
+                  @for (dataset of datasets; track dataset.seq) {
+                    @let isCurrent = dataset.seq === datasetMenu()?.activeSeq;
+                    <a
+                      class="menu-item"
+                      [class.menu-item-active]="isCurrent"
+                      [attr.aria-current]="isCurrent ? 'true' : null"
+                      [routerLink]="navigateList(item)"
+                      [queryParams]="
+                        layoutStore.getQueryParamsByHeader(item, dataset.seq)
+                      "
+                      (click)="close()">
+                      <span class="menu-label">{{ dataset.label }}</span>
+                    </a>
+                  }
+                </nav>
+              </ng-template>
+            }
+          </div>
         }
       </section>
     }

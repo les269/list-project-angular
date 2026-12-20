@@ -87,6 +87,13 @@ export interface ThemeItemMapping {
   [ThemeItemType.IMAGE]: ThemeImageItem;
 }
 
+/** 後端 ThemeItemMapWithItemTO：主題與項目的綁定，並帶出項目的 json 內容 */
+export type ThemeItemMapWithItem<K extends ThemeItemType> = Omit<
+  ThemeItemMap,
+  'type'
+> &
+  Pick<ThemeItemMapping[K], 'type' | 'json'>;
+
 export interface CopyThemeItemData {
   sourceItemId: string;
   type: ThemeItemType;

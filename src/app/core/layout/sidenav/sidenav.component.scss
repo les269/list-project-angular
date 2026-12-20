@@ -68,7 +68,8 @@
     background-color 150ms ease,
     color 150ms ease;
 
-  &:hover {
+  &:hover,
+  &.menu-item-open {
     background-color: var(--app-hover-bg);
   }
 
@@ -92,9 +93,65 @@
       content: '';
     }
 
-    &:hover {
+    &:hover,
+    &.menu-item-open {
       background-color: var(--app-primary-soft-hover);
     }
+  }
+}
+
+.theme-row {
+  position: relative;
+}
+
+.menu-item-with-toggle {
+  padding-right: 44px;
+}
+
+.dataset-toggle {
+  display: grid;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  place-items: center;
+  width: 40px;
+  padding: 0;
+  color: var(--app-text-secondary);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--app-radius-md);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--app-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+// 高度不超過半個視窗，無論主題在上半或下半部都能完整顯示在右側
+.dataset-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-1);
+  box-sizing: border-box;
+  min-width: 160px;
+  max-width: 260px;
+  max-height: min(400px, calc(50vh - 24px));
+  padding: var(--app-space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-floating);
+
+  .menu-item {
+    flex-shrink: 0;
   }
 }
 

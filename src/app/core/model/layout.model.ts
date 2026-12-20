@@ -1,10 +1,10 @@
+import { CdkOverlayOrigin } from '@angular/cdk/overlay';
 import {
-  ThemeDatasetItem,
   ThemeHeader,
   ThemeHeaderType,
   ThemeHiddenTO,
-  ThemeItemMap,
-  ThemeLabelItem,
+  ThemeItemMapWithItem,
+  ThemeItemType,
 } from '../../features/theme/models';
 
 export interface LayoutState {
@@ -12,8 +12,15 @@ export interface LayoutState {
   title: string;
   list: Record<ThemeHeaderType, ThemeHeader[]>;
   themeHiddenList: ThemeHiddenTO[];
-  themeLabelItemList: ThemeLabelItem[];
-  themeDatasetItemList: ThemeDatasetItem[];
-  themeLabelItemMapList: ThemeItemMap[];
-  themeDatasetItemMapList: ThemeItemMap[];
+  themeLabelItemMapList: ThemeItemMapWithItem<ThemeItemType.LABEL>[];
+  themeDatasetItemMapList: ThemeItemMapWithItem<ThemeItemType.DATASET>[];
+}
+
+/** 側邊欄目前開啟的資料集選單 */
+export interface SidenavDatasetMenu {
+  origin: CdkOverlayOrigin;
+  /** 目前頁面使用的 dataset seq，不在該主題頁面時為 null */
+  activeSeq: number | null;
+  /** 由按鈕開啟時記錄按鈕，用於移動與還原焦點；hover 開啟時為 null */
+  trigger: HTMLElement | null;
 }

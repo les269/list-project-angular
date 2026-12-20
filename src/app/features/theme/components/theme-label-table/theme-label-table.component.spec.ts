@@ -48,7 +48,6 @@ describe('ThemeLabelTableComponent loading', () => {
         {
           provide: LayoutStore,
           useValue: {
-            loadThemeLabelItemList: vi.fn(),
             loadThemeLabelItemMapList: vi.fn(),
           },
         },

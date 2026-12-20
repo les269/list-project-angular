@@ -9,17 +9,17 @@ import {
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import {
+  ThemeDataset,
   ThemeHeader,
   ThemeHeaderType,
   ThemeItemType,
 } from '../../features/theme/models';
 import { LayoutState } from '../model';
 import { computed, inject } from '@angular/core';
-import { getHeaderId, getHeaderIdByHeader } from '../../shared/util/helper';
+import { getHeaderIdByHeader, sortSeq } from '../../shared/util/helper';
 import {
   ThemeHiddenService,
   ThemeItemMapService,
-  ThemeItemService,
   ThemeService,
 } from '../../features/theme/services';
 import { pipe, switchMap, tap } from 'rxjs';
@@ -33,8 +33,6 @@ const initialState: Readonly<LayoutState> = {
     [ThemeHeaderType.table]: [],
   },
   themeHiddenList: [],
-  themeLabelItemList: [],
-  themeDatasetItemList: [],
   themeLabelItemMapList: [],
   themeDatasetItemMapList: [],
 };
@@ -45,15 +43,12 @@ export const LayoutStore = signalStore(
   withProps(() => ({
     themeHiddenService: inject(ThemeHiddenService),
     themeService: inject(ThemeService),
-    themeItemService: inject(ThemeItemService),
     themeItemMapService: inject(ThemeItemMapService),
   })),
   withComputed(
     ({
       list,
       themeHiddenList,
-      themeLabelItemList,
-      themeDatasetItemList,
       themeLabelItemMapList,
       themeDatasetItemMapList,
     }) => ({
@@ -71,84 +66,68 @@ export const LayoutStore = signalStore(
       }),
       sortQueryParams: computed(() => {
         const result: Record<string, string> = {};
-        const sortMap: Record<string, string> = {};
-        for (const label of themeLabelItemList()) {
-          const sort = label.json.find(x => x.isSort);
-          sortMap[label.itemId] = sort?.byKey ?? '';
-        }
         for (const map of themeLabelItemMapList()) {
-          result[map.headerId] = sortMap[map.itemId] ?? '';
+          result[map.headerId] = map.json.find(x => x.isSort)?.byKey ?? '';
         }
         return result;
       }),
       datasetQueryParams: computed(() => {
         const result: Record<string, number> = {};
-        const datasetMap: Record<string, number> = {};
-        for (const item of themeDatasetItemList()) {
-          const defaultDataset = item.json.find(x => x.isDefault);
-          datasetMap[item.itemId] = defaultDataset ? defaultDataset.seq : 1;
-        }
         for (const map of themeDatasetItemMapList()) {
-          result[map.headerId] = datasetMap[map.itemId] ?? 1;
+          result[map.headerId] = map.json.find(x => x.isDefault)?.seq ?? 1;
+        }
+        return result;
+      }),
+      /** 各主題可選擇的資料集，以 headerId 為 key */
+      datasetsByHeaderId: computed(() => {
+        const result: Record<string, ThemeDataset[]> = {};
+        for (const map of themeDatasetItemMapList()) {
+          result[map.headerId] = [...map.json].sort(sortSeq);
         }
         return result;
       }),
     })
   ),
   withMethods(
-    ({
-      themeHiddenService,
-      themeService,
-      themeItemService,
-      themeItemMapService,
-      ...store
-    }) => {
+    ({ themeHiddenService, themeService, themeItemMapService, ...store }) => {
       const loadHiddenList = rxMethod<void>(
         pipe(
           switchMap(() => themeHiddenService.getAll()),
           tap(themeHiddenList => patchState(store, { themeHiddenList }))
         )
       );
+      const loadThemes = rxMethod<void>(
+        pipe(
+          switchMap(() => themeService.getAllThemeMapType()),
+          tap(list => patchState(store, { list }))
+        )
+      );
+      const loadThemeLabelItemMapList = rxMethod<void>(
+        pipe(
+          switchMap(() =>
+            themeItemMapService.getThemeItemMapWithItem(ThemeItemType.LABEL)
+          ),
+          tap(list => patchState(store, { themeLabelItemMapList: list }))
+        )
+      );
+      const loadThemeDatasetItemMapList = rxMethod<void>(
+        pipe(
+          switchMap(() =>
+            themeItemMapService.getThemeItemMapWithItem(ThemeItemType.DATASET)
+          ),
+          tap(list => patchState(store, { themeDatasetItemMapList: list }))
+        )
+      );
       return {
         loadHiddenList: loadHiddenList,
-        loadThemeList: rxMethod<void>(
-          pipe(
-            switchMap(() => themeService.getAllThemeMapType()),
-            tap(list => patchState(store, { list }))
-          )
-        ),
-        loadThemeLabelItemList: rxMethod<void>(
-          pipe(
-            switchMap(() =>
-              themeItemService.getThemeItemByType(ThemeItemType.LABEL)
-            ),
-            tap(list => patchState(store, { themeLabelItemList: list }))
-          )
-        ),
-        loadThemeDatasetItemList: rxMethod<void>(
-          pipe(
-            switchMap(() =>
-              themeItemService.getThemeItemByType(ThemeItemType.DATASET)
-            ),
-            tap(list => patchState(store, { themeDatasetItemList: list }))
-          )
-        ),
-        loadThemeLabelItemMapList: rxMethod<void>(
-          pipe(
-            switchMap(() =>
-              themeItemMapService.getThemeItemMapByType(ThemeItemType.LABEL)
-            ),
-            tap(list => patchState(store, { themeLabelItemMapList: list }))
-          )
-        ),
-        loadThemeDatasetItemMapList: rxMethod<void>(
-          pipe(
-            switchMap(() =>
-              themeItemMapService.getThemeItemMapByType(ThemeItemType.DATASET)
-            ),
-            tap(list => patchState(store, { themeDatasetItemMapList: list }))
-          )
-        ),
+        loadThemeLabelItemMapList,
+        loadThemeDatasetItemMapList,
+        /** 主題清單變動（複製、刪除、切換資料庫）時，綁定的標籤與資料集一併更新 */
+        loadThemeList: () => {
+          loadThemes();
+          loadThemeLabelItemMapList();
+          loadThemeDatasetItemMapList();
+        },
         toggleSidenav() {
           patchState(store, state => ({ openSidenav: !state.openSidenav }));
         },
@@ -172,10 +151,16 @@ export const LayoutStore = signalStore(
             tap(() => loadHiddenList())
           )
         ),
-        getQueryParamsByHeader: (header: ThemeHeader): Params => {
+        getDatasetsByHeader: (header: ThemeHeader): ThemeDataset[] =>
+          store.datasetsByHeaderId()[getHeaderIdByHeader(header)] ?? [],
+        /** 未指定 datasetSeq 時使用主題預設的資料集 */
+        getQueryParamsByHeader: (
+          header: ThemeHeader,
+          datasetSeq?: number
+        ): Params => {
           const headerId = getHeaderIdByHeader(header);
           const sort = store.sortQueryParams()[headerId];
-          const dataset = store.datasetQueryParams()[headerId];
+          const dataset = datasetSeq ?? store.datasetQueryParams()[headerId];
           return {
             searchValue: '',
             sort: sort,
@@ -193,10 +178,6 @@ export const LayoutStore = signalStore(
       // Store 初始化時自動執行
       store.loadThemeList();
       store.loadHiddenList();
-      store.loadThemeLabelItemList();
-      store.loadThemeDatasetItemList();
-      store.loadThemeLabelItemMapList();
-      store.loadThemeDatasetItemMapList();
     },
   })
 );

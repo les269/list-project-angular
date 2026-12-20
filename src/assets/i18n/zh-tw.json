@@ -4,7 +4,8 @@
     "closeNavigation": "關閉導覽選單"
   },
   "sidenav": {
-    "label": "主導覽"
+    "label": "主導覽",
+    "selectDataset": "選擇「{{title}}」的資料集"
   },
   "msg": {
     "blank": "{{name}} 不可以為空",

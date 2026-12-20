@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ThemeItemType, ThemeItemMap } from '../models';
+import { ThemeItemType, ThemeItemMap, ThemeItemMapWithItem } from '../models';
 
 @Service()
 export class ThemeItemMapService {
@@ -28,9 +28,13 @@ export class ThemeItemMapService {
     });
   }
 
-  getThemeItemMapByType(type: ThemeItemType): Observable<ThemeItemMap[]> {
-    return this.http.get<ThemeItemMap[]>(`${this.prefix}/by-type`, {
-      params: { type },
-    });
+  /** 取得指定類型的所有綁定，並帶出項目的 json 內容 */
+  getThemeItemMapWithItem<K extends ThemeItemType>(
+    type: K
+  ): Observable<ThemeItemMapWithItem<K>[]> {
+    return this.http.get<ThemeItemMapWithItem<K>[]>(
+      `${this.prefix}/with-item`,
+      { params: { type } }
+    );
   }
 }
