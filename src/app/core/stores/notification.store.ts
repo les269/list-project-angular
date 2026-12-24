@@ -180,6 +180,10 @@ export const NotificationStore = signalStore(
                 spiderJobStore.setActiveJobs(event.list);
                 return;
               }
+              if (event.kind === 'spider-job-progress') {
+                spiderJobStore.setProgress(event.progress);
+                return;
+              }
               announceSpiderJobFinished(event.list);
               patchState(store, state => ({
                 list: upsertNotifications(state.list, event.list),

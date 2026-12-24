@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import zhTw from '../../../../../assets/i18n/zh-tw.json';
 import { of, Subject } from 'rxjs';
 import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
 import {
@@ -28,6 +29,7 @@ function createJob(
     createTime: '2026-12-08T10:00:00',
     startTime: null,
     endTime: null,
+    progress: null,
   };
 }
 
@@ -96,6 +98,63 @@ it('進行中清單變動時重新查詢，查詢期間保留原本的列', asyn
   await fixture.whenStable();
   expect(rows()[0]).toContain('spiderJob.statuses.SUCCESS');
   expect(rows()[0]).toContain('共 12 筆資料');
+});
+
+it('執行中任務顯示即時進度，進度更新不重新查詢', async () => {
+  const { fixture, service, latest, jobStore, rows } = await setup();
+  const translate = TestBed.inject(TranslateService);
+  translate.setTranslation('zh-tw', zhTw);
+  translate.use('zh-tw');
+  const running = createJob('anime', SpiderJobStatus.RUNNING);
+  // 查詢當下的進度快照，尚未收到 SSE 時使用
+  latest.next([
+    {
+      ...running,
+      progress: { jobId: 'anime', current: 32, total: 168, primeKey: 'a-32' },
+    },
+  ]);
+  await fixture.whenStable();
+  expect(rows()[0]).toContain('第 32 / 168 筆：a-32');
+
+  jobStore.setActiveJobs([running]);
+  TestBed.tick();
+  expect(service.getLatest).toHaveBeenCalledTimes(2);
+  latest.next([running]);
+  await fixture.whenStable();
+  // 重新查詢的結果與 store 都沒有進度時，顯示原本的結果欄
+  expect(rows()[0]).not.toContain('筆：');
+
+  jobStore.setProgress({
+    jobId: 'anime',
+    current: 33,
+    total: 168,
+    primeKey: 'a-33',
+  });
+  jobStore.setProgress({
+    jobId: 'anime',
+    current: 34,
+    total: 168,
+    primeKey: 'a-34',
+  });
+  await fixture.whenStable();
+  expect(service.getLatest).toHaveBeenCalledTimes(2);
+  expect(
+    fixture.nativeElement.querySelector('.progress-text').textContent
+  ).toContain('第 34 / 168 筆：a-34');
+});
+
+it('已結束的任務顯示結果，不顯示進度', async () => {
+  const { fixture, latest, rows } = await setup();
+  latest.next([
+    {
+      ...createJob('anime', SpiderJobStatus.SUCCESS, '共 168 筆資料'),
+      progress: { jobId: 'anime', current: 168, total: 168, primeKey: 'last' },
+    },
+  ]);
+  await fixture.whenStable();
+  expect(rows()[0]).toContain('共 168 筆資料');
+  expect(rows()[0]).not.toContain('spiderJob.progress');
+  expect(fixture.nativeElement.querySelector('.progress-text')).toBeNull();
 });
 
 it('沒有任務時顯示空狀態', async () => {

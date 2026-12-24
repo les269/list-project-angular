@@ -14,6 +14,17 @@ export enum SpiderJobStatus {
   FAILED = 'FAILED',
 }
 
+/** 後端 SpiderJobProgressTO：執行中任務目前處理到哪一筆，只存在後端記憶體 */
+export interface SpiderJobProgress {
+  jobId: string;
+  /** 目前正在處理第幾筆，從 1 開始 */
+  current: number;
+  /** 本次要處理的總筆數 */
+  total: number;
+  /** 目前這一筆的主鍵；沒有主鍵時為網址 */
+  primeKey: string;
+}
+
 /**
  * 後端 SpiderJobTO。
  * 時間欄位為後端 LocalDateTime 回傳的不帶時區字串。
@@ -34,6 +45,8 @@ export interface SpiderJob {
   createTime: string;
   startTime: string | null;
   endTime: string | null;
+  /** 執行中任務的進度；沒有回報進度或已結束時為 null */
+  progress: SpiderJobProgress | null;
 }
 
 /** 按鈕要檢查的鎖，格式需與後端 lockKeys 一致 */

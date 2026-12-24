@@ -38,6 +38,11 @@
   color: #b42318;
 }
 
+// 數字等寬，進度更新時文字較不會跳動
+.progress-text {
+  font-variant-numeric: tabular-nums;
+}
+
 .mat-column-description,
 .mat-column-message {
   min-width: 220px;

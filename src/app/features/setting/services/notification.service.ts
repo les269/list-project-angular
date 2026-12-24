@@ -3,13 +3,18 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url.token';
 import { EVENT_SOURCE_FACTORY } from '../../../core/tokens/event-source-factory.token';
-import { SpiderJob } from '../../spider/model/spider-job.model';
+import {
+  SpiderJob,
+  SpiderJobProgress,
+} from '../../spider/model/spider-job.model';
 import { AppNotification, NotificationStreamEvent } from '../model';
 
 /** 後端推送通知時使用的 SSE 事件名稱 */
 const NOTIFICATION_EVENT = 'notification';
 /** 後端推送進行中爬蟲任務清單時使用的 SSE 事件名稱 */
 const SPIDER_JOB_EVENT = 'spider-job';
+/** 後端推送執行中爬蟲任務處理進度時使用的 SSE 事件名稱 */
+const SPIDER_JOB_PROGRESS_EVENT = 'spider-job-progress';
 
 @Service()
 export class NotificationService {
@@ -70,6 +75,17 @@ export class NotificationService {
           console.error('Failed to parse spider-job event', error);
         }
       };
+      const onSpiderJobProgress = (event: Event) => {
+        const data = (event as MessageEvent<string>).data;
+        try {
+          subscriber.next({
+            kind: 'spider-job-progress',
+            progress: JSON.parse(data) as SpiderJobProgress,
+          });
+        } catch (error) {
+          console.error('Failed to parse spider-job-progress event', error);
+        }
+      };
       source.onopen = () => subscriber.next({ kind: 'open' });
       source.onerror = () => {
         if (source.readyState === source.CLOSED) {
@@ -78,10 +94,15 @@ export class NotificationService {
       };
       source.addEventListener(NOTIFICATION_EVENT, onNotification);
       source.addEventListener(SPIDER_JOB_EVENT, onSpiderJob);
+      source.addEventListener(SPIDER_JOB_PROGRESS_EVENT, onSpiderJobProgress);
 
       return () => {
         source.removeEventListener(NOTIFICATION_EVENT, onNotification);
         source.removeEventListener(SPIDER_JOB_EVENT, onSpiderJob);
+        source.removeEventListener(
+          SPIDER_JOB_PROGRESS_EVENT,
+          onSpiderJobProgress
+        );
         source.close();
       };
     });

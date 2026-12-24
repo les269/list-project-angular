@@ -1051,6 +1051,7 @@
     "empty": "目前沒有任務紀錄",
     "loadFailed": "載入任務失敗",
     "partialSavedHint": "已完成的部分已儲存；對資料集再執行一次一般刷新，只會爬取尚未取得的主鍵。",
+    "progress": "第 {{current}} / {{total}} 筆：{{primeKey}}",
     "statuses": {
       "QUEUED": "排隊中",
       "RUNNING": "執行中",

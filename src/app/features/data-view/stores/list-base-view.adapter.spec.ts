@@ -107,6 +107,7 @@ function createJob(lockKeys: string[]): SpiderJob {
     createTime: '2026-12-07T10:00:00',
     startTime: null,
     endTime: null,
+    progress: null,
   };
 }
 

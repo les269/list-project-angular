@@ -64,13 +64,22 @@
           {{ 'spiderJob.message' | translate }}
         </th>
         <td mat-cell *matCellDef="let element">
-          <span [class.message-error]="element.status === 'FAILED'">{{
-            element.message ?? '—'
-          }}</span>
-          @if (isPartialSavedFailure(element)) {
-            <div class="cell-sub">
-              {{ 'spiderJob.partialSavedHint' | translate }}
-            </div>
+          <!-- 優先使用 SSE 即時進度；element.progress 為查詢當下的快照，只在尚未收到 SSE 時使用 -->
+          @let progress =
+            spiderJobStore.progressByJobId()[element.jobId] ?? element.progress;
+          @if (element.status === 'RUNNING' && progress) {
+            <span class="progress-text">{{
+              'spiderJob.progress' | translate: progress
+            }}</span>
+          } @else {
+            <span [class.message-error]="element.status === 'FAILED'">{{
+              element.message ?? '—'
+            }}</span>
+            @if (isPartialSavedFailure(element)) {
+              <div class="cell-sub">
+                {{ 'spiderJob.partialSavedHint' | translate }}
+              </div>
+            }
           }
         </td>
       </ng-container>

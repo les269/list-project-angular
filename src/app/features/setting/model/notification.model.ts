@@ -1,4 +1,7 @@
-import { SpiderJob } from '../../spider/model/spider-job.model';
+import {
+  SpiderJob,
+  SpiderJobProgress,
+} from '../../spider/model/spider-job.model';
 
 /** 通知類型 */
 export enum NotificationType {
@@ -42,9 +45,11 @@ export interface AppNotification {
 
 /**
  * SSE 串流事件：open 於首次連線與每次重連成功時觸發；
- * spider-job 為目前所有進行中任務的完整清單，收到後整份取代本地狀態。
+ * spider-job 為目前所有進行中任務的完整清單，收到後整份取代本地狀態；
+ * spider-job-progress 為單一執行中任務的處理進度。
  */
 export type NotificationStreamEvent =
   | { kind: 'open' }
   | { kind: 'notification'; list: AppNotification[] }
-  | { kind: 'spider-job'; list: SpiderJob[] };
+  | { kind: 'spider-job'; list: SpiderJob[] }
+  | { kind: 'spider-job-progress'; progress: SpiderJobProgress };

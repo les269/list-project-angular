@@ -9,18 +9,22 @@ import {
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, pipe, Subject, switchMap, tap } from 'rxjs';
-import { SpiderJob } from '../../features/spider/model/spider-job.model';
+import {
+  SpiderJob,
+  SpiderJobProgress,
+} from '../../features/spider/model/spider-job.model';
 import { SpiderJobService } from '../../features/spider/services/spider-job.service';
 import { SpiderJobState } from '../model/spider-job-state.model';
 
 const initialState: SpiderJobState = {
   activeJobs: [],
+  progressByJobId: {},
 };
 
 /**
  * 爬蟲背景任務狀態。
  * SSE 連線由 NotificationStore 管理：連線（含重連）時呼叫 loadActive，
- * 收到 spider-job 事件時呼叫 setActiveJobs 整份取代。
+ * 收到 spider-job 事件時呼叫 setActiveJobs 整份取代，收到 spider-job-progress 事件時呼叫 setProgress。
  */
 export const SpiderJobStore = signalStore(
   { providedIn: 'root' },
@@ -47,11 +51,32 @@ export const SpiderJobStore = signalStore(
     const setActiveJobs = (activeJobs: SpiderJob[]) => {
       const ids = new Set(activeJobs.map(job => job.jobId));
       const ended = store.activeJobs().filter(job => !ids.has(job.jobId));
-      patchState(store, { activeJobs });
+      // 只保留進行中任務的進度；完整清單的進度至少與先前收到的一樣新，有帶進度時優先使用
+      const previous = store.progressByJobId();
+      const progressByJobId: Record<string, SpiderJobProgress> = {};
+      for (const job of activeJobs) {
+        const progress = job.progress ?? previous[job.jobId];
+        if (progress) {
+          progressByJobId[job.jobId] = progress;
+        }
+      }
+      patchState(store, { activeJobs, progressByJobId });
       ended.forEach(job => _jobEnded.next(job));
     };
     return {
       setActiveJobs,
+      /** 只更新進行中任務的進度，忽略已結束或未知的任務，避免殘留進度 */
+      setProgress(progress: SpiderJobProgress): void {
+        if (!store.activeJobs().some(job => job.jobId === progress.jobId)) {
+          return;
+        }
+        patchState(store, state => ({
+          progressByJobId: {
+            ...state.progressByJobId,
+            [progress.jobId]: progress,
+          },
+        }));
+      },
       /** 任一鎖出現在進行中任務的 lockKeys 即視為被佔用 */
       isLocked(lockKeys: readonly string[]): boolean {
         const locked = store.lockedKeys();

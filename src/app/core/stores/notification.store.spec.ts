@@ -141,6 +141,7 @@ describe('NotificationStore', () => {
       createTime: '2026-12-07T10:00:00',
       startTime: null,
       endTime: null,
+      progress: null,
     };
   }
 
@@ -228,6 +229,54 @@ describe('NotificationStore', () => {
     source.emit('spider-job', []);
     expect(ended).toEqual(['a', 'b']);
     expect(jobStore.hasActiveJobs()).toBe(false);
+  });
+
+  it('spider-job-progress 事件只更新進行中任務的進度，任務結束後移除', () => {
+    const { source } = setup();
+    const jobStore = TestBed.inject(SpiderJobStore);
+    source.emitOpen();
+    flushOpen([], 0, [createJob('a', ['DATASET:a'])]);
+    const progress = (jobId: string, current: number) => ({
+      jobId,
+      current,
+      total: 168,
+      primeKey: `key-${current}`,
+    });
+
+    source.emit('spider-job-progress', progress('a', 1));
+    source.emit('spider-job-progress', progress('a', 33));
+    // 不在進行中清單的任務直接忽略
+    source.emit('spider-job-progress', progress('ghost', 5));
+    expect(jobStore.progressByJobId()).toEqual({ a: progress('a', 33) });
+    // 進度事件不更新 activeJobs，避免頁面以 activeJobs 為依據重新查詢
+    expect(jobStore.activeJobs()[0].progress).toBeNull();
+    http.expectNone(`/notification/unread-count`);
+
+    source.emit('spider-job', []);
+    expect(jobStore.progressByJobId()).toEqual({});
+    // 已結束的任務再收到遲到的進度也不殘留
+    source.emit('spider-job-progress', progress('a', 34));
+    expect(jobStore.progressByJobId()).toEqual({});
+  });
+
+  it('spider-job 事件帶的進度會寫入；沒帶進度時保留先前收到的進度', () => {
+    const { source } = setup();
+    const jobStore = TestBed.inject(SpiderJobStore);
+    const a = createJob('a', ['DATASET:a']);
+    const b = createJob('b', ['DATASET:b']);
+    source.emitOpen();
+    flushOpen([], 0, [a, b]);
+    const progressA = { jobId: 'a', current: 10, total: 20, primeKey: 'k10' };
+    source.emit('spider-job-progress', progressA);
+
+    const progressB = { jobId: 'b', current: 3, total: 9, primeKey: 'k3' };
+    source.emit('spider-job', [a, { ...b, progress: progressB }]);
+    expect(jobStore.progressByJobId()).toEqual({ a: progressA, b: progressB });
+
+    // 清單帶的進度優先於先前收到的進度
+    const newerA = { ...progressA, current: 12, primeKey: 'k12' };
+    source.emit('spider-job', [{ ...a, progress: newerA }, b]);
+    expect(jobStore.progressByJobId()).toEqual({ a: newerA, b: progressB });
   });
 
   it('初始化時以 API_BASE_URL 連線 SSE，open 後才取得清單與未讀數', () => {
