@@ -1,8 +1,13 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  computed,
+  ElementRef,
   inject,
+  Injector,
   signal,
+  viewChild,
 } from '@angular/core';
 import {
   applyEach,
@@ -53,6 +58,7 @@ export class HostCredentialEditComponent {
   private readonly hostCredentialService = inject(HostCredentialService);
   private readonly messageBoxService = inject(MessageBoxService);
   private readonly snackbarService = inject(SnackbarService);
+  private readonly injector = inject(Injector);
   readonly dialogRef = inject(MatDialogRef<HostCredentialEditComponent>);
   readonly data = inject<HostCredentialEditData>(MAT_DIALOG_DATA);
 
@@ -92,7 +98,19 @@ export class HostCredentialEditComponent {
     applyEach(p.cookies, row => required(row.key));
   });
 
+  readonly isTesting = signal(false);
   readonly testResult = signal<HostCredentialTestResult | null>(null);
+  readonly testResultKey = computed(() => {
+    const result = this.testResult();
+    if (!result) return null;
+    return result.success
+      ? 'hostCredential.testSuccess'
+      : result.challenged
+        ? 'hostCredential.testChallenged'
+        : 'hostCredential.testFailed';
+  });
+  private readonly testResultRef =
+    viewChild<ElementRef<HTMLElement>>('testResultEl');
 
   onTest(): void {
     if (!this.validateForm()) return;
@@ -104,6 +122,7 @@ export class HostCredentialEditComponent {
       return;
     }
     this.testResult.set(null);
+    this.isTesting.set(true);
     this.runOperation(
       () =>
         this.hostCredentialService.test({
@@ -112,8 +131,20 @@ export class HostCredentialEditComponent {
           cookies: value.cookies,
         }),
       result => {
+        this.isTesting.set(false);
         this.testResult.set(result);
-      }
+        this.snackbarService.openI18N(this.testResultKey()!);
+        // 結果位於可捲動內容底部，headers / cookies 較多時不在可視範圍，渲染後捲動至結果
+        afterNextRender(
+          () =>
+            this.testResultRef()?.nativeElement.scrollIntoView({
+              block: 'nearest',
+              behavior: 'smooth',
+            }),
+          { injector: this.injector }
+        );
+      },
+      () => this.isTesting.set(false)
     );
   }
 

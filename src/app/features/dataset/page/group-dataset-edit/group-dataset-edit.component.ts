@@ -27,7 +27,12 @@ import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
 import { SPIDER_JOB_LOCK } from '../../../spider/model/spider-job.model';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { DatasetService } from '../../service/dataset.service';
-import { Dataset } from '../../model';
+import {
+  Dataset,
+  DatasetRefreshOption,
+  ForceRefreshDatasetDialogData,
+} from '../../model';
+import { ForceRefreshDatasetDialogComponent } from '../../components/force-refresh-dataset-dialog/force-refresh-dataset-dialog.component';
 import { isNotBlank } from '../../../../shared/util/helper';
 import { GroupDatasetApiTableComponent } from '../../components/group-dataset-api-table/group-dataset-api-table.component';
 import { GroupDatasetFieldTableComponent } from '../../components/group-dataset-field-table/group-dataset-field-table.component';
@@ -319,15 +324,28 @@ export class GroupDatasetEditComponent {
       .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
   }
 
-  /** 重爬此 Dataset 的所有主鍵，可能耗時較久，送出前先確認 */
+  /** 強制刷新可能耗時較久，送出前先確認；分頁類型可另選是否強制分頁爬蟲 */
   onForceRefreshDataset(dataset: Dataset) {
-    this.messageBoxService
-      .openI18N('msg.sureForceRefreshDataset', {
-        params: { name: dataset.name },
+    this.matDialog
+      .open<
+        ForceRefreshDatasetDialogComponent,
+        ForceRefreshDatasetDialogData,
+        DatasetRefreshOption
+      >(ForceRefreshDatasetDialogComponent, {
+        width: '480px',
+        maxWidth: 'calc(100vw - 32px)',
+        data: { dataset },
       })
+      .afterClosed()
       .pipe(
-        filter(result => isNotBlank(result)),
-        switchMap(() => this.datasetService.refreshData(dataset.name, true))
+        filter(option => option !== undefined),
+        switchMap(option =>
+          this.datasetService.refreshData(
+            dataset.name,
+            option.force,
+            option.forcePagination
+          )
+        )
       )
       .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
   }

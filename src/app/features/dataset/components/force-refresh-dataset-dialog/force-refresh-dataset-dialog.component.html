@@ -1,0 +1,52 @@
+<h2 mat-dialog-title class="dialog-title">
+  {{ 'dataset.forceRefreshDataset' | translate }}
+</h2>
+<mat-dialog-content class="dialog-content">
+  @if (isPagination) {
+    <p class="form-hint">
+      {{
+        'dataset.forceRefreshOptionsDesc'
+          | translate: { name: data.dataset.name }
+      }}
+    </p>
+    <div class="refresh-options">
+      <div class="refresh-option">
+        <mat-checkbox [checked]="force()" (change)="force.set($event.checked)">
+          {{ 'dataset.forceRefreshKeys' | translate }}
+        </mat-checkbox>
+        <p class="option-hint">
+          {{ 'dataset.forceRefreshKeysDesc' | translate }}
+        </p>
+      </div>
+      <div class="refresh-option">
+        <mat-checkbox
+          [checked]="forcePagination()"
+          (change)="forcePagination.set($event.checked)">
+          {{ 'dataset.forcePagination' | translate }}
+        </mat-checkbox>
+        <p class="option-hint">
+          {{ 'dataset.forcePaginationDesc' | translate }}
+        </p>
+      </div>
+    </div>
+  } @else {
+    <p class="message">
+      {{
+        'msg.sureForceRefreshDataset' | translate: { name: data.dataset.name }
+      }}
+    </p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions class="dialog-actions">
+  <button type="button" class="dialog-button" (click)="cancel()">
+    {{ 'g.cancel' | translate }}
+  </button>
+  <button
+    type="button"
+    class="dialog-button dialog-button-primary"
+    cdkFocusInitial
+    (click)="ok()"
+    [disabled]="!canSubmit()">
+    {{ 'g.ok' | translate }}
+  </button>
+</mat-dialog-actions>

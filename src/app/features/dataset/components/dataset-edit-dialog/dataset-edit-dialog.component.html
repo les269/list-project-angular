@@ -52,6 +52,11 @@
             }"
             [inline]="true" />
         }
+        <app-signal-field
+          [field]="form.config.urlKey"
+          label="dataset.urlKey"
+          [trim]="true"
+          [inline]="true" />
       }
       @if (
         configType === eDatasetConfigType.file ||

@@ -1,0 +1,29 @@
+@use '../../../../../styles/compact-editor-dialog' as dialog;
+
+@include dialog.layout;
+
+.dialog-content {
+  line-height: var(--app-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.message {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.form-hint {
+  margin-bottom: var(--app-space-3);
+}
+
+.refresh-options {
+  display: grid;
+  gap: var(--app-space-3);
+}
+
+// 說明文字對齊 checkbox 標籤
+.option-hint {
+  margin: 0;
+  padding-left: 40px;
+  color: var(--app-text-secondary);
+}

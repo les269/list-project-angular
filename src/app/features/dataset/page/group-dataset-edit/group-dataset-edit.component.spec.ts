@@ -19,6 +19,7 @@ import { GroupDatasetApiTableComponent } from '../../components/group-dataset-ap
 import { GroupDatasetSpiderTableComponent } from '../../components/group-dataset-spider-table/group-dataset-spider-table.component';
 import { GroupDatasetEditComponent } from './group-dataset-edit.component';
 import { DatasetEditDialogComponent } from '../../components/dataset-edit-dialog/dataset-edit-dialog.component';
+import { ForceRefreshDatasetDialogComponent } from '../../components/force-refresh-dataset-dialog/force-refresh-dataset-dialog.component';
 import { DatasetService } from '../../service/dataset.service';
 import { MessageBoxService } from '../../../../core/services/message-box.service';
 import { Router } from '@angular/router';
@@ -484,6 +485,24 @@ it('以 dataset/group 列出群組資料集，新增與編輯帶入來源群組�
   );
   await fixture.whenStable();
   expect(datasetService.getDatasetListByGroup).toHaveBeenCalledTimes(3);
+  // 強制刷新依 dialog 選擇的項目分別傳送 force 與 forcePagination
+  open.mockReturnValue({
+    afterClosed: () => of({ force: false, forcePagination: true }),
+  } as any);
+  component.onForceRefreshDataset(datasets[0] as any);
+  expect(open).toHaveBeenLastCalledWith(
+    ForceRefreshDatasetDialogComponent,
+    expect.objectContaining({ data: { dataset: datasets[0] } })
+  );
+  expect(datasetService.refreshData).toHaveBeenLastCalledWith(
+    'dataset-a',
+    false,
+    true
+  );
+  // 取消時不送出
+  open.mockReturnValue({ afterClosed: () => of(undefined) } as any);
+  component.onForceRefreshDataset(datasets[0] as any);
+  expect(datasetService.refreshData).toHaveBeenCalledTimes(2);
 });
 
 it('編輯 dataset 以 dialog 開啟，儲存後重新載入，完整編輯時導向編輯頁', async () => {

@@ -82,6 +82,10 @@
                 labelKey: 'groupId',
               }" />
           }
+          <app-signal-field
+            [field]="form.config.urlKey"
+            label="dataset.urlKey"
+            [trim]="true" />
         }
         @if (configType === eDatasetConfigType.file) {
           <div class="form-grid">

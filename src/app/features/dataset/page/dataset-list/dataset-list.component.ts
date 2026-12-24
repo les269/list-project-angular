@@ -10,7 +10,12 @@ import { SnackbarService } from '../../../../core/services/snackbar.service';
 import { SpiderJobStore } from '../../../../core/stores/spider-job.store';
 import { SPIDER_JOB_LOCK } from '../../../spider/model/spider-job.model';
 import { isNotBlank } from '../../../../shared/util/helper';
-import { Dataset } from '../../model/dataset.model';
+import {
+  Dataset,
+  DatasetRefreshOption,
+  ForceRefreshDatasetDialogData,
+} from '../../model/dataset.model';
+import { ForceRefreshDatasetDialogComponent } from '../../components/force-refresh-dataset-dialog/force-refresh-dataset-dialog.component';
 import { DatasetService } from '../../service/dataset.service';
 import { CopyDatasetComponent } from '../../components/copy-dataset/copy-dataset.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -233,13 +238,28 @@ export class DatasetListComponent implements OnInit {
       }
     );
   }
-  /** 重爬此 Dataset 的所有主鍵，可能耗時較久，送出前先確認 */
+  /** 強制刷新可能耗時較久，送出前先確認；分頁類型可另選是否強制分頁爬蟲 */
   onForceRefresh(e: Dataset) {
-    this.messageBoxService
-      .openI18N('msg.sureForceRefreshDataset', { params: { name: e.name } })
+    this.matDialog
+      .open<
+        ForceRefreshDatasetDialogComponent,
+        ForceRefreshDatasetDialogData,
+        DatasetRefreshOption
+      >(ForceRefreshDatasetDialogComponent, {
+        width: '480px',
+        maxWidth: 'calc(100vw - 32px)',
+        data: { dataset: e },
+      })
+      .afterClosed()
       .pipe(
-        filter(result => isNotBlank(result)),
-        switchMap(() => this.datasetService.refreshData(e.name, true))
+        filter(option => option !== undefined),
+        switchMap(option =>
+          this.datasetService.refreshData(
+            e.name,
+            option.force,
+            option.forcePagination
+          )
+        )
       )
       .subscribe(() => this.snackbarService.openI18N('msg.jobSubmitted'));
   }

@@ -47,6 +47,8 @@ export const toDatasetFormModel = (dataset: Dataset): Dataset => {
       ...config,
       // 後端可能回傳 null，補空陣列以對應「全部分組」
       spiderPaginationGroupIds: [...(config.spiderPaginationGroupIds ?? [])],
+      // 舊資料可能沒有 urlKey 或為 null，補空字串供文字欄位綁定
+      urlKey: config.urlKey ?? '',
       fieldList: (dataset.config.fieldList ?? []).map(createDatasetField),
       extractionConditions: (dataset.config.extractionConditions ?? []).map(
         createExtractionCondition
